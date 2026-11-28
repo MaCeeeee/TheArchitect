@@ -18,6 +18,7 @@ import {
   buildCompareReport,
   parseCompareArgs,
   judgeModelId,
+  taskCacheKey,
   DEFAULT_GATE,
   type JudgeDecision,
   type JudgeTask,
@@ -27,8 +28,9 @@ import {
 import { loadDiscoveryGoldenSet, loadFixtureCorpus } from '../evals/discoveryGolden';
 import { readQueriesFile, DEFAULT_QUERIES_PATH, type QueriesFile } from '../scripts/build-discovery-eval-vectors';
 import { toFamily } from '../services/lawDiscovery.service';
-import { emptyUsage, type JudgeBackendSpec } from '../evals/judgeBackends';
-import { __resetJudgeCache } from '../services/lawJudge.service';
+import { createHash } from 'node:crypto';
+import { emptyUsage, parseBackendSpec, type JudgeBackendSpec } from '../evals/judgeBackends';
+import { __resetJudgeCache, LAW_JUDGE_PROMPT_VERSION_HASH } from '../services/lawJudge.service';
 import type Anthropic from '@anthropic-ai/sdk';
 
 function decision(caseId: string, family: string, gold: boolean, applies: boolean | null, confidence = 0.8): JudgeDecision {
@@ -222,6 +224,36 @@ describe('runBackend (cache + offline)', () => {
   });
 });
 
+describe('taskCacheKey / judgeModelId', () => {
+  const task: JudgeTask = {
+    caseId: 'c1',
+    family: 'dsgvo',
+    gold: true,
+    ambiguous: false,
+    profileText: 'profile',
+    candidate: { family: 'dsgvo', sources: ['dsgvo'], jurisdiction: 'EU', topHits: [], retrievalScore: 0.5 },
+  };
+
+  it('keeps the key format for specs without provider pinning (existing caches stay valid)', () => {
+    const spec: JudgeBackendSpec = { id: 'haiku', kind: 'anthropic', model: 'claude-haiku-4-5-20251001' };
+    const expected = createHash('sha256')
+      .update(
+        [task.profileText, task.family, spec.kind, spec.model, '', LAW_JUDGE_PROMPT_VERSION_HASH, JSON.stringify(task.candidate)].join('|'),
+        'utf8',
+      )
+      .digest('hex');
+    expect(taskCacheKey(spec, task)).toBe(expected);
+  });
+
+  it('a different pinned provider is a different measurement', () => {
+    const a = parseBackendSpec('openrouter:m/x@deepinfra');
+    const b = parseBackendSpec('openrouter:m/x@together');
+    expect(taskCacheKey(a, task)).not.toBe(taskCacheKey(b, task));
+    expect(judgeModelId(a)).toBe('openrouter:m/x@deepinfra');
+    expect(judgeModelId(parseBackendSpec('openrouter:m/x'))).toBe('openrouter:m/x');
+  });
+});
+
 describe('parseCompareArgs', () => {
   it('defaults to the Haiku reference and "all" mode', () => {
     const o = parseCompareArgs([]);
@@ -280,5 +312,31 @@ describe('buildCompareReport', () => {
     expect(md).toMatch(/\*\*NO-GO\*\*/); // precision drop 100% → 50%
     expect(md).toContain('Disagreements with the reference (1');
     expect(md).toContain('| mdr |');
+  });
+
+  it('shows the serving provider and warns when a run mixed providers', () => {
+    const golden = loadDiscoveryGoldenSet();
+    const ds = [decision('c1', 'dsgvo', true, true)];
+    const tasks: JudgeTask[] = [
+      { caseId: 'c1', family: 'dsgvo', gold: true, ambiguous: false, profileText: 'p', candidate: { family: 'dsgvo', sources: ['dsgvo'], jurisdiction: 'EU', topHits: [], retrievalScore: 0.4 } },
+    ];
+    const run = (id: string, servedBy: Record<string, number>) => ({
+      spec: { id, kind: 'openrouter' as const, model: 'm/x' },
+      decisions: ds,
+      metrics: computeBackendMetrics(ds),
+      usage: { ...emptyUsage(), servedBy },
+    });
+    const md = buildCompareReport({
+      golden,
+      startedAt: 'x',
+      mode: 'all',
+      tasks,
+      missedAtRetrieval: [],
+      runs: [run('pinned', { DeepInfra: 1 }), run('mixed', { DeepInfra: 1, Together: 1 })],
+      comparisons: [],
+      gate: DEFAULT_GATE,
+    });
+    expect(md).toContain('- pinned served by: DeepInfra (1)');
+    expect(md).toMatch(/⚠️ \*\*mixed\*\* was served by several providers/);
   });
 });

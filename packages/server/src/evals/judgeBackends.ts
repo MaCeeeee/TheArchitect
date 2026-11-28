@@ -19,16 +19,20 @@
  */
 import Anthropic from '@anthropic-ai/sdk';
 
-export type JudgeBackendKind = 'anthropic' | 'openai-compat';
+export type JudgeBackendKind = 'anthropic' | 'openai-compat' | 'openrouter';
 export type JsonMode = 'json_object' | 'none';
+
+export const OPENROUTER_BASE_URL = 'https://openrouter.ai/api';
 
 export interface JudgeBackendSpec {
   /** Kurzlabel im Report (z. B. "haiku", "gemma-law"). */
   id: string;
   kind: JudgeBackendKind;
   model: string;
-  /** Nur openai-compat: Basis-URL ohne `/v1`, z. B. http://localhost:8000 */
+  /** openai-compat/openrouter: Basis-URL ohne `/v1`, z. B. http://localhost:8000 */
   baseUrl?: string;
+  /** Nur openrouter: feste Anbieter-Reihenfolge (Fallbacks aus) — reproduzierbare Messung. */
+  providerOrder?: string[];
 }
 
 const ID_PATTERN = /^[a-z0-9][a-z0-9._-]{0,40}$/i;
@@ -37,8 +41,9 @@ const ID_PATTERN = /^[a-z0-9][a-z0-9._-]{0,40}$/i;
  * Parst eine CLI-Backend-Angabe:
  *   [label=]anthropic:<model>
  *   [label=]local:<model>@<baseUrl>
- * Das Modell darf `:` enthalten (Ollama-Tags wie `gemma3:12b`); die URL wird
- * am LETZTEN `@` abgetrennt.
+ *   [label=]openrouter:<model>[@<provider>[,<provider>…]]
+ * Das Modell darf `:` enthalten (Ollama-Tags wie `gemma3:12b`); URL bzw.
+ * Anbieterliste werden am LETZTEN `@` abgetrennt.
  */
 export function parseBackendSpec(raw: string): JudgeBackendSpec {
   const trimmed = raw.trim();
@@ -67,8 +72,30 @@ export function parseBackendSpec(raw: string): JudgeBackendSpec {
     const baseUrl = body.slice(at + 1).replace(/\/+$/, '').replace(/\/v1$/, '');
     if (!/^https?:\/\//.test(baseUrl)) throw new Error(`invalid backend spec "${raw}" — baseUrl must start with http(s)://`);
     spec = { id: label ?? model.split('/').pop()!, kind: 'openai-compat', model, baseUrl };
+  } else if (kindRaw === 'openrouter') {
+    const at = body.lastIndexOf('@');
+    const model = at >= 0 ? body.slice(0, at) : body;
+    const providers =
+      at >= 0
+        ? body
+            .slice(at + 1)
+            .split(',')
+            .map(p => p.trim())
+            .filter(Boolean)
+        : [];
+    if (!model) throw new Error(`invalid backend spec "${raw}" — missing model`);
+    if (at >= 0 && providers.length === 0) {
+      throw new Error(`invalid backend spec "${raw}" — empty provider list after "@"`);
+    }
+    spec = {
+      id: label ?? model.split('/').pop()!,
+      kind: 'openrouter',
+      model,
+      baseUrl: OPENROUTER_BASE_URL,
+      ...(providers.length > 0 ? { providerOrder: providers } : {}),
+    };
   } else {
-    throw new Error(`invalid backend spec "${raw}" — unknown kind "${kindRaw}" (anthropic | local)`);
+    throw new Error(`invalid backend spec "${raw}" — unknown kind "${kindRaw}" (anthropic | local | openrouter)`);
   }
   if (!ID_PATTERN.test(spec.id)) {
     throw new Error(`invalid backend label "${spec.id}" — use [a-z0-9._-], max 41 chars (prefix the spec with "label=")`);
@@ -86,6 +113,8 @@ export interface OpenAiCompatShimOptions {
   jsonMode?: JsonMode;
   timeoutMs?: number;
   fetchImpl?: typeof fetch;
+  /** Zusätzliche Top-Level-Felder im Request (z. B. OpenRouter `provider`). */
+  extraBody?: Record<string, unknown>;
 }
 
 type TextLike = string | Array<{ type: string; text?: string }>;
@@ -146,6 +175,25 @@ export function toOpenAiRequest(
 interface OpenAiChatResponse {
   choices?: Array<{ message?: { content?: string | null }; finish_reason?: string }>;
   usage?: { prompt_tokens?: number; completion_tokens?: number };
+  /** OpenRouter: welcher Anbieter tatsächlich geantwortet hat (falls mitgeliefert). */
+  provider?: string;
+}
+
+/** Nicht-Standard-Feld am Shim-Message: tatsächlich antwortender Anbieter. */
+export const SERVED_BY_FIELD = '_servedBy';
+
+/**
+ * Kurzer, sicherer Fehlertext aus der Fehlerantwort (z. B. OpenRouter „No
+ * endpoints found …"). Enthält nur die Server-Meldung, nie den Request-Body.
+ */
+async function errorDetail(resp: Response): Promise<string> {
+  try {
+    const data = (await resp.json()) as { error?: { message?: unknown } };
+    const msg = data?.error?.message;
+    return typeof msg === 'string' ? `: ${msg.replace(/\s+/g, ' ').slice(0, 200)}` : '';
+  } catch {
+    return '';
+  }
 }
 
 /**
@@ -161,7 +209,7 @@ export function createOpenAiCompatShim(opts: OpenAiCompatShimOptions): Anthropic
   const url = `${opts.baseUrl.replace(/\/+$/, '')}/v1/chat/completions`;
 
   const create = async (params: Anthropic.MessageCreateParamsNonStreaming): Promise<Anthropic.Message> => {
-    const body = toOpenAiRequest(params, opts.model, jsonMode);
+    const body = { ...toOpenAiRequest(params, opts.model, jsonMode), ...(opts.extraBody ?? {}) };
     const resp = await fetchImpl(url, {
       method: 'POST',
       headers: {
@@ -171,10 +219,11 @@ export function createOpenAiCompatShim(opts: OpenAiCompatShimOptions): Anthropic
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(timeoutMs),
     });
-    if (!resp.ok) throw new Error(`openai-compat backend responded ${resp.status}`);
+    if (!resp.ok) throw new Error(`openai-compat backend responded ${resp.status}${await errorDetail(resp)}`);
     const data = (await resp.json()) as OpenAiChatResponse;
     const text = data.choices?.[0]?.message?.content ?? '';
     const message = {
+      ...(data.provider ? { [SERVED_BY_FIELD]: data.provider } : {}),
       id: `shim-${Date.now()}`,
       type: 'message',
       role: 'assistant',
@@ -200,10 +249,12 @@ export interface UsageStats {
   apiCalls: number;
   inputTokens: number;
   outputTokens: number;
+  /** Antwortender Anbieter → Anzahl Calls (nur wenn das Backend ihn meldet, z. B. OpenRouter). */
+  servedBy: Record<string, number>;
 }
 
 export function emptyUsage(): UsageStats {
-  return { apiCalls: 0, inputTokens: 0, outputTokens: 0 };
+  return { apiCalls: 0, inputTokens: 0, outputTokens: 0, servedBy: {} };
 }
 
 /** Wickelt `messages.create` und zählt in `sink` mit — Verhalten sonst unverändert. */
@@ -216,6 +267,8 @@ export function instrumentClient(client: Anthropic, sink: UsageStats): Anthropic
     const res = await inner(params);
     sink.inputTokens += res.usage?.input_tokens ?? 0;
     sink.outputTokens += res.usage?.output_tokens ?? 0;
+    const servedBy = (res as unknown as Record<string, unknown>)[SERVED_BY_FIELD];
+    if (typeof servedBy === 'string') sink.servedBy[servedBy] = (sink.servedBy[servedBy] ?? 0) + 1;
     return res;
   };
   return { messages: { create } } as unknown as Anthropic;
@@ -225,19 +278,64 @@ export interface CreateBackendClientOptions {
   jsonMode?: JsonMode;
   timeoutMs?: number;
   fetchImpl?: typeof fetch;
+  env?: Record<string, string | undefined>;
+}
+
+/**
+ * OpenRouter-Key: `OPENROUTER_API_KEY` (Repo-Konvention, raterClient.ts) vor
+ * `PROD_OPENROUTER_API_KEY`. `||` statt `??`, weil Env-Variablen hier oft
+ * vorhanden aber leer sind (`FOO=`).
+ */
+export function resolveOpenRouterKey(env: Record<string, string | undefined>): string {
+  const key = (env.OPENROUTER_API_KEY || env.PROD_OPENROUTER_API_KEY || '').trim();
+  if (!key) throw new Error('openrouter backend needs OPENROUTER_API_KEY or PROD_OPENROUTER_API_KEY (set, non-empty)');
+  return key;
+}
+
+/**
+ * OpenRouter-Routing für eine REPRODUZIERBARE Messung (Doku: Provider Routing):
+ * - `order` + `allow_fallbacks: false`: nur die genannten Anbieter, kein stilles
+ *   Ausweichen auf einen anders quantisierten Anbieter mitten im Lauf.
+ * - `require_parameters`: bei json_object nur Anbieter, die response_format können.
+ * - `data_collection: 'deny'`: keine Anbieter, die Prompts speichern/trainieren.
+ *   (Golden-Profile sind fiktiv — die Einstellung soll aber schon im Eval so
+ *   sein, wie sie für echte Kundenprofile sein müsste.)
+ */
+export function openRouterProviderPrefs(spec: JudgeBackendSpec, jsonMode: JsonMode): Record<string, unknown> {
+  return {
+    data_collection: 'deny',
+    ...(jsonMode === 'json_object' ? { require_parameters: true } : {}),
+    ...(spec.providerOrder && spec.providerOrder.length > 0
+      ? { order: spec.providerOrder, allow_fallbacks: false }
+      : {}),
+  };
 }
 
 /** Erzeugt den (noch nicht instrumentierten) Client für eine Backend-Spec. */
 export function createBackendClient(spec: JudgeBackendSpec, opts: CreateBackendClientOptions = {}): Anthropic {
+  const env = opts.env ?? process.env;
   if (spec.kind === 'anthropic') {
-    const apiKey = process.env.ANTHROPIC_API_KEY;
+    const apiKey = env.ANTHROPIC_API_KEY;
     if (!apiKey) throw new Error(`backend "${spec.id}" needs ANTHROPIC_API_KEY`);
     return new Anthropic({ apiKey });
   }
+  if (spec.kind === 'openrouter') {
+    const jsonMode = opts.jsonMode ?? 'json_object';
+    return createOpenAiCompatShim({
+      baseUrl: spec.baseUrl ?? OPENROUTER_BASE_URL,
+      model: spec.model,
+      apiKey: resolveOpenRouterKey(env),
+      jsonMode,
+      timeoutMs: opts.timeoutMs,
+      fetchImpl: opts.fetchImpl,
+      extraBody: { provider: openRouterProviderPrefs(spec, jsonMode) },
+    });
+  }
+  // Lokaler Endpoint bekommt NIE den OpenRouter-Key — nur LOCAL_LLM_API_KEY.
   return createOpenAiCompatShim({
     baseUrl: spec.baseUrl!,
     model: spec.model,
-    apiKey: process.env.LOCAL_LLM_API_KEY,
+    apiKey: env.LOCAL_LLM_API_KEY,
     jsonMode: opts.jsonMode,
     timeoutMs: opts.timeoutMs,
     fetchImpl: opts.fetchImpl,

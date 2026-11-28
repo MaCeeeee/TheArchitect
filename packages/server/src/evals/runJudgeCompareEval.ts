@@ -6,7 +6,10 @@
  *
  *   npm run eval:judge-compare -- \
  *     --backend haiku=anthropic:claude-haiku-4-5-20251001 \
- *     --backend gemma-law=local:DomainLLM/gemma-3-12b-it-german-law-finetuned@http://localhost:8000
+ *     --backend gemma-law=local:DomainLLM/gemma-3-12b-it-german-law-finetuned@http://localhost:8000 \
+ *     --backend gemma12b=openrouter:google/gemma-3-12b-it@<provider-slug>
+ *
+ *   OpenRouter-Key: OPENROUTER_API_KEY oder PROD_OPENROUTER_API_KEY.
  *
  *   Optionen: --candidates all|gated  --offline  --golden <path>  --out <dir>
  *             --cache-dir <dir>  --threshold 0.3  --max-judge 5
@@ -157,20 +160,18 @@ interface CachedVerdict {
 }
 
 export function taskCacheKey(spec: JudgeBackendSpec, task: JudgeTask): string {
-  return createHash('sha256')
-    .update(
-      [
-        task.profileText,
-        task.family,
-        spec.kind,
-        spec.model,
-        spec.baseUrl ?? '',
-        LAW_JUDGE_PROMPT_VERSION_HASH,
-        JSON.stringify(task.candidate),
-      ].join('|'),
-      'utf8',
-    )
-    .digest('hex');
+  const parts = [
+    task.profileText,
+    task.family,
+    spec.kind,
+    spec.model,
+    spec.baseUrl ?? '',
+    LAW_JUDGE_PROMPT_VERSION_HASH,
+    JSON.stringify(task.candidate),
+  ];
+  // Nur anhängen, wenn gesetzt — sonst würden bestehende Caches (anthropic/local) ungültig.
+  if (spec.providerOrder && spec.providerOrder.length > 0) parts.push(`order=${spec.providerOrder.join(',')}`);
+  return createHash('sha256').update(parts.join('|'), 'utf8').digest('hex');
 }
 
 function safeSegment(s: string): string {
@@ -197,7 +198,11 @@ function readCached(file: string, key: string): CachedVerdict | null {
  * er dient nur als eindeutiger In-Process-Cache-/Trace-Key (Modell + URL).
  */
 export function judgeModelId(spec: JudgeBackendSpec): string {
-  return spec.kind === 'anthropic' ? spec.model : `local:${spec.model}@${spec.baseUrl}`;
+  if (spec.kind === 'anthropic') return spec.model;
+  if (spec.kind === 'openrouter') {
+    return `openrouter:${spec.model}${spec.providerOrder?.length ? `@${spec.providerOrder.join(',')}` : ''}`;
+  }
+  return `local:${spec.model}@${spec.baseUrl}`;
 }
 
 export type JudgeFn = (args: JudgeCandidateArgs) => Promise<LawJudgeVerdict>;
@@ -548,6 +553,17 @@ export function buildCompareReport(args: CompareReportArgs): string {
   lines.push('');
   lines.push('_API calls and tokens count only live calls of this run (0 when everything came from the cache)._');
   lines.push('');
+  for (const r of runs) {
+    const served = Object.entries(r.usage.servedBy ?? {});
+    if (served.length === 0) continue;
+    const list = served.map(([p, n]) => `${p} (${n})`).join(', ');
+    lines.push(
+      served.length > 1
+        ? `- ⚠️ **${r.spec.id}** was served by several providers: ${list} — results mix provider builds/quantizations; pin with \`openrouter:<model>@<provider>\`.`
+        : `- ${r.spec.id} served by: ${list}`,
+    );
+  }
+  if (runs.some(r => Object.keys(r.usage.servedBy ?? {}).length > 0)) lines.push('');
 
   if (args.comparisons.length > 0) {
     lines.push(`## Paired comparison vs. reference (${runs[0].spec.id})`);

@@ -12,7 +12,7 @@
 
 | Datei | Zweck |
 |---|---|
-| `judgeBackends.ts` | Backend-Specs (`anthropic:` / `local:`), OpenAI-kompatibler Shim, Call-/Token-Zählung |
+| `judgeBackends.ts` | Backend-Specs (`anthropic:` / `local:` / `openrouter:`), OpenAI-kompatibler Shim, Call-/Token-/Anbieter-Zählung |
 | `runJudgeCompareEval.ts` | Runner: Aufgaben, Metriken, Paarvergleich, Go/No-Go-Gate, Datei-Cache, Report |
 | `__tests__/judgeBackends.test.ts`, `__tests__/runJudgeCompareEval.test.ts` | Unit-Tests + E2E des Prod-Judges über den Shim |
 
@@ -62,7 +62,35 @@ npm run eval:judge-compare
 
 132 Calls, Ergebnis landet im Cache (`src/evals/cache/judge-compare/haiku/`).
 
-### 2. Lokales Modell bereitstellen
+### 2a. Screening über OpenRouter (ohne GPU)
+
+Viele Open-Weight-Modelle lassen sich ohne eigene GPU gegen die Referenz
+messen. Key in `packages/server/.env`: `OPENROUTER_API_KEY` (Repo-Konvention,
+wie `raterClient.ts`) oder `PROD_OPENROUTER_API_KEY`. Der erste nicht-leere
+gewinnt. Empfehlung: ein eigener Eval-Key mit Ausgabelimit statt des
+Produktiv-Keys, damit Eval-Kosten und Rate-Limits nicht mit Prod vermischt werden.
+
+```bash
+npm run eval:judge-compare -- \
+  --backend haiku=anthropic:claude-haiku-4-5-20251001 \
+  --backend gemma12b=openrouter:google/gemma-3-12b-it@<provider-slug>
+```
+
+- `@<provider>[,<provider>]` pinnt die Anbieter (`order` + `allow_fallbacks: false`).
+  Ohne Pinning darf OpenRouter je Call einen anderen Anbieter wählen, womöglich
+  mit anderer Quantisierung. Der Report weist aus, wer tatsächlich geantwortet
+  hat, und warnt bei gemischten Anbietern. Provider-Slugs stehen auf der
+  Modellseite bei openrouter.ai (Kopier-Button).
+- Immer gesetzt: `data_collection: 'deny'`. Bei `--json-mode json_object`
+  zusätzlich `require_parameters: true`. Findet OpenRouter dafür keinen
+  Anbieter, steht die Server-Meldung im Fehler (z. B. „No endpoints found …").
+  Dann einen anderen Anbieter pinnen oder `--json-mode none`.
+- Der OpenRouter-Key geht nie an `local:`-Endpoints (die bekommen nur `LOCAL_LLM_API_KEY`).
+- Das Gemma-Rechts-Finetune ist dort nicht verfügbar (laut HF-Seite bei keinem
+  Inference-Provider). Die Basis `gemma-3-12b-it` ist ein brauchbarer Stellvertreter:
+  Ist sie schon nah an Haiku, bringt das Finetune wenig.
+
+### 2b. Lokales Modell bereitstellen
 
 Auf einem Rechner mit GPU, **nicht** auf dem Hostinger-VPS (KVM 2: keine GPU,
 zu wenig RAM). Beispiel vLLM:
@@ -104,6 +132,26 @@ Liest nur den Cache. Der Cache-Key enthält Profil, Familie, Modell, URL,
 Prompt-Hash und Kandidat — ändert sich eines davon, wird neu gemessen. Fehler
 werden nicht gecacht. Wer den Lauf im Team nachvollziehbar machen will,
 committet `src/evals/cache/judge-compare/<backend>/`.
+
+## Ergebnisse bisher (Referenz Haiku, `--candidates all`, Prompt-Hash `2dbc08398a6b`)
+
+| Lauf | Precision | Recall | F2 | κ vs Gold | Fehler |
+|---|---|---|---|---|---|
+| haiku (2026-11-24) | 77,4 % | 96,0 % | 91,6 % | 0,82 | 0 (4 Feedback-Retries auf 110 Calls) |
+| haiku-run2 (2026-11-25) | 75,0 % | 96,0 % | 90,9 % | 0,80 | 0 |
+
+- **Rauschgrenze:** zwei identische Läufe stimmen zu 99,2 % überein (κ 0,98, ΔF2 −0,7 pp,
+  CI −2,3 bis 0,0). Der Prod-Judge setzt keine `temperature` (API-Default 1.0), ist aber
+  trotzdem stabil. Unterschiede über ~3 pp sind auf diesem Set echtes Signal. Das Gate
+  liefert für identische Modelle korrekt GO.
+- **Konfidenz ordnet gut, ist aber unten zu optimistisch:** 0,92–0,95 → 7/7 richtig,
+  0,85 → 13/14, 0,72–0,75 → 4/10. Die einzige Abweichung zwischen den Läufen
+  (Klinik/Data Act) lag ebenfalls in der 0,72-Stufe. Idee: Zwei-Stufen-Anzeige
+  (≥ 0,85 „gilt“, darunter „zur Prüfung“).
+- **Fehlerbild der 8 Abweichungen:** 3× CRA trotz Ausnahme bzw. Rollenverwechslung
+  (MDR-Produkt, Kfz-Typgenehmigung, Betreiber statt Hersteller); 1× DSGVO verneint
+  wegen „single-country“; 4× NIS2/DORA, bei denen eher das Golden-Set oder fehlende
+  Profilangaben (Größe, Rolle, Rechtsraum) strittig sind. Juristische Prüfung steht aus.
 
 ## Grenzen (ehrlich)
 
