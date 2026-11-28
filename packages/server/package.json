@@ -62,7 +62,8 @@
     "actions:classify": "ts-node src/scripts/classify-obligations.ts",
     "relations:parser-eval": "ts-node src/scripts/interprets-parser-eval.ts",
     "backfill:provenance": "ts-node src/scripts/backfill-provenance.ts",
-    "migrate:severity": "ts-node src/scripts/migrate-severity-enforcement.ts"
+    "migrate:severity": "ts-node src/scripts/migrate-severity-enforcement.ts",
+    "feedback:inventory": "ts-node src/scripts/feedback-inventory.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.78.0",
