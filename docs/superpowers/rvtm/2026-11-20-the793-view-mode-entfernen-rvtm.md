@@ -4,11 +4,12 @@
 **Plan:** `docs/superpowers/plans/2026-11-20-the793-view-mode-entfernen.md`
 **Zweig:** `feat/uc-view-001-nur-3d` auf origin/master a0472be (Commit 4221b91, PR #217; am 27.11. von 576c39a rebased)
 **Created:** 2026-11-20
-**Last Updated:** 2026-11-27 (nach Rebase auf a0472be, Browser-Beweis und blinder Prüfung mit Browser)
+**Last Updated:** 2026-11-29 (nach Szenario-Änderung auf PO-Entscheid und blinder Nachprüfung von S-006 und S-011)
 
 **Score:** WSJF 21/40 = 52,5 · Ousterhout: alle fünf Dimensionen niedrig; Watch-Point: 3D-Positionen und Kamera unverändert.
 **Netto-Delta:** 22 Dateien, +151 / −735 Zeilen (plus neuer Wächter-Test). Davon 5 Dateien aus dem Rebase: neuer Master-Code (#211, #214) benutzte noch `viewMode` und `focusedLayer`.
-**Browser-Belege:** 12 Bilder, lokal im Worktree unter `docs/evals/the793-browserbeweis/`, nicht eingecheckt (das Repo führt keine Bilder unter `docs/`; Zweig auf :3013, unveränderter Master auf :3000, selbes Projekt, selbes Fenster 1440×900).
+**Browser-Belege:** 12 Bilder, lokal im Worktree unter `docs/evals/the793-browserbeweis/`, nicht eingecheckt (das Repo führt keine Bilder unter `docs/`; Zweig auf :3013, Vergleichs-Client auf :3000, selbes Projekt, selbes Fenster 1440×900).
+**Korrektur zum Vergleichsstand (29.11.):** Der Client auf :3000 und der API-Server auf :4000 liefen aus dem Haupt-Checkout auf dem lokalen `master` 1f727c6. Das ist origin/master **ohne** #214, #215 und #216 (plus ein Daily-Commit), nicht a0472be. Wo unten „Master“ bei einem Browser-Vergleich steht, ist dieser ältere Stand gemeint. In `components/3d` unterscheidet er sich von a0472be nur in 10 Zeilen von `NodeObject3D.tsx` (#214). Die Quelltext-Vergleiche (grep, tsc, Tests) liefen gegen a0472be.
 
 ## Traceability Matrix
 
@@ -67,6 +68,20 @@
 - **S-021 (UNEXECUTABLE):** ESLint ist im Repo nicht eingerichtet.
 - **Testdaten:** Der Prüfer hat im Testprojekt zwei Workspaces mit je drei Elementen angelegt (jetzt 34 Elemente) und die zwei gezogenen Elemente zurückgesetzt.
 
+## Szenario-Änderung auf PO-Entscheid und blinde Nachprüfung (28./29.11.)
+
+Der PO hat S-006 und S-011 am 28.11. selbst in der versiegelten Datei geändert (Vermerk am Dateiende). Der Implementierer hat die Datei nicht geöffnet; der blinde Prüfer hat eine Änderung durch ihn abgelehnt.
+
+- **S-006:** Suchmuster auf den entfernten View-Mode verengt, Erwartung unverändert.
+- **S-011:** WorkspaceBar oben statt unten.
+
+Ein frischer Prüfer hat danach nur diese beiden Szenarien ausgeführt (Code unverändert seit 4221b91): **2/2 PASS.**
+
+- **S-006 PASS:** auf dem Zweig genau ein Treffer, der Wächter-Test `uiStore.viewMode.test.ts:27`. Auf a0472be 104 Treffer in 13 Dateien, davon 102 in 12 Produktivdateien. Das Szenario trennt weiter Zweig und Master.
+- **S-011 PASS, mit Vorbehalt:** WorkspaceBar oben (y=78, 12 px unter der Canvas-Oberkante), Körper mit Glanz und Glow, Bodengitter und gestapelte Ebenen sichtbar. Der Hintergrund `#0a0a0a` stimmt als berechneter Stil des Szenen-Containers; die gemalten Pixel leerer Flächen sind dunkler (0,0,0 bis 4,3,0). Bei strenger Pixel-Lesart fiele die Klausel auf Zweig und Vergleichsstand gleich durch.
+
+**Gesamtstand der Szenarien:** 21/22 PASS, 1 UNEXECUTABLE (S-021, ESLint nicht eingerichtet).
+
 ## Change Log
 
 | Date | Change | Affected IDs | Author |
@@ -81,3 +96,5 @@
 | 2026-11-27 | Blinde Prüfung auf a0472be: 11/22 PASS, 1 FAIL (S-006, Szenario trifft unveränderte Dateien), 10 UNEXECUTABLE | alle | Blind verifier |
 | 2026-11-27 | Commit 4221b91, PR #217 geöffnet | alle | Execution |
 | 2026-11-27 | Blinde Prüfung mit Browser: 19/22 PASS, 2 FAIL (S-006 zum dritten Mal; S-011 WorkspaceBar oben statt unten, Master identisch), 1 UNEXECUTABLE. R-011 von PARTIAL auf PASS | R-011, R-012, alle | Blind verifier |
+| 2026-11-28 | PO ändert S-006 (Suchmuster verengt) und S-011 (WorkspaceBar oben) in der versiegelten Datei | R-005, R-009 | PO |
+| 2026-11-29 | Blinde Nachprüfung S-006 und S-011: 2/2 PASS; Gesamt 21/22 PASS, 1 UNEXECUTABLE. Korrektur: Browser-Vergleichsstand war lokaler master 1f727c6, nicht a0472be | alle | Blind verifier |
