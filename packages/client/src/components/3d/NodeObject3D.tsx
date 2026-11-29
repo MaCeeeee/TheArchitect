@@ -481,7 +481,8 @@ export default function NodeObject3D({ element, salience = 1, labelForced = fals
 
       {/* Risk ring for high/critical — a torus, not a light (see riskIndicator.ts) */}
       {riskColor && !isPolicyNode && (
-        <mesh rotation={[-Math.PI / 2, 0, 0]}>
+        // Not hit-testable: the ring is a marker, it must not widen the hover/click target.
+        <mesh rotation={[-Math.PI / 2, 0, 0]} raycast={() => null}>
           <torusGeometry args={[RISK_RING_RADIUS, RISK_RING_TUBE, 8, 32]} />
           <meshBasicMaterial color={riskColor} transparent opacity={0.9} />
         </mesh>
