@@ -160,6 +160,21 @@ describe('computeComplianceGaps (UC-GAP-001)', () => {
     expect(byPriority.summary.total).toBe(2);
   });
 
+  it('superseded requirements are excluded', async () => {
+    const reg = await createRegulation('LkSG');
+    const regId = String(reg._id);
+    await createRequirement({ regulationId: regId, title: 'Aktive Anforderung bleibt' });
+    const old = await createRequirement({ regulationId: regId, title: 'Ersetzte Anforderung entfällt' });
+    await ComplianceRequirement.collection.updateOne(
+      { _id: old._id },
+      { $set: { supersededAt: new Date() } },
+    );
+
+    const { items, summary } = await computeComplianceGaps(PROJECT_ID);
+    expect(summary.total).toBe(1);
+    expect(items.map((i) => i.title)).toEqual(['Aktive Anforderung bleibt']);
+  });
+
   it('returns empty result for a project without requirements', async () => {
     const { items, summary } = await computeComplianceGaps(PROJECT_ID);
     expect(items).toHaveLength(0);
