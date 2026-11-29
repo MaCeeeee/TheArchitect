@@ -26,14 +26,14 @@ Kernbefund aus dem Beispiel, der den Ansatz begründet: Optionswahl und Reihenfo
 
 **Ziele**
 - Mehrere Lösungsoptionen je Element mit (Budget, FTE, Monate) erfassen und im Graphen speichern.
-- Generator wählt je Element genau eine Option und eine Welle unter harten Grenzen: FTE-Kapazität, optional Deadline, optional Budgetrahmen, `maxWaves`.
+- Generator wählt je Element genau eine Option und einen Planungsschritt unter harten Grenzen: FTE-Kapazität, optional Deadline, optional Budgetrahmen. `maxWaves` steuert nur die Darstellung.
 - Zielfunktion Gesamtwert; Ergebnis ist nachvollziehbar (welche Grenze bindet, welche Alternativen verloren haben und warum).
 - Bei Unzulässigkeit: keine kaputte Roadmap, sondern eine klare Aussage, welche Grenze um wie viel gelockert werden müsste.
 - Elemente ohne erfasste Optionen funktionieren weiter (implizite Option aus der bestehenden Kosten-Engine).
 
 **Nicht-Ziele (v1)**
 - Teilweise Überlappung innerhalb oder zwischen Wellen. Modell: Alle Elemente eines Planungsschritts starten gemeinsam, der nächste Schritt startet, wenn der vorige fertig ist.
-- Anforderungen auf Reifegrad-Ebene („braucht Datenplattform ≥ D3"). Abhängigkeit heißt in v1: Vorgänger ist in einer früheren Welle fertig.
+- Anforderungen auf Reifegrad-Ebene („braucht Datenplattform ≥ D3"). Abhängigkeit heißt in v1: Vorgänger ist in einem früheren Planungsschritt fertig.
 - KI-generierte Optionen, ArchiMate-Export der Optionen, Kohomologie.
 - Das C-Level-Cockpit mit Hologramm aus dem Erklär-Artefakt in den Client übernehmen.
 
