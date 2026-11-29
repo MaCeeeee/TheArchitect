@@ -11,6 +11,7 @@ import { useGroupModeStore } from '../../stores/groupModeStore';
 import ArchiMateIconSprite from './ArchiMateIconSprite';
 import { computeRequirementCoverage } from '../../utils/coverageScore';
 import { getSensitivityColor } from './sensitivityColors';
+import { riskRingColor, RISK_RING_RADIUS, RISK_RING_TUBE } from './riskIndicator';
 import { isAssumption, HYPOTHESIS_OPACITY } from '../../utils/evidence';
 // Single source of truth — official ArchiMate layer palette (shared constants)
 import { LAYER_COLORS } from '@thearchitect/shared/src/constants/togaf.constants';
@@ -363,6 +364,7 @@ export default function NodeObject3D({ element, salience = 1, labelForced = fals
     element.status === 'retired' ? '#ef4444' :
     element.status === 'transitional' ? '#eab308' :
     element.status === 'target' ? '#06b6d4' : undefined;
+  const riskColor = riskRingColor(element.riskLevel);
 
   // Compute emissive intensity based on mode
   const emissiveIntensity = useMemo(() => {
@@ -477,13 +479,12 @@ export default function NodeObject3D({ element, salience = 1, labelForced = fals
         opacity={materialOpacity}
       />
 
-      {/* Risk glow for high/critical */}
-      {(element.riskLevel === 'high' || element.riskLevel === 'critical') && (
-        <pointLight
-          color={element.riskLevel === 'critical' ? '#ef4444' : '#f97316'}
-          intensity={0.5}
-          distance={3}
-        />
+      {/* Risk ring for high/critical — a torus, not a light (see riskIndicator.ts) */}
+      {riskColor && !isPolicyNode && (
+        <mesh rotation={[-Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[RISK_RING_RADIUS, RISK_RING_TUBE, 8, 32]} />
+          <meshBasicMaterial color={riskColor} transparent opacity={0.9} />
+        </mesh>
       )}
 
       {/* Label - in X-Ray only for critical path + hover/selection
