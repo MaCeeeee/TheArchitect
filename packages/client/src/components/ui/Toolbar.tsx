@@ -43,6 +43,7 @@ import { useCollaborationStore } from '../../stores/collaborationStore';
 import { useAdvisorStore } from '../../stores/advisorStore';
 import { useComplianceStore } from '../../stores/complianceStore';
 import ProjectCollaborators from './ProjectCollaborators';
+import { LogoutButton } from '../security/LogoutButton';
 import HealthScoreRing from '../copilot/HealthScoreRing';
 import { HealWorkspaceModal } from '../copilot/HealWorkspaceModal';
 import { Crosshair, Orbit } from 'lucide-react';
@@ -479,6 +480,8 @@ export default function Toolbar({ onOpenBPMNImport, onOpenN8nImport, onOpenCSVIm
             </div>
           )}
         </div>
+        <div className="mx-1 h-5 w-px bg-[var(--border-subtle)]" />
+        <LogoutButton />
       </div>
 
       {projectId && (
