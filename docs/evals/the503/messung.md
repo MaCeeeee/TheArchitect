@@ -295,7 +295,7 @@ Puffer bei diesen Standardwerten: 2592 × 1500 (Pixelverhältnis 1,5; von der bl
 
 MSAA 4 und 8 reißen das 3-ms-Ziel im Median. MSAA 2 bei Pixelverhältnis 1,5 liegt am Rand: Median 2,77 ms, aber ein Lauf bei 3,32 ms, und es kostet je Lauf 0,7–1,4 ms mehr als ohne Glättung (SMAA in der Matrix: 0,30 ms). **FXAA** an derselben Stelle (letzter Effekt nach Bloom) erzeugte dunkle Höfe um die Objekte: verworfen. **SMAA** im Wegwerf-Versuch: `default` 2,85 / 2,29 / 2,32 ms, Kanten nahe am alten Bild mit Pixelverhältnis 2 und MSAA 8.
 
-**Entscheidung (PO, 29.11.2026):** Pixelverhältnis 1,5 + SMAA, MSAA bleibt 0. Umsetzung: `smaa: true` in `renderSettings.ts`; `SceneEffects.tsx` hängt `<SMAA />` hinter `<Bloom />` in denselben EffectComposer (Bloom ist kein Faltungseffekt, beide laufen in einem EffectPass). Messaufbau: URL-Parameter `aa=none|smaa`; die MSAA-Zeilen der Matrix laufen jetzt mit `aa=none`, damit sie weiter MSAA allein messen.
+**Entscheidung (PO, 29.11.2026):** Pixelverhältnis 1,5 + SMAA, MSAA bleibt 0. Umsetzung: `smaa: true` in `renderSettings.ts`; `SceneEffects.tsx` hängt `<SMAA />` hinter `<Bloom />` in denselben EffectComposer (SMAA ist ein Faltungseffekt und läuft deshalb in einem eigenen EffectPass nach Bloom; daher die 3 zusätzlichen Draw-Calls). Messaufbau: URL-Parameter `aa=none|smaa`; die MSAA-Zeilen der Matrix laufen jetzt mit `aa=none`, damit sie weiter MSAA allein messen.
 
 **Tabelle, drei Läufe** (Last 1 min vor dem Lauf):
 
