@@ -151,3 +151,78 @@ Beobachtung: Jeder Ring kostet einen Draw-Call (75 Elemente: +8 bei 8 Hochrisiko
 Bild: `nachher-s1.png` (`shot --query "risk=0.1"`, 3456 × 2000).
 
 ## Nachher S2 (Task 12)
+
+Leerlauf-Regler aktiv (`frameloop="demand"`, Ruhe 3 s nach dem letzten Wecksignal), Einstellungen wie in S1. Last (Load Average, 1 Minute) vor dem Lauf `table` 2,17, danach 1,87; vor dem Lauf `behaviour` 1,96, danach 2,04.
+
+| run | elements | high risk | lights | draw calls | GPU ms | CPU ms | fps after input | fps at rest | buffer |
+|---|---|---|---|---|---|---|---|---|---|
+| default | 75 | 0 | 3 | 270 | 1.98 | 1 | 120 | 0 | 2592 x 1500 |
+| 10% high risk | 75 | 8 | 3 | 278 | 2.51 | 1.2 | 120 | 0 | 2592 x 1500 |
+| 8 copies | 600 | 0 | 3 | 1306 | 6.96 | 5 | 119.4 | 0 | 2592 x 1500 |
+| 8 copies, 10% high risk | 600 | 64 | 3 | 1349 | 5.86 | 4.7 | 119.4 | 0 | 2592 x 1500 |
+
+Verhaltensproben (jede wartet zuerst 4 Sekunden, bis die Szene ruht, und belegt damit das Wecken aus der Ruhe):
+
+```json
+{
+  "wakeLatency": {
+    "pointermove": 9.8,
+    "wheel": 7.2,
+    "click": 6.9,
+    "keydown": 6.9
+  },
+  "storeWake": {
+    "framesAfterStoreChange": 179,
+    "selectedScale": 1.15
+  },
+  "salience": {
+    "recededOpacity": 0.18
+  },
+  "flight": {
+    "moved": 32.03,
+    "distanceToTarget": 0
+  },
+  "instantFlight": {
+    "moved": 21.25,
+    "stillMoving": 0
+  },
+  "labelSync": {
+    "labelOffsetPx": 0
+  },
+  "contextLoss": {
+    "overlayShown": true,
+    "overlayGone": true,
+    "framesAfterRestore": 234,
+    "contextLost": false
+  },
+  "pageErrors": []
+}
+```
+
+Erwartungen:
+
+| Erwartung | Soll | Ist | erfüllt |
+|---|---|---|---|
+| `fps after input` in `default`, `10% high risk`, `8 copies` (THE-827) | > 30 | 120 / 120 / 119,4 | ja |
+| `fps at rest` in `default`, `10% high risk`, `8 copies` (THE-827) | ≤ 1 | 0 / 0 / 0 | ja |
+| `default` GPU | ≤ 3,0 ms | 1,98 ms | ja |
+| `8 copies, 10% high risk` GPU und `fps at rest` | ≤ 10 ms, ≤ 1 | 5,86 ms, 0 | ja |
+| `wakeLatency` pointermove / wheel / click / keydown | je < 50 ms | 9,8 / 7,2 / 6,9 / 6,9 | ja |
+| `storeWake.framesAfterStoreChange` | > 30 | 179 | ja |
+| `storeWake.selectedScale` | 1,13–1,16 | 1,15 | ja |
+| `salience.recededOpacity` | 0,17–0,19 | 0,18 | ja |
+| `flight.moved`, `flight.distanceToTarget` | > 1, < 0,05 | 32,03, 0 | ja |
+| `instantFlight.moved`, `instantFlight.stillMoving` | > 1, < 0,01 | 21,25, 0 | ja |
+| `labelSync.labelOffsetPx` | < 8 | 0 | ja |
+| `contextLoss` overlayShown / overlayGone / framesAfterRestore / contextLost (THE-831) | true / true / ≥ 1 / false | true / true / 234 / false | ja |
+| `pageErrors` | `[]` | `[]` | ja |
+
+Zielwerte aus THE-503:
+
+| Zielwert | Vorher (8250ef8) | Nachher S2 |
+|---|---|---|
+| Leerlauf ≤ 1 Bild/s (`default`, `fps at rest`) | 120 | 0 |
+| In Bewegung ≤ 3 ms GPU je Bild (`default`) | 6,17 ms | 1,98 ms |
+| 600 Elemente mit 64 Hochrisiko ≤ 10 ms GPU je Bild | 399,65 ms | 5,86 ms |
+
+Beobachtung: In diesem Lauf liegt `8 copies` (6,96 ms) über `8 copies, 10% high risk` (5,86 ms), in S1 war es umgekehrt (6,08 / 6,46 ms). `10% high risk` liegt 0,53 ms über `default` (S1: 0,05 ms). Der Regler ändert nichts an dem, was ein Bild zeichnet; beide Abweichungen sehe ich als Streuung einzelner Läufe. Gegenprobe: ein zweiter Lauf `table` direkt danach (Last 1,53 vor, 1,66 nach dem Lauf) ergab `default` 2,04, `10% high risk` 2,07 (Abstand 0,03 ms), `8 copies` 6,91, `8 copies, 10% high risk` 6,77 ms; `fps at rest` wieder 0 in allen vier Zeilen. Keine Erwartung von Task 12 hängt davon ab.
