@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { compliancePipelineAPI, complianceMappingAPI, governanceAPI, architectureAPI, requirementsAPI } from '../services/api';
+import { compliancePipelineAPI, complianceMappingAPI, governanceAPI, architectureAPI, requirementsAPI, requirementStageAPI } from '../services/api';
 import type { GapItem, GapsSummary } from '../services/api';
 import { useArchitectureStore } from './architectureStore';
 import type { PolicyDraft, PolicyViolationDTO, ComplianceMappingDTO } from '@thearchitect/shared';
@@ -9,7 +9,7 @@ interface PipelineState {
   /** THE-390 P4b: kanonischer Norm-Ref (`corpus:<source>`) — bei Korpus-Normen
    *  ist `standardId` nur der Pipeline-Anchor; Consumer sollen normId bevorzugen. */
   normId?: string;
-  stage: 'uploaded' | 'mapped' | 'policies_generated' | 'roadmap_ready' | 'tracking';
+  stage: 'uploaded' | 'requirements_derived' | 'mapped' | 'policies_generated' | 'roadmap_ready' | 'tracking' | 'audit_ready';
   mappingStats: {
     total: number;
     compliant: number;
@@ -88,6 +88,8 @@ interface AuditChecklist {
 interface ComplianceStore {
   // State
   pipelineStates: PipelineState[];
+  /** THE-848: Feature-Flag der Requirements-Stufe (Server-Quelle, Default false). */
+  requirementStageEnabled: boolean;
   portfolioOverview: PortfolioOverview | null;
   selectedStandardId: string | null;
   isLoading: boolean;
@@ -128,6 +130,7 @@ interface ComplianceStore {
 
   // Actions
   loadPipelineStatus: (projectId: string) => Promise<void>;
+  loadRequirementStageAvailability: (projectId: string) => Promise<void>;
   loadPortfolio: (projectId: string) => Promise<void>;
   refreshStats: (projectId: string, standardId: string) => Promise<void>;
   selectStandard: (standardId: string | null) => void;
@@ -164,6 +167,7 @@ interface ComplianceStore {
 
 export const useComplianceStore = create<ComplianceStore>((set, get) => ({
   pipelineStates: [],
+  requirementStageEnabled: false,
   portfolioOverview: null,
   selectedStandardId: null,
   isLoading: false,
@@ -187,6 +191,15 @@ export const useComplianceStore = create<ComplianceStore>((set, get) => ({
   gaps: [],
   gapsSummary: null,
   isLoadingGaps: false,
+
+  loadRequirementStageAvailability: async (projectId) => {
+    try {
+      const res = await requirementStageAPI.availability(projectId);
+      set({ requirementStageEnabled: res.data.data.enabled === true });
+    } catch {
+      set({ requirementStageEnabled: false });
+    }
+  },
 
   loadPipelineStatus: async (projectId) => {
     set({ isLoading: true, error: null });
@@ -470,6 +483,7 @@ export const useComplianceStore = create<ComplianceStore>((set, get) => ({
 
   clear: () => set({
     pipelineStates: [],
+    requirementStageEnabled: false,
     portfolioOverview: null,
     selectedStandardId: null,
     error: null,

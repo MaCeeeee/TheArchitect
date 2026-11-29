@@ -1,6 +1,6 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
 import { useAuthStore } from '../stores/authStore';
-import type { PolicyDraft, ContextTraceRecord, Deadline } from '@thearchitect/shared';
+import type { PolicyDraft, ContextTraceRecord, Deadline, StageSectionView, RequirementStageSummary, RequirementStageAvailability } from '@thearchitect/shared';
 
 const API_BASE = import.meta.env.VITE_API_URL || '/api';
 
@@ -518,7 +518,7 @@ export const complianceMappingAPI = {
 
   // Persist user-confirmed mappings (REQ-ICM-003.3 Confirm step)
   confirm: (projectId: string, body: {
-    regulationId: string;
+    regulationId?: string;
     mappings: Array<{
       elementId: string;
       elementType: string;
@@ -710,6 +710,18 @@ export interface RequirementDoc extends RequirementCandidate {
   createdAt: string;
   updatedAt: string;
 }
+
+// THE-848: Requirements-Stufe der Compliance-Pipeline (feature-flagged).
+export const requirementStageAPI = {
+  availability: (projectId: string) =>
+    api.get<{ success: boolean; data: RequirementStageAvailability }>(`/projects/${projectId}/requirement-stage/availability`),
+  sections: (projectId: string, normId: string) =>
+    api.get<{ success: boolean; data: StageSectionView[] }>(`/projects/${projectId}/requirement-stage/sections`, { params: { normId } }),
+  summary: (projectId: string, normId?: string) =>
+    api.get<{ success: boolean; data: RequirementStageSummary }>(`/projects/${projectId}/requirement-stage/summary`, { params: normId ? { normId } : {} }),
+  decide: (projectId: string, body: { normId: string; sectionEId: string; decision: 'no_obligation' | 'all_rejected' }) =>
+    api.post<{ success: boolean }>(`/projects/${projectId}/requirement-stage/sections/decision`, body),
+};
 
 export const requirementsAPI = {
   // Preview: LLM extracts requirements, no persist
