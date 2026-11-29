@@ -36,10 +36,10 @@ export interface Fence {
 export const GRID = 0.5;
 /** Half the edge of a layer plane. LayerPlane.tsx draws 30 x 30 around (offsetX, y, 0). */
 export const PLANE_HALF = 15;
-/** Room beyond the plane and beyond the other elements. */
-export const FENCE_MARGIN = 5;
-/** An element counts as outlier when it is farther than this from the median of its layer (per axis) … */
-export const OUTLIER_MIN_REACH = 30;
+/** Room beyond the plane and beyond the other elements (5 -> 10: a 2.8-step row of 33 ended 5.6 past its neighbour in the production scan). */
+export const FENCE_MARGIN = 10;
+/** An element counts as outlier when it is farther than this from the median of its layer (per axis) … (30 -> 60: a production auto-layout row runs x -13 .. 40.2) */
+export const OUTLIER_MIN_REACH = 60;
 /** … and farther than this many robust standard deviations (1.4826 · MAD). */
 export const OUTLIER_MADS = 3;
 /** Hidden activities of the drill-down live at y <= -50 (see alignYToLayer); they are not part of a layer. */

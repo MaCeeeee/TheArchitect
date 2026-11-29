@@ -65,11 +65,11 @@ describe('recallPosition: guards, fallback, grid', () => {
   test('a packed layer: no free place in the fence, so the fallback is the core, inside the fence', () => {
     // Blockers of another layer at the same height do not widen the fence but fill it.
     const packed: FenceElement[] = [];
-    for (let x = -22; x <= 22; x += 1) for (let z = -22; z <= 22; z += 1) packed.push(el(`p${x}_${z}`, x, z, 'technology'));
+    for (let x = -27; x <= 27; x += 1) for (let z = -27; z <= 27; z += 1) packed.push(el(`p${x}_${z}`, x, z, 'technology'));
     const lost = el('lost', 500, 500);
     const all = [...packed, lost];
     const f = layerFence(lost, all, []);
-    expect(f).toEqual({ minX: -20, maxX: 20, minZ: -20, maxZ: 20 });
+    expect(f).toEqual({ minX: -25, maxX: 25, minZ: -25, maxZ: 25 });
     const p = recallPosition(lost, all, []);
     expect(p).toEqual({ x: 0, y: 8, z: 0 });
     expect(isOutsideFence(p, f)).toBe(false);
@@ -77,7 +77,7 @@ describe('recallPosition: guards, fallback, grid', () => {
 
   test('a nearly packed layer leaves the one free place', () => {
     const packed: FenceElement[] = [];
-    for (let x = -20; x <= 20; x += 1) for (let z = -20; z <= 20; z += 1) {
+    for (let x = -25; x <= 25; x += 1) for (let z = -25; z <= 25; z += 1) {
       if (Math.hypot(x - 8, z - 6) < 1.5) continue; // one free hole
       packed.push(el(`p${x}_${z}`, x, z));
     }
@@ -86,5 +86,32 @@ describe('recallPosition: guards, fallback, grid', () => {
     const p = recallPosition(lost, all, []);
     for (const o of packed) expect(Math.hypot(o.position3D.x - p.x, o.position3D.z - p.z)).toBeGreaterThanOrEqual(RECALL_CLEARANCE);
     expect(isOutsideFence(p, layerFence(lost, all, []))).toBe(false);
+  });
+});
+
+describe('production row of 33 motivation elements (THE-816, scan 29.11.2026)', () => {
+  const pts: Array<[number, number, number]> = [
+    [-13, 16, -3], [-13, 16, -3], [-13, 16, -3], [-10.2, 16, -3], [-10.2, 16, -3], [-10.2, 16, -3],
+    [-10, 16, 8], [-8.5, 29, -1], [-8, 16, -5.5], [-7.5, 16, 8], [-7.4, 16, -3], [-7.4, 16, -3],
+    [-4.6, 16, -3], [-4.6, 16, -3], [-4.6, 16, -3], [-4.5, 29, 4.5], [-2.5, 29, 0], [-1.8, 16, -3],
+    [1, 16, -3], [3.8, 16, -3], [6.6, 16, -3], [9.4, 16, -3], [12.2, 16, -3], [15, 16, -3],
+    [17, 16, 9], [17.8, 16, -3], [20.6, 16, -3], [23.4, 16, -3], [26.2, 16, -3], [29, 16, -3],
+    [33, 16, -4], [34.6, 16, -3], [40.2, 16, -3],
+  ];
+  const row: FenceElement[] = pts.map(([x, y, z], i) => ({ id: `m${i}`, layer: 'motivation', position3D: { x, y, z } }));
+
+  test('none of the 33 is outside the fence or offered the recall', () => {
+    expect(row).toHaveLength(33);
+    for (const e of row) {
+      expect(needsRecall(e, row, [])).toBe(false);
+      expect(isOutsideFence(e.position3D, layerFence(e, row, []))).toBe(false);
+    }
+  });
+
+  test('the one real outlier is outside and offered the recall; the 33 stay inside', () => {
+    const out: FenceElement = { id: 'info', layer: 'motivation', position3D: { x: -812.5, y: 16, z: -384.5 } };
+    const all = [...row, out];
+    expect(needsRecall(out, all, [])).toBe(true);
+    for (const e of row) expect(needsRecall(e, all, [])).toBe(false);
   });
 });

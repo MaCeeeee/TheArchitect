@@ -118,6 +118,8 @@ JSON-Auszug (vollständig in `drag-after.log`):
 
 ## Ergebnis
 
+29.11.2026, nach dem Prod-Scan: Ausreißer-Abstand 30 → 60, Rand 5 → 10 (PO); der Zaun einer leeren Ebene reicht jetzt ±25.
+
 - **THE-835 (Kosten je Schritt):** Ein Ziehschritt kostet bei 600 Elementen 1,8 ms (Soll ≤ 5 ms, vorher 31,7 ms); von 75 auf 600 Elemente wächst er um 0,8 ms (Soll ≤ 2 ms).
 - **THE-835 (nur das Gezogene rendert):** Während 20 Schritten rendert kein anderes `NodeObject3D` (0 statt 74 bzw. 599), und die gespeicherte Position ist die zuletzt gezeigte.
 - **THE-833 (ein `PUT`):** Eine Geste schreibt genau einmal, beim Loslassen (0 während der Geste, 1 gesamt; vorher 20 während der Geste); 5 Klicks ohne Bewegung schreiben nichts.
