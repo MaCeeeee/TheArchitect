@@ -226,3 +226,36 @@ Zielwerte aus THE-503:
 | 600 Elemente mit 64 Hochrisiko ≤ 10 ms GPU je Bild | 399,65 ms | 5,86 ms |
 
 Beobachtung: In diesem Lauf liegt `8 copies` (6,96 ms) über `8 copies, 10% high risk` (5,86 ms), in S1 war es umgekehrt (6,08 / 6,46 ms). `10% high risk` liegt 0,53 ms über `default` (S1: 0,05 ms). Der Regler ändert nichts an dem, was ein Bild zeichnet; beide Abweichungen sehe ich als Streuung einzelner Läufe. Gegenprobe: ein zweiter Lauf `table` direkt danach (Last 1,53 vor, 1,66 nach dem Lauf) ergab `default` 2,04, `10% high risk` 2,07 (Abstand 0,03 ms), `8 copies` 6,91, `8 copies, 10% high risk` 6,77 ms; `fps at rest` wieder 0 in allen vier Zeilen. Keine Erwartung von Task 12 hängt davon ab.
+
+## Befund aus der echten App (Ring)
+
+**Eingabe:** Demo-Projekt (Enterprise Banking Platform), klassische Projektansicht, Standardkamera (20, 15, 20), Client :3001 (Vite dev), Playwright headless, 1728×1000, DPR 2.
+
+**Erwartet:** Jedes Element mit Risiko high/critical zeigt seinen Ring.
+
+**Ist (vor dem Fix):** Ringe sichtbar bei Business x = −5…1 und links in Application/Technology. Ohne Ring: Risk Management (high, x = 7), Wealth Management (high, x = 3), HashiCorp Vault (critical, x = 5). In Nahaufnahme (F) war der Ring da.
+
+**Ursache (gemessen, nicht vermutet):** Hook auf `Object3D.prototype.onBeforeRender` im laufenden Client; er schreibt die tatsächliche Zeichenreihenfolge von Ringen und Ebenen eines Bildes mit. Der Ring war transparent (`transparent`, `opacity 0.9`) und lag in derselben transparenten Liste wie die Ebenen aus `LayerPlane.tsx` (30 × 30, `transparent`, `opacity 0.05`, `depthWrite` Standard = true, Mitte bei x = 0). Three sortiert diese Liste nach der Entfernung der Objektmitte. Ausschnitt der Reihenfolge vorher:
+
+```
+… PLANE(0,0,0) RING(-5,8,0) RING(5,-4,0) … PLANE(0,12,0) RING(3,8,0) PLANE(0,16,0) RING(7,8,0)
+```
+
+Business liegt im Client bei y = 8, Technology bei y = −4. Die Ringe von Wealth (3,8,0) und Risk Management (7,8,0) kommen nach der Strategy-Ebene (y = 12). Der Ring von Vault (5,−4,0) kommt nach der Application-Ebene (y = 0). Jede dieser Ebenen liegt zwischen Kamera (y = 15) und Ring und hat ihre Tiefe schon über die ganze Fläche geschrieben. Der Ring scheitert am Tiefentest. Ringe, die vor der Ebene über ihnen gezeichnet werden (Mitte weiter weg als die Ebenenmitte, also x ≤ 1), bleiben sichtbar. Dass Ring und eigene Ebene in einer Höhe liegen, ist nicht die Ursache: Die obere Hälfte des Torus liegt immer über der eigenen Ebene.
+
+**Fix:** Der Ring ist opak (`RISK_RING_MATERIAL = { transparent: false, depthWrite: true }` in `riskIndicator.ts`, von `NodeObject3D.tsx` gespreizt). Opake Objekte zeichnet three vor allen transparenten. Der Ring steht damit im Tiefenpuffer, bevor irgendeine Ebene gezeichnet wird. Eine Ebene kann ihn nur noch mit 5 % Deckkraft tönen, nie verdecken. Das gilt unabhängig vom Kamerawinkel, weil die Reihenfolge opak vor transparent nicht von der Kamera abhängt: von oben, von unten und streifend. Kein Epsilon, kein Anheben, Ebene und Drag-Handler unverändert, `raycast={() => null}` bleibt.
+
+Reihenfolge nachher: alle 13 Ringe zuerst (opak), dann die 8 Ebenen.
+
+**Sichtprobe nachher:** Standardkamera zeigt Ringe an allen drei Elementen. Kamera tief (22.6, 2.4, 22.6): unter der Business-Ebene und fast streifend zur Application-Ebene; alle 13 Ringe sichtbar. Kamera senkrecht von oben (0, 32, 0): alle sichtbar.
+
+**Tabelle nachher** (Last 1 min 2,48 vor, 2,18 nach dem Lauf):
+
+| run | elements | high risk | lights | draw calls | GPU ms | CPU ms | fps after input | fps at rest |
+|---|---|---|---|---|---|---|---|---|
+| default | 75 | 0 | 3 | 270 | 1.99 | 1.1 | 120 | 0 |
+| 10% high risk | 75 | 8 | 3 | 278 | 2 | 1.1 | 120 | 0 |
+| 8 copies | 600 | 0 | 3 | 1306 | 6.78 | 4.5 | 119.4 | 0 |
+| 8 copies, 10% high risk | 600 | 64 | 3 | 1349 | 6.63 | 4.8 | 119.2 | 0 |
+
+`default` 1,99 ms (≤ 3,0), Abstand 0 → 8 Hochrisiko 0,01 ms (≤ 0,5), 600/64 6,63 ms (≤ 10), Lichter 3 in allen Zeilen, `fps at rest` 0. Bild: `nachher-s2.png` (`shot --query "risk=0.1"`).

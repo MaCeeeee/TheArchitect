@@ -11,7 +11,7 @@ import { useGroupModeStore } from '../../stores/groupModeStore';
 import ArchiMateIconSprite from './ArchiMateIconSprite';
 import { computeRequirementCoverage } from '../../utils/coverageScore';
 import { getSensitivityColor } from './sensitivityColors';
-import { riskRingColor, RISK_RING_RADIUS, RISK_RING_TUBE } from './riskIndicator';
+import { riskRingColor, RISK_RING_MATERIAL, RISK_RING_RADIUS, RISK_RING_TUBE } from './riskIndicator';
 import { isAssumption, HYPOTHESIS_OPACITY } from '../../utils/evidence';
 // Single source of truth — official ArchiMate layer palette (shared constants)
 import { LAYER_COLORS } from '@thearchitect/shared/src/constants/togaf.constants';
@@ -484,7 +484,7 @@ export default function NodeObject3D({ element, salience = 1, labelForced = fals
         // Not hit-testable: the ring is a marker, it must not widen the hover/click target.
         <mesh rotation={[-Math.PI / 2, 0, 0]} raycast={() => null}>
           <torusGeometry args={[RISK_RING_RADIUS, RISK_RING_TUBE, 8, 32]} />
-          <meshBasicMaterial color={riskColor} transparent opacity={0.9} />
+          <meshBasicMaterial color={riskColor} {...RISK_RING_MATERIAL} />
         </mesh>
       )}
 
