@@ -128,4 +128,26 @@ Der höchste Wert (1,99 ms) liegt unter 3,0 ms. Die Wahl gilt.
 
 ## Nachher S1 (Task 8)
 
+Neue Standardwerte (`maxDpr` 1,5, `multisampling` 0, Bloom an) und Risiko-Ring statt Punktlicht. Last (Load Average, 1 Minute) vor dem Lauf 3,59, danach 3,65.
+
+| run | elements | high risk | lights | draw calls | GPU ms | CPU ms | fps after input | fps at rest | buffer |
+|---|---|---|---|---|---|---|---|---|---|
+| default | 75 | 0 | 3 | 270 | 2.03 | 1.1 | 120 | 120 | 2592 x 1500 |
+| 10% high risk | 75 | 8 | 3 | 278 | 2.08 | 1.2 | 120 | 120 | 2592 x 1500 |
+| 8 copies | 600 | 0 | 3 | 1306 | 6.08 | 4.8 | 119.9 | 120 | 2592 x 1500 |
+| 8 copies, 10% high risk | 600 | 64 | 3 | 1349 | 6.46 | 4.8 | 119.4 | 120 | 2592 x 1500 |
+
+Erwartungen:
+
+| Erwartung | Soll | Ist | erfüllt |
+|---|---|---|---|
+| `default` GPU (THE-828) | ≤ 3,0 ms | 2,03 ms | ja |
+| `lights` in allen vier Zeilen (THE-829) | 3 | 3 / 3 / 3 / 3 | ja |
+| `8 copies, 10% high risk` GPU (THE-829) | ≤ 10 ms | 6,46 ms (vorher 399,65) | ja |
+| `10% high risk` minus `default` (THE-829) | ≤ 0,5 ms | 0,05 ms | ja |
+
+Beobachtung: Jeder Ring kostet einen Draw-Call (75 Elemente: +8 bei 8 Hochrisiko). Bei 600 Elementen und 64 Hochrisiko sind es +43, nicht +64; vermutlich liegen die übrigen Ringe außerhalb des Bildausschnitts (Frustum-Culling). Nicht weiter untersucht, weil keine Erwartung davon abhängt.
+
+Bild: `nachher-s1.png` (`shot --query "risk=0.1"`, 3456 × 2000).
+
 ## Nachher S2 (Task 12)
