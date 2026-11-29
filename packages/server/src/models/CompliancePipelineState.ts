@@ -59,10 +59,13 @@ const CompliancePipelineStateSchema = new Schema<ICompliancePipelineState>(
 );
 
 CompliancePipelineStateSchema.index({ projectId: 1, standardId: 1 }, { unique: true });
-// THE-390 P2: kanonischer Zweit-Schlüssel; sparse, weil Bestands-States kein normId tragen.
+// THE-390 P2: kanonischer Zweit-Schlüssel. PARTIELL (nur String-normIds), weil
+// Upload-States kein normId tragen: ein `sparse`-Compound-Index hätte sie als
+// normId:null indiziert → zwei Upload-Standards je Projekt = E11000. Bestehende
+// DBs: alten Index `unique_pipeline_norm` per `migrate:pipeline-norm-index` löschen.
 CompliancePipelineStateSchema.index(
   { projectId: 1, normId: 1 },
-  { unique: true, sparse: true, name: 'unique_pipeline_norm' },
+  { unique: true, partialFilterExpression: { normId: { $type: 'string' } }, name: 'unique_pipeline_norm_partial' },
 );
 
 export const CompliancePipelineState = mongoose.model<ICompliancePipelineState>(
