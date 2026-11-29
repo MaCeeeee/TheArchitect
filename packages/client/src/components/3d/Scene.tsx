@@ -1,6 +1,6 @@
 import { Canvas } from '@react-three/fiber';
 import { Grid, Environment } from '@react-three/drei';
-import { EffectComposer, Bloom } from '@react-three/postprocessing';
+import SceneEffects from './SceneEffects';
 import { Suspense, useEffect, useState, useCallback, useMemo } from 'react';
 import LayerPlane from './LayerPlane';
 import ArchitectureElements from './ArchitectureElements';
@@ -171,15 +171,7 @@ export default function Scene({ renderOverrides }: SceneProps = {}) {
           {/* Bloom — luminous "glassy orb" glow on the emissive ArchiMate elements.
               Labels are drei <Html> (DOM), so they stay crisp. */}
           {renderSettings.bloom && (
-            <EffectComposer multisampling={renderSettings.multisampling}>
-              <Bloom
-                intensity={isXRayActive ? 1.9 : 1.55}
-                luminanceThreshold={0.18}
-                luminanceSmoothing={0.45}
-                mipmapBlur
-                radius={0.85}
-              />
-            </EffectComposer>
+            <SceneEffects multisampling={renderSettings.multisampling} isXRayActive={isXRayActive} />
           )}
         </Suspense>
       </Canvas>

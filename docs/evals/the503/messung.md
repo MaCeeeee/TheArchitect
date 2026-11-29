@@ -72,6 +72,20 @@ Verhaltensproben:
 
 Befund: Bei einem WebGL-Kontextverlust stürzt die Szene ab (`contextLoss`). Behoben in Task 4a.
 
+Nach Task 4a: `contextLoss` besteht:
+
+```json
+{
+  "contextLoss": {
+    "overlayShown": true,
+    "overlayGone": true,
+    "framesAfterRestore": 233,
+    "contextLost": false
+  },
+  "pageErrors": []
+}
+```
+
 ## Auflösung und Multisampling einzeln (Task 5)
 
 ## Nachher S1 (Task 8)
