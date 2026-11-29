@@ -1,12 +1,12 @@
 # Eine Welt, ein Rahmen — Entwurf für das Frontend
 
-**Stand:** 2026-11-29 · **Status:** Freigegeben vom PO am 29.11.2026. Alle sechs Entscheidungen sind getroffen (Abschnitt 11); die Änderung an ADR-0005 steht in ADR-0014 · am 29.11. nach dem Pre-Flight an sechs Stellen korrigiert (Abschnitt 12) · von einem frischen Leser auf Baubarkeit geprüft (29.11., acht Rückfragen eingearbeitet) · **Code-Stand der Messungen:** `191f074`
+**Stand:** 2026-11-29 · **Status:** Freigegeben vom PO am 29.11.2026. Alle sechs Entscheidungen sind getroffen (Abschnitt 11); die Änderung an ADR-0005 steht in ADR-0014 · am 29.11. nach dem Pre-Flight an sechs Stellen korrigiert (Abschnitt 12) · von einem frischen Leser auf Baubarkeit geprüft (29.11., acht Rückfragen eingearbeitet) · am 29.11. abends um die 3D-Richtung ergänzt (Abschnitt 13; dort sind vier Entscheidungen offen) · **Code-Stand der Messungen:** `191f074`
 
 **Baut auf:** ADR-0005 (eine persistente 3D-Welt), ADR-0003 (Conformance), `docs/strategy/2026-11-27-frontend-analyse.md`, `docs/strategy/2026-11-22-jarvis-werkbank-linse.md`, Controller-Linse vom 21.11., `docs/evals/funktionspfade/README.md`.
 
-**Anschauung:** klickbares Mockup „Architect Stage Mockup“ (Artifact `DeptnMNzdE5UoaReozHc3a`, Version 4). Das Mockup zeigt das Prinzip mit Beispieldaten; verbindlich ist dieses Dokument.
+**Anschauung:** klickbares Mockup „Architect Stage Mockup“ (Artifact `DeptnMNzdE5UoaReozHc3a`, Version 4). Das Mockup zeigt das Prinzip mit Beispieldaten; verbindlich ist dieses Dokument. Der PO hat dieses erste Mockup am 29.11. als nicht überzeugend abgelehnt. Die Richtung für Aussehen und Wirkung zeigt seitdem das „Architect World Mockup“ (Artifact `Qqmj8dMv1LVFreRXMAeeRN`, Version 5), siehe Abschnitt 13.
 
-**Vokabular:** `CONTEXT.md` gilt (World, Sheet, Phase, Station, Rail). Neu in diesem Entwurf: **Rahmen**, **Linse**, **Abschnitt**, **Mission**, **Karte**. **Rail** bekommt eine weitere Bedeutung (6.6). Die Begriffe wandern erst nach der Freigabe nach `CONTEXT.md`.
+**Vokabular:** `CONTEXT.md` gilt (World, Sheet, Phase, Station, Rail). Neu in diesem Entwurf: **Rahmen**, **Linse**, **Abschnitt**, **Mission**, **Karte**. **Rail** bekommt eine weitere Bedeutung (6.6). Die Begriffe wandern erst nach der Freigabe nach `CONTEXT.md`. Weitere Begriffe aus dem Nachtrag stehen in 13.8.
 
 ---
 
@@ -119,7 +119,7 @@ Jeder Zustand der Oberfläche ist ein Punkt auf drei unabhängigen Achsen. Alles
 | **Linse** | Was sehe ich an den Dingen? | Plain · Risk · Cost · Duties · Change | Criticality-Glow, X-Ray mit fünf Sichten, Compliance-Heat-Map, Policy Board |
 | **Zeit** | Wann? | Today · Plateau 1 … n · Target | Plateau-Ansicht, X-Ray „Timeline“ |
 
-- **Tiefe:** „Betreten“ führt eine Stufe hinein, Esc eine Stufe hinaus. Die Stufen sind fest: Unternehmen › Workspace › Ebene › Element. Die Stufe „Workspace“ gibt es nur, wenn ein Projekt mehr als einen Workspace hat. Eine Gruppe ist keine Stufe, sondern ein wählbares Objekt mit Karte. Beim Betreten einer Ebene bleiben die anderen Ebenen an ihrem Platz, gedimmt und nicht bedienbar. Die Stufe „Ebene“ ist eine Kamerafahrt mit Dimmen in der 3D-Welt, kein Ansichtsmodus: Der Layer-Modus, den THE-793 entfernt hat, kommt nicht zurück, und der Wächter-Test `stores/uiStore.viewMode.test.ts` bleibt grün. Auf der Stufe „Element“ steht das Element in der Mitte, seine Nachbarn darum, mit Klartext-Beschriftung („carries“, „runs on“, „must follow“); bei einem Prozess stehen dort auch seine Aktivitäten, das ersetzt die eigene Activity-Ansicht.
+- **Tiefe:** „Betreten“ führt eine Stufe hinein, Esc eine Stufe hinaus. Die Stufen sind fest: Unternehmen › Workspace › Ebene › Element. Die Stufe „Workspace“ gibt es nur, wenn ein Projekt mehr als einen Workspace hat. Eine Gruppe ist keine Stufe, sondern ein wählbares Objekt mit Karte. Beim Betreten einer Ebene bleiben die anderen Ebenen an ihrem Platz, gedimmt und nicht bedienbar. Die Stufe „Ebene“ ist eine Kamerafahrt mit Dimmen in der 3D-Welt, kein Ansichtsmodus: Der Layer-Modus, den THE-793 entfernt hat, kommt nicht zurück, und der Wächter-Test `stores/uiStore.viewMode.test.ts` bleibt grün. Auf der Stufe „Element“ steht das Element in der Mitte, seine Nachbarn darum, mit Klartext-Beschriftung („carries“, „runs on“, „must follow“); bei einem Prozess stehen dort auch seine Aktivitäten, das ersetzt die eigene Activity-Ansicht. *Geändert durch 13.3: Das Betreten einer Ebene ist eine Explosionsdarstellung (N2), und eine Gruppe ist eine Hülle ohne eigenen Knoten (N7).*
 - **Linse:** Drei Helligkeiten statt Filter. Der Stamm (was die Linse betrifft) leuchtet und trägt seinen Namen und den Grund am Rand; die Äste (was daran hängt) sind sichtbar; der Rest tritt zurück, verschwindet aber nie. Das ist die Verallgemeinerung von `stationSalience` (ADR-0005, Addendum zu Lock 7). Im Bestand gibt es davon nur „Plain“ und „Duties“; „Risk“, „Cost“ und „Change“ sind Neubau samt Datenladen, und X-Ray, Plateau- und Activity-Ansicht müssen dabei geordnet werden, weil sie sich heute gegenseitig ausschalten.
 - **Zeit:** Elemente, die kommen oder gehen, zeigt die Linse „Change“ als Umriss mit Plus oder Minus. „Target“ ist das letzte Plateau der Roadmap. Bearbeitet wird nur in „Today“; Plateaus und Target sind Ansichten. Die Zahlen der Linsen „Change“ und „Cost“ folgen der gewählten Zeit, die übrigen zeigen den Stand von heute und sagen das. Hat ein Projekt keine Roadmap, ist die Zeit ausgegraut und bietet den Abschnitt „Roadmap“ an. Die Zeit-Achse wird mit der Linse „Change“ gebaut (S3), nicht in S1.
 
@@ -133,7 +133,7 @@ Was je Linse leuchtet:
 | Duties | Elemente mit Compliance-Lücke oder offenem Policy-Verstoß | nach Zahl der offenen Punkte absteigend |
 | Change | Elemente, deren Dasein oder Status sich zwischen Today und Target ändert | nach Zeitpunkt |
 
-Äste sind in jeder Linse die direkten Nachbarn des Stamms, über alle Beziehungstypen, einen Schritt weit. Die Zahl der Linse zählt den Stamm; bei „Duties“ zählt sie zusätzlich Pflichten, die an keinem Element hängen. Solche Pflichten leuchten nicht in der Welt; ihre Zeile hinter „why?“ öffnet den Abschnitt „Gaps“ an dieser Stelle.
+Äste sind in jeder Linse die direkten Nachbarn des Stamms, über alle Beziehungstypen, einen Schritt weit. *(Im 3D-Mockup für „Risk“ anders: 13.3 N9.)* Die Zahl der Linse zählt den Stamm; bei „Duties“ zählt sie zusätzlich Pflichten, die an keinem Element hängen. Solche Pflichten leuchten nicht in der Welt; ihre Zeile hinter „why?“ öffnet den Abschnitt „Gaps“ an dieser Stelle.
 
 ### 6.3 Direkter Zugang: Linse × Abschnitt
 
@@ -190,8 +190,8 @@ Wie in `CONTEXT.md`: ein Sheet liegt über der Welt, ändert die Route nicht und
 
 - **Karte:** erscheint am gewählten Objekt. Inhalt: Name, Art in Alltagssprache, ein Satz, eine Tatsache der aktiven Linse.
 - **Vier Verben, überall dieselben:** Connect, Group, Explain, Delete.
-  - *Connect:* Ziel anklicken. Richtung und Typ schlägt die Software nach Regel vor (die untere Ebene dient der oberen); der Typ lässt sich in der Quittung ändern. Verbinden öffnet den Blick auf alle Ebenen, auch aus einer betretenen Ebene oder einem geöffneten Element heraus; sonst wäre ein Ziel auf einer anderen Ebene nicht erreichbar.
-  - *Group:* Die Software schlägt Mitglieder und Namen vor; Vorschau in der Welt; bestätigen.
+  - *Connect:* Ziel anklicken. Richtung und Typ schlägt die Software nach Regel vor (die untere Ebene dient der oberen); der Typ lässt sich in der Quittung ändern. Verbinden öffnet den Blick auf alle Ebenen, auch aus einer betretenen Ebene oder einem geöffneten Element heraus; sonst wäre ein Ziel auf einer anderen Ebene nicht erreichbar. *Ergänzt durch 13.3 N5: Auf derselben Ebene folgt eine Frage zur Art.*
+  - *Group:* Die Software schlägt Mitglieder und Namen vor; Vorschau in der Welt; bestätigen. *Ergänzt durch 13.3 N6: mehrere Vorschläge, Mitglieder frei änderbar, auf jeder Ebene.*
   - *Explain:* ein Absatz in Alltagssprache, dazu höchstens zwei angebotene nächste Verben.
   - *Delete:* Vorschau in Rot, Folge im Klartext („… would have nothing left to run on“), bestätigen, Quittung mit „Undo“. Auch die Entf-Taste geht durch diese Vorschau.
 - **Die Verben hängen an der Art des Objekts, ihr Platz und ihre Bedeutung bleiben gleich.** „Explain“ und „Delete“ gibt es an jedem Objekt.
@@ -232,7 +232,7 @@ Regeln:
 - **Freie Landkarte, kein Riegel** (ADR-0005 Lock 3): Jeder Schritt ist jederzeit anklickbar. Ein Schritt, dessen Voraussetzung fehlt, bleibt sichtbar und sagt, was fehlt („needs two groups“). Nichts wird ausgeblendet.
 - **Der Schritt bestimmt, was leuchtet.** Er darf den Stamm der Linse durch seine eigenen Objekte ersetzen. Beispiel: Im Schritt „Closed paths“ von „Model check“ leuchtet der geschlossene Pfad, dessen Faktoren sich nicht zu 1 multiplizieren, und die Zahl ist das Produkt. Das Hindernis steht damit in der Welt, nicht in einer Liste.
 - **Ein Projekt öffnet am aktuellen Schritt der gewählten Mission** (E3, entschieden am 29.11.): mit der Linse dieses Schritts und der Hervorhebung, die er bestimmt. Es gibt keinen zweiten Mechanismus, der den ersten Blick wählt.
-- **Es ist immer genau eine Mission gewählt.** Der Name der Mission steht am Anfang der Rail; ein Klick darauf zeigt die Auswahl.
+- **Es ist immer genau eine Mission gewählt.** Der Name der Mission steht am Anfang der Rail; ein Klick darauf zeigt die Auswahl. *Die Auswahl ist ein Missionsrad: 13.3 N4.*
 - **Der direkte Zugang bleibt daneben:** Linse und Abschnitte (6.3) funktionieren ohne Mission.
 
 | Mission | Schritte | Linsen |
@@ -276,7 +276,7 @@ Der Wert `healthScore` im `journeyStore` (Anteil erledigter Phasen) ist etwas an
 | N und Umschalt-N | den hellen Pfad entlang, vor und zurück |
 | ←, →, Pos1, 1 bis 9 | wie heute: Workspace wechseln, in der Plateau-Ansicht das Plateau (THE-44, Done). Sie bleiben unverändert, bis die Zeit-Achse die Plateau-Ansicht ablöst. |
 | / oder ⌘K | Eingabezeile |
-| M | Rechnung |
+| M | Rechnung *(im 3D-Mockup das Missionsrad; Vorschlag in 13.3 N10)* |
 | ⌘Z | Undo |
 
 Es gibt genau einen Tastatur-Stapel für die Welt (heute 15 globale Listener, 9 Bedeutungen von Esc). Tab bleibt die Fokus-Navigation des Browsers.
@@ -304,11 +304,11 @@ Alle Texte des Rahmens entstehen nach Regel, ohne Sprachmodell: der Satz in der 
 ### 6.12 Farbe und Bewegung
 
 - **Füllfarbe = ArchiMate-Ebene**, aus `LAYER_COLORS`. Ebenen und ihre Namen tragen denselben Ton, schwach.
-- **Grün ist Marke, Cyan ist Arbeitsfläche** (E4, entschieden am 29.11.). Die Hauptfarbe des Produkts ist heute Matrix-Grün (`#00ff41`: `--color-primary`, `--accent-default`, `design-system/tokens.ts`; 508 Fundstellen im Client, meist fest eingetragen). Logo, Landing und Login behalten es. In der Welt und auf allen Seiten innerhalb eines Projekts gilt der kühle Rahmen; die Projektseiten ziehen mit S6 nach.
+- **Grün ist Marke, Cyan ist Arbeitsfläche** (E4, entschieden am 29.11.). Die Hauptfarbe des Produkts ist heute Matrix-Grün (`#00ff41`: `--color-primary`, `--accent-default`, `design-system/tokens.ts`; 508 Fundstellen im Client, meist fest eingetragen). Logo, Landing und Login behalten es. In der Welt und auf allen Seiten innerhalb eines Projekts gilt der kühle Rahmen; die Projektseiten ziehen mit S6 nach. *Offen seit dem 3D-Mockup: 13.6 E8.*
 - **Der Rahmen** ist dunkel und kühl (Cyan), ohne gefüllte Farbflächen.
 - **Eine Ebene, ein Ton:** `--color-technology` (heute `#00ff41`) wird an `LAYER_COLORS` (`#22c55e`) angeglichen. Die Layer-Farben kommen überall aus `LAYER_COLORS`.
 - **Ein Befund ist Licht, kein Farbton:** ein leuchtender Umriss in Weiß, bei „Risk“ in Rot. ArchiMate belegt den Farbkreis; frei sind nur Rot und Weiß.
-- **Bewegung** gibt es nur als Antwort auf eine Handlung: der Übergang zwischen den Stufen der Tiefe und das einmalige Entschlüsseln der Formel.
+- **Bewegung** gibt es nur als Antwort auf eine Handlung: der Übergang zwischen den Stufen der Tiefe und das einmalige Entschlüsseln der Formel. *Offen seit dem 3D-Mockup: 13.6 E7.*
 
 ### 6.13 Was entfällt oder umzieht
 
@@ -343,6 +343,8 @@ Entschieden vom PO am 29.11. (E2).
 Das ist kein einzelnes Projekt. Vorschlag für die Reihenfolge; jeder Slice geht einzeln durch Pre-Flight und Plan.
 
 **Stand 29.11.:** Der Pre-Flight für S1 ist gefahren (`docs/superpowers/2026-11-29-s1-rahmen-preflight.md`). S1 ist als ein Slice zu groß, und die Annahme hinter Rail, Tiefe und Linse ist geglaubt, nicht gemessen. Der PO hat entschieden, zuerst zu messen (THE-854); bis dahin entsteht kein Bau-Ticket. Der dort vorgeschlagene Schnitt von S1 in sechs Teile ersetzt die Zeile S1 unten, sobald die Messung vorliegt.
+
+**Stand 29.11. abends:** Aus dem 3D-Mockup kommen Kandidaten für weitere Slices; sie stehen mit ihren offenen Entscheidungen in 13.7.
 
 | # | Slice | Inhalt | Hängt ab von |
 |---|---|---|---|
@@ -408,7 +410,7 @@ Diese Punkte habe ich gesetzt, damit der Entwurf vollständig ist. Jeder lässt 
 - **Alle Texte des Rahmens entstehen nach Regel,** ohne Sprachmodell.
 - **In einem neuen Projekt ist „Model check“ die gewählte Mission.** Sie führt bis zur Kohomologie-Prüfung und hat schon heute für jeden Schritt eine Datenbedingung.
 - **Die Rail steht dort, wo die `StationRail` der v2-Shell heute steht** (im Mockup: unten rechts, nur der nächste Schritt).
-- **Zielnutzer ist der Architekt, der selbst modelliert**, nicht der Zuschauer einer Demo. (Annahme vom 29.11., vom PO nicht widersprochen.)
+- **Zielnutzer ist der Architekt, der selbst modelliert**, nicht der Zuschauer einer Demo. (Annahme vom 29.11., vom PO nicht widersprochen.) *Zu prüfen: 13.6, letzter Absatz.*
 
 ## 11. Entscheidungen des PO (alle getroffen am 29.11.)
 
@@ -433,3 +435,126 @@ Der Code-Scan des Pre-Flights und die Vorbereitung des Versuchs haben sechs Stel
 | K4 | 6.6, Abschnitt 7 | „ADM round“ rechnet aus vorhandenen Daten | v2 muss die Daten für die Phasen 4 bis 6 erst laden | geladen nur in `ui/Sidebar.tsx:415–418` und zwei klassischen Panels |
 | K5 | 6.7 | „Health Score“ | Health Score des Advisors; der gleichnamige Wert im `journeyStore` wird umbenannt | zwei verschiedene Werte mit demselben Namen |
 | K6 | 6.5 | Verbinden ohne Aussage zur Tiefe | Verbinden öffnet den Blick auf alle Ebenen | aus einer betretenen Ebene wäre ein Ziel auf einer anderen Ebene nicht anklickbar |
+
+## 13. Nachtrag: die Welt in 3D (29.11. abends)
+
+Dieser Abschnitt trägt nach, was nach der Freigabe am 3D-Mockup entstanden ist. Er ändert die Abschnitte 6.2, 6.5, 6.6, 6.8 und 6.12; dort steht jeweils ein Verweis. Wo dieser Abschnitt einem älteren widerspricht, gilt dieser Abschnitt, soweit der PO den Punkt bestätigt hat (Spalte „Stand“ in 13.3). Alles Übrige ist meine Setzung im Mockup und noch nicht entschieden.
+
+**Anschauung:** „Architect World Mockup“ (Artifact `Qqmj8dMv1LVFreRXMAeeRN`, Version 5), echtes WebGL mit Beispieldaten: 282 Elemente auf sechs Flächen. Den Wortlaut dieses Abschnitts hat der PO noch nicht gegengelesen.
+
+### 13.1 Anlass
+
+Der PO hat das erste Mockup abgelehnt: Es überzeuge nicht; gebraucht werde etwas, „was jeden von den Socken haut“. Als Richtung nannte er vier Quellen: godsviewai.com, `bilawalsidhu/gods-eye-view`, `Nutlope/hallmark`, `cathrynlavery/diagram-design`.
+
+Meine Diagnose zum ersten Mockup: ein flaches Diagramm mit 20 Elementen, ohne Tiefe und ohne Bewegung, mit dem üblichen Dashboard-Look.
+
+Aus den Quellen übernommen ist das Handwerk, nicht der Inhalt:
+
+| Quelle | Übernommen | Nicht übernommen |
+|---|---|---|
+| God's Eye View | Tiefe, Dichte, Kamera, die ein Objekt verfolgt, Sicht-Modi, geführte Szenen | Globus, Live-Feeds, Koordinaten (entschieden am 30.08., am 12.09. bestätigt; die Daten sind ein Graph ohne Orte); dichte Telemetrie im Rahmen |
+| diagram-design, hallmark | ein Akzent, wenige Blickpunkte, nichts Dekoratives im Rahmen, keine gesperrten Großbuchstaben | — |
+
+Die Begriffe des Entwurfs bleiben; sie bekommen ein Gegenstück aus der Vorlage: Sicht-Modus = Linse, Kamera-Verfolgung = Tiefe, Szenen-Regie = Mission.
+
+### 13.2 Was der PO gesagt hat
+
+| Zu | Aussage des PO | Folge im Mockup |
+|---|---|---|
+| Version 1 | „now we are talking“; „besonders nice“ der Start mit den Paragraphen; Klick auf eine Ebene soll eine Explosionsdarstellung geben; „das ganze Thema Gesetze und Requirements ist verschwunden?!“ | Explosionsdarstellung; Law-Fläche mit Requirements; zweite Mission |
+| Version 2 | Explosionsdarstellung „sehr nice“, die Ebenen aber weiter in y auseinander, damit die gewählte im Vordergrund steht; Missionswahl neben den Schritten „nicht so gut zu bedienen“ (Dropdown, Slider, Rädchen?); Schrift „filigraner“ | größerer Abstand; Missionsrad; dünnere Schrift |
+| Version 3 | „gut soweit, lass uns weiter bauen“ | Verben Connect, Group, Delete |
+| Version 4 | Fragen: Warum geht Connect nicht auf derselben Ebene? Ist Group nur auf derselben Ebene sinnvoll? | beides waren Abkürzungen im Mockup; behoben |
+| Version 5 | Die Gruppe sei „zwar keine Blase, aber so sieht es futuristischer aus; mag ich sehr gerne“ | Hülle bleibt |
+
+### 13.3 Was sich am Entwurf ändert
+
+| # | Stelle | Bisher | Jetzt | Stand |
+|---|---|---|---|---|
+| N1 | 6.1, 6.2 | Die Welt war im Mockup ein Diagramm | Flächen je Ebene in echter Perspektive; Elemente stehen in einem Raster nach Bereichen; Beziehungen sind Lichtlinien; die Kamera fliegt zum gewählten Element | Richtung vom PO bestätigt |
+| N2 | 6.2, Tiefe | Beim Betreten einer Ebene bleiben die anderen an ihrem Platz, gedimmt | **Explosionsdarstellung:** Die anderen Ebenen rücken nach oben und unten weg, gestaffelt nach Abstand, und verblassen. Die gewählte Ebene zerfällt in ihre Bereiche; über jedem Bereich steht eine Kennzahl, die der Linse folgt | vom PO gewünscht und bestätigt |
+| N3 | neu | Gesetze waren Elemente der Motivation-Ebene | **Law-Fläche** über der Motivation-Ebene: je Gesetz seine Requirements. Ein Requirement, das ein Element bindet, ist eine Pflicht. Die Linse „Duties“ zeigt den Weg Gesetz → Requirement → Element als fallende Zeichen | Sichtbarkeit vom PO verlangt; die Form (eigene Fläche) ist meine Setzung, siehe E10 |
+| N4 | 6.6 | Klick auf den Namen der Mission zeigt die Auswahl | **Missionsrad:** eigener Knopf neben der Rail; die Missionen stehen in vier Richtungen, jede mit ihrer Frage und ihrem Stand; Wahl per Klick oder Pfeiltaste | vom PO gewünscht („intuitiver“); das Rad ist meine Wahl, der PO hat danach weiterbauen lassen |
+| N5 | 6.5, Connect | Richtung und Typ nach Regel | Zwischen Ebenen bleibt es ein Klick ohne Frage. **Auf derselben Ebene** folgt genau eine Frage mit Antworten in Klartext; die Richtung ist die Klick-Reihenfolge und lässt sich umdrehen. Im Produkt kommen die Antworten aus der Regeltabelle (`archimate-rules.ts`), nicht aus den drei Beispielen des Mockups | Anlass war eine Frage des PO; die Lösung ist meine Setzung |
+| N6 | 6.5, Group | Die Software schlägt Mitglieder und Namen vor | Drei Vorschläge zum Durchblättern (Nachbarn auf einer Ebene, eine Plattform mit allem darauf, der senkrechte Schnitt durch die Ebenen). Die Mitglieder lassen sich in der Vorschau per Klick ändern, auf jeder Ebene; der Name ist ein Feld; mindestens zwei Mitglieder | wie N5 |
+| N7 | 6.2, 6.5 | „Eine Gruppe ist ein wählbares Objekt mit Karte“ | **Die Gruppe ist eine Hülle** um ihre Mitglieder und hat keinen eigenen Knoten. Liegt sie auf mehreren Ebenen, bekommt jede Ebene ihre eigene enge Hülle; eine feine Linie verbindet die Teile. Das Schild nennt Name, Zahl der Mitglieder und die Zahl der Fremden in der Hülle | Form vom PO bestätigt; die Entscheidung THE-859 steht formal aus |
+| N8 | 6.5 | Felder der Linse „Duties“ | Erstes Verb in den Feldern: **Name owner** an einer offenen Pflicht, mit Quittung und Undo | meine Setzung |
+| N9 | 6.2, Linse | Äste sind die direkten Nachbarn, einen Schritt weit | In „Risk“ leuchtet alles, was am Stamm hängt, drei Schritte aufwärts. In „Cost“ ist die Höhe eines Elements sein Betrag | meine Setzung |
+| N10 | 6.8 | M öffnet die Rechnung | Im Mockup öffnet M das Missionsrad; die Rechnung hat dort keine Taste. Vorschlag: M bleibt beim Rad, die Rechnung zieht auf W („why?“). C und G starten Connect und Group am gewählten Element | meine Setzung |
+| N11 | 6.12, Ziel Z7 | Bewegung nur als Antwort auf eine Handlung; im Ruhezustand bewegt sich nichts (Z7) | Das Mockup bewegt sich auch ohne Handlung: Auftakt, Lichtpunkte auf den Beziehungen, Pulsieren der Befunde, langsame Drehung im Leerlauf | offen, siehe E7 |
+| N12 | 6.12 | Grün ist Marke, in der Welt gilt Cyan; für Befunde sind nur Rot und Weiß frei | Die Law-Fläche und die fallenden Zeichen sind neongrün | offen, siehe E8 |
+| N13 | Rahmen | — | dünnere Schrift, feinere Linien, die Zahl als feine Ziffer | vom PO gewünscht |
+
+**Zu N2: Der Wächter aus K2 gilt weiter.** Die Explosionsdarstellung verschiebt Dinge nur in der Darstellung. Sie ist kein Ansichtsmodus und ändert keine gespeicherte Position.
+
+### 13.4 Was dem 3D-Mockup gegenüber dem Entwurf fehlt
+
+Das Mockup ist eine Studie für Wirkung und Lesbarkeit. Verbindlich bleibt dieses Dokument. Es fehlen:
+
+- **Abschnitte und Sheets** (6.3, 6.4) vollständig. Der direkte Zugang zu den 23 Sichten ist im 3D-Mockup nicht gezeigt.
+- **„Add here“** (6.5). Ein Element lässt sich nicht anlegen. Der Modellierversuch aus Abschnitt 8 ist mit diesem Mockup deshalb noch nicht durchführbar.
+- **Explain**, die Verbindung als wählbares Objekt, die Mehrfachauswahl und die Felder je Linse (6.5).
+- **Eingabezeile** (6.9), die Stufe „Workspace“ (6.2), Plateaus aus einer Roadmap (drei feste Jahre stehen dafür).
+- **Undo** hat einen Schritt und läuft lokal; 6.11 verlangt Umkehr-Aufrufe.
+- **Die Zahl der Linse „Plain“** ist die Zahl der Elemente, nicht der Health Score.
+- Die Tasten N, ⌘Z und / sind anders belegt oder fehlen.
+
+### 13.5 Befunde aus dem Mockup
+
+- **Fremde in der Hülle.** Auch eine enge Hülle schließt Elemente ein, die nicht zur Gruppe gehören: in den Beispielen 2, 6 und 9. Als ein Körper über zwei Ebenen waren es 21. Die Hülle allein reicht also nicht; nötig ist zusätzlich eine Markierung der Mitglieder oder ein Zusammenrücken beim Anlegen.
+- **Dauerndes Zeichnen.** Das Mockup zeichnet in jedem Bild. THE-503 hat die Szene des Produkts auf Zeichnen bei Bedarf umgestellt; das Urteil des PO dazu war „Lüfter ruhig“. Bewegung ohne Handlung hebt diesen Gewinn auf.
+- **Zwei Grüntöne.** Law (`#00ff41`) und Technology (`#22c55e`) liegen an den beiden Enden des Stapels, bleiben aber verwechselbar.
+- **Wonach eine Ebene zerfällt, ist im Produkt offen.** Das Mockup hat sechs feste Bereiche. Das Produkt kennt kein solches Merkmal am Element.
+- **Schmaler Bildschirm.** Die untere Leiste braucht dort fünf Zeilen.
+- **Nicht gemessen:** Bildrate, Verhalten auf einem echten Handy, Lesbarkeit der dünnen Schrift bei 10 px.
+
+### 13.6 Offene Entscheidungen
+
+Jede Option nennt ihre Folge. Die Zielwirkung bezieht sich auf `docs/strategy/ziele.md`.
+
+**E7 — Wie viel Bewegung ohne Handlung?**
+
+| Option | Folge | Zielwirkung |
+|---|---|---|
+| A — nur als Antwort, dazu ein einmaliger Auftakt | 6.12 und Z7 bleiben bis auf den Auftakt; THE-503 bleibt wirksam; die Welt steht still, solange niemand etwas tut | ↑G4 (Rechner bleibt ruhig) · ↓G5 (weniger Wirkung im ersten Blick) |
+| B — zusätzlich Lichtpunkte nur auf dem hellen Pfad | Zeichnen bei Bedarf gilt nur, wenn kein Pfad leuchtet; Messung mit `perf:measure` vor dem Bau | ↑G2 (Richtung der Beziehung ist sichtbar) · ↓G4 (Last, solange eine Linse einen Stamm hat) |
+| C — wie im Mockup, auch Drehung im Leerlauf | Ziel Z7 entfällt; THE-503 wird für die Welt aufgehoben | ↑G5 · ↓G4 (Lüfter läuft im Leerlauf) |
+
+**E8 — Darf Grün in die Welt?**
+
+| Option | Folge | Zielwirkung |
+|---|---|---|
+| A — Law-Fläche und fallende Zeichen neongrün | E4 ändert sich: Grün ist Marke *und* Recht; ein zweiter Grünton neben Technology | ↑G5 (das Recht ist das Erkennungszeichen) · ↓G2 (Verwechslung mit Technology) |
+| B — Grün nur im Auftakt, das Recht in Weiß | E4 bleibt; der Regen in „Duties“ wird weiß, wie jeder Befund | ↑G2 (ein Ton, eine Bedeutung) · ↓G5 |
+| nichts tun | bleibt wie im Mockup, unentschieden; jede spätere Farbfrage erbt den Widerspruch | ↓G4 (Nacharbeit) |
+
+**E9 — Wonach zerfällt eine Ebene im Produkt?**
+
+| Option | Folge | Zielwirkung |
+|---|---|---|
+| A — nach Gruppen | braucht Gruppen in jedem Modell; Elemente ohne Gruppe bilden einen Rest; hängt an THE-859 | ↑G2 (die eigene Gliederung des Nutzers) · ↓G4 (Rest-Fall und Überlappung) |
+| B — nach Workspace | sofort verfügbar; Projekte mit einem Workspace zerfallen nicht | ↑G4 · ↓G2 (in den meisten Projekten ohne Wirkung) |
+| C — nach einem neuen Merkmal „Bereich“ | neues Feld, Pflege und Migration; Import muss es füllen | ↑G2 · ↓G4 |
+| nichts tun | die Explosionsdarstellung zieht nur die Ebenen auseinander und zerlegt sie nicht | ↑G4 · ↓G2 |
+
+**E10 — Wo leben Gesetze und Requirements in der Welt?**
+
+| Option | Folge | Zielwirkung |
+|---|---|---|
+| A — eigene Fläche über der Motivation-Ebene | eine Fläche, die keine ArchiMate-Ebene ist; sie zeigt Daten der Conformance (ADR-0003); braucht ein ADR | ↑G5 (das Recht ist sichtbar das Dach) · ↑G1 (jede Pflicht zeigt ihre Quelle) · ↓G4 |
+| B — als Elemente der Motivation-Ebene | ArchiMate-treu (Requirement und Constraint); die Ebene wird voll; Gesetze konkurrieren mit Zielen | ↑G4 · ↓G2 |
+| C — nur in der Linse „Duties“ sichtbar | keine neue Fläche; außerhalb der Linse ist das Recht unsichtbar, was der PO am 29.11. bemängelt hat | ↑G4 · ↓G5 |
+
+**Zu prüfen, keine Entscheidung mit Optionen:** Abschnitt 10 setzt als Zielnutzer den Architekten, der selbst modelliert, „nicht den Zuschauer einer Demo“. Der Auftrag „was jeden von den Socken haut“ nennt auch den Zuschauer. Solange beides gilt, entscheidet E7 den Konflikt im Einzelfall.
+
+### 13.7 Folgen für Schnitt und Messung
+
+- **THE-854 bleibt offen.** Die Annahme hinter Rail, Tiefe und Linse ist weiter geglaubt. Die Zustimmung des PO zum 3D-Mockup ist ein Urteil über die Richtung, kein Versuch mit einer fremden Person.
+- **Der Mockup-Versuch aus THE-854 läuft mit dem 3D-Mockup,** sobald dort „Add here“ vorhanden ist.
+- **Kein neuer Slice ohne Pre-Flight.** Explosionsdarstellung, Law-Fläche, Missionsrad und Hülle sind Kandidaten für eigene Slices. Jeder braucht vorher seine Entscheidung aus 13.6: N2 braucht E9, N3 braucht E10 und E8, N11 braucht E7, N7 braucht THE-859.
+- **Neue Messgröße:** Bilder pro Sekunde im Leerlauf und Zeit je Bild in Bewegung, mit dem Messaufbau aus THE-503 (`perf:measure`). Soll: nicht schlechter als nach THE-503, außer E7 entscheidet es anders.
+- **Kill-Kriterien** aus Abschnitt 8 gelten unverändert.
+
+### 13.8 Vokabular
+
+Neu in diesem Nachtrag: **Law-Fläche**, **Requirement** und **Pflicht** (ein Requirement, das ein Element bindet), **Bereich**, **Explosionsdarstellung**, **Missionsrad**, **Hülle**. Sie wandern mit den Begriffen aus dem Kopf dieses Dokuments nach `CONTEXT.md`, sobald 13.6 entschieden ist.
