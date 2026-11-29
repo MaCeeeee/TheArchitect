@@ -909,6 +909,8 @@ export interface RequirementProjectionSummary {
   influenceEdges: number;
   realizationEdges: number;
   floatingGaps: number;
+  /** THE-862: Knoten ersetzter Anforderungen, die dieser Lauf auf `retired` gesetzt hat. */
+  retiredSuperseded?: number;
   elementIds: string[];
 }
 
