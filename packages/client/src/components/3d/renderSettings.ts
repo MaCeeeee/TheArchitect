@@ -10,10 +10,10 @@ export interface RenderSettings {
   bloom: boolean;
 }
 
-/** Today's behaviour: the library defaults of Canvas (dpr up to 2) and EffectComposer (8 samples). */
+/** Measured choice (docs/evals/the503/messung.md): the highest resolution that keeps one frame at or below 3 ms. */
 export const DEFAULT_RENDER_SETTINGS: RenderSettings = {
-  maxDpr: 2,
-  multisampling: 8,
+  maxDpr: 1.5,
+  multisampling: 0,
   bloom: true,
 };
 

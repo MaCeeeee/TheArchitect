@@ -32,4 +32,8 @@ describe('renderSettings (THE-830)', () => {
   test('an undefined override does not erase the default', () => {
     expect(resolveRenderSettings({ maxDpr: undefined }).maxDpr).toBe(DEFAULT_RENDER_SETTINGS.maxDpr);
   });
+
+  test('the defaults are the measured choice of THE-828', () => {
+    expect(DEFAULT_RENDER_SETTINGS).toEqual({ maxDpr: 1.5, multisampling: 0, bloom: true });
+  });
 });
