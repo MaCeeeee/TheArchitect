@@ -10,6 +10,7 @@ vi.mock('@react-three/drei', () => ({
 }));
 
 import { flyToStation, __getFlyTargetForTests } from './ViewModeCamera';
+import { registerSceneWake } from './sceneWake';
 
 // Fixture: two elements, centroid (5, 4, 5).
 const elements = [
@@ -88,5 +89,13 @@ describe('flyToStation (ADR-0005)', () => {
     expect(__getFlyTargetForTests()!.instant).toBe(true);
     flyToStation('model', elements);
     expect(__getFlyTargetForTests()!.instant).toBeFalsy();
+  });
+
+  test('starting a flight wakes the scene (THE-827)', () => {
+    const wake = vi.fn();
+    const unregister = registerSceneWake(wake);
+    flyToStation('model', elements);
+    expect(wake).toHaveBeenCalledWith('camera-flight');
+    unregister();
   });
 });

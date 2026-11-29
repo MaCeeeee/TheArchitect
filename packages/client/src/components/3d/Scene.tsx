@@ -25,6 +25,8 @@ import ActivityHUD from '../ui/ActivityHUD';
 import Minimap from '../ui/Minimap';
 import { acquireSceneSlot } from './sceneSingleton';
 import { resolveRenderSettings, type RenderSettings } from './renderSettings';
+import SceneIdleGovernor, { WakeOnMount } from './SceneIdleGovernor';
+import { wakeScene } from './sceneWake';
 import { useArchitectureStore } from '../../stores/architectureStore';
 import { useUIStore } from '../../stores/uiStore';
 import { useXRayStore } from '../../stores/xrayStore';
@@ -67,9 +69,9 @@ export default function Scene({ renderOverrides }: SceneProps = {}) {
   // WebGL context-loss recovery. The browser drops the GL context under memory
   // pressure or too many live contexts (many tabs). Without preventDefault() on
   // 'webglcontextlost' the browser never attempts to restore it, so the canvas
-  // stays permanently black. We preventDefault (three.js re-inits GL on restore,
-  // and the always-on frameloop repaints automatically) and surface a calm
-  // overlay for the brief gap instead of a dead scene.
+  // stays permanently black. We preventDefault (three.js re-inits GL on restore)
+  // and surface a calm overlay for the brief gap instead of a dead scene. The
+  // scene renders on demand, so the restore handler must wake it to repaint.
   const [contextLost, setContextLost] = useState(false);
   const handleContextLost = useCallback((e: Event) => {
     e.preventDefault();
@@ -77,6 +79,7 @@ export default function Scene({ renderOverrides }: SceneProps = {}) {
   }, []);
   const handleContextRestored = useCallback(() => {
     setContextLost(false);
+    wakeScene('context-restored');
   }, []);
 
   const handleCanvasClick = () => {
@@ -89,6 +92,7 @@ export default function Scene({ renderOverrides }: SceneProps = {}) {
       <Canvas
         gl={{ antialias: true, alpha: false, powerPreference: 'high-performance' }}
         dpr={[1, renderSettings.maxDpr]}
+        frameloop="demand"
         style={{ background: isXRayActive ? '#080e1a' : '#0a0a0a' }}
         onPointerMissed={handleCanvasClick}
         onCreated={({ gl }) => {
@@ -97,7 +101,9 @@ export default function Scene({ renderOverrides }: SceneProps = {}) {
           canvas.addEventListener('webglcontextrestored', handleContextRestored, false);
         }}
       >
+        <SceneIdleGovernor />
         <Suspense fallback={null}>
+          <WakeOnMount source="scene-content" />
           {/* Lighting */}
           <ambientLight intensity={isXRayActive ? 0.25 : 0.4} />
           <directionalLight position={[10, 20, 10]} intensity={isXRayActive ? 0.5 : 0.8} castShadow />
