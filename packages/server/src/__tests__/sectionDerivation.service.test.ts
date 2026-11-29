@@ -166,6 +166,31 @@ describe('recordConfirm', () => {
     );
   });
 
+  it('a pre-existing doc re-confirmed in chunk 1 is not superseded by chunk 2', async () => {
+    const a = await makeReq('Anforderung A', {}, OLD);
+    await preview();
+    const y = await makeReq('Chunk zwei Anforderung');
+
+    await confirm([String(a._id)]);
+    const second = await confirm([String(y._id)]);
+
+    expect(second.supersededCount).toBe(0);
+    expect(await isSuperseded(a._id)).toBe(false);
+    expect(await isSuperseded(y._id)).toBe(false);
+  });
+
+  it('two chunks with no prior preview do not supersede each other', async () => {
+    const x = await makeReq('Chunk eins Anforderung');
+
+    await confirm([String(x._id)]);
+    const y = await makeReq('Chunk zwei Anforderung');
+    const second = await confirm([String(y._id)]);
+
+    expect(second.supersededCount).toBe(0);
+    expect(await isSuperseded(x._id)).toBe(false);
+    expect(await isSuperseded(y._id)).toBe(false);
+  });
+
   it('recordConfirm calls markRequirementsDerived(projectId, normId)', async () => {
     await preview();
     await confirm([]);

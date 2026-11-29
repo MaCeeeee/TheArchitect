@@ -123,7 +123,7 @@ describe('Requirements Routes — requirement stage', () => {
       .post(`/api/projects/${PROJECT_ID}/requirements/generate`)
       .send(generateBody);
     expect(res.status).toBe(200);
-    expect(res.body.data.clauseOutcomes).toEqual(OUTCOMES);
+    expect(res.body.data).not.toHaveProperty('clauseOutcomes');
     expect(await SectionDerivation.countDocuments({})).toBe(0);
   });
 
@@ -133,6 +133,7 @@ describe('Requirements Routes — requirement stage', () => {
       .post(`/api/projects/${PROJECT_ID}/requirements/generate`)
       .send(generateBody);
     expect(res.status).toBe(200);
+    expect(res.body.data.clauseOutcomes).toEqual(OUTCOMES);
     const doc = await SectionDerivation.findOne({}).lean();
     expect(doc?.status).toBe('preview_open');
     expect(doc?.normId).toBe(NORM);

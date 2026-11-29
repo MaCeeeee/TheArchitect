@@ -479,7 +479,8 @@ router.post(
             requirements: result.candidates,
             // Die Quoten sind Teil der Antwort, nicht des Logs (THE-561 AC 1+2).
             chainStats: result.stats,
-            clauseOutcomes: result.clauseOutcomes,
+            // THE-847: nur mit Flag — Flag aus bleibt die Antwort unverändert.
+            ...(isPipelineReqStageEnabled() && { clauseOutcomes: result.clauseOutcomes }),
           },
         });
       } catch (err) {
@@ -690,7 +691,8 @@ router.post(
               ...gatesOnInsert,
             },
             // THE-847: Eine erneut bestätigte Ketten-Anforderung ist wieder aktiv.
-            ...(chainRefsByTitle.has(r.title) && { $unset: { supersededAt: '' } }),
+            ...(isPipelineReqStageEnabled() &&
+              chainRefsByTitle.has(r.title) && { $unset: { supersededAt: '' } }),
           },
           upsert: true,
         },

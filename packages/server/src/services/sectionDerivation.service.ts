@@ -58,6 +58,11 @@ export async function recordConfirm(
   const existing = await SectionDerivation.findOne(key);
   const derivedAt = existing?.derivedAt ?? now;
 
+  // Teilmengen derselben Vorschau: bereits bestätigte Ids bleiben geschützt.
+  const keepPrior = existing?.status === 'confirmed' ? existing.requirementIds : [];
+  const merged = new Map<string, mongoose.Types.ObjectId>();
+  for (const id of [...keepPrior, ...ids]) merged.set(String(id), id);
+
   const result = await ComplianceRequirement.updateMany(
     {
       ...key,
@@ -65,15 +70,10 @@ export async function recordConfirm(
       status: { $ne: 'waived' },
       ...ACTIVE_REQUIREMENT_FILTER,
       createdAt: { $lt: derivedAt },
-      _id: { $nin: ids },
+      _id: { $nin: [...merged.values()] },
     },
     { $set: { supersededAt: now } },
   );
-
-  // Folgende Teilmengen derselben Vorschau ergänzen die bestätigten Ids.
-  const keepPrior = existing?.status === 'confirmed' ? existing.requirementIds : [];
-  const merged = new Map<string, mongoose.Types.ObjectId>();
-  for (const id of [...keepPrior, ...ids]) merged.set(String(id), id);
 
   await SectionDerivation.updateOne(
     key,
