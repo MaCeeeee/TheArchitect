@@ -13,12 +13,15 @@ vi.mock('../../services/api', () => ({
 vi.mock('react-hot-toast', () => ({
   default: Object.assign(vi.fn(), { error: vi.fn(), success: vi.fn() }),
 }));
+const storeMock = vi.hoisted(() => ({
+  pipelineStates: [{ standardId: 'abc123', normId: 'corpus:nis2' }] as Array<{ standardId: string; normId?: string }>,
+}));
 const loadPipelineStatus = vi.fn().mockResolvedValue(undefined);
 vi.mock('../../stores/complianceStore', () => ({
   useComplianceStore: (sel: (s: Record<string, unknown>) => unknown) =>
     sel({
-      pipelineStates: [{ standardId: 'abc123', normId: 'corpus:nis2' }],
-      portfolioOverview: { portfolio: [{ standardId: 'abc123', standardName: 'NIS2 Directive' }] },
+      pipelineStates: storeMock.pipelineStates,
+      portfolioOverview: { portfolio: [{ standardId: 'abc123', standardName: 'NIS2 Directive' }, { standardId: 'def456', standardName: 'DORA' }] },
       loadPortfolio: vi.fn(),
       loadPipelineStatus,
     }),
@@ -28,6 +31,7 @@ vi.mock('../../stores/architectureStore', () => ({
 }));
 vi.mock('./RequirementsGeneratorModal', () => ({ default: () => null }));
 
+import toast from 'react-hot-toast';
 import { requirementStageAPI, requirementsAPI, normsAPI } from '../../services/api';
 import RequirementsStagePanel, {
   runDerivationBatch,
@@ -63,7 +67,8 @@ describe('runDerivationBatch', () => {
       sections: [sec('a', 1), sec('b', 1)],
       derive, signal: new AbortController().signal, onProgress: noop, sleep,
     });
-    expect(sleep).toHaveBeenCalledWith(60_000);
+    expect(sleep).toHaveBeenCalledTimes(1);
+    expect(sleep.mock.calls[0][0]).toBe(60_000);
     expect(derive).toHaveBeenCalledTimes(3);
     expect(res.completed).toEqual(['a', 'b']);
     expect(res.stoppedBy).toBeUndefined();
@@ -73,7 +78,33 @@ describe('runDerivationBatch', () => {
     const sleep = vi.fn().mockResolvedValue(undefined);
     const derive = vi.fn().mockRejectedValueOnce(httpErr(429, { retryAfter: 7 })).mockResolvedValue(undefined);
     await runDerivationBatch({ sections: [sec('a', 1)], derive, signal: new AbortController().signal, onProgress: noop, sleep });
-    expect(sleep).toHaveBeenCalledWith(7000);
+    expect(sleep).toHaveBeenCalledTimes(1);
+    expect(sleep.mock.calls[0][0]).toBe(7000);
+  });
+
+  test('abort during the 429 wait stops promptly with abort', async () => {
+    const controller = new AbortController();
+    const derive = vi.fn().mockRejectedValue(httpErr(429)); // default wait: 60 s
+    const started = Date.now();
+    const pending = runDerivationBatch({
+      sections: [sec('a', 1), sec('b', 1)], derive, signal: controller.signal, onProgress: noop,
+    });
+    setTimeout(() => controller.abort(), 10);
+    const res = await pending;
+    expect(res.stoppedBy).toBe('abort');
+    expect(Date.now() - started).toBeLessThan(2000);
+    expect(derive).toHaveBeenCalledTimes(1);
+  });
+
+  test('retryAfter above 120 s stops with rate_limit without sleeping', async () => {
+    const sleep = vi.fn().mockResolvedValue(undefined);
+    const derive = vi.fn().mockRejectedValue(httpErr(429, { retryAfter: 3600 }));
+    const res = await runDerivationBatch({
+      sections: [sec('a', 1), sec('b', 1)], derive, signal: new AbortController().signal, onProgress: noop, sleep,
+    });
+    expect(res.stoppedBy).toBe('rate_limit');
+    expect(sleep).not.toHaveBeenCalled();
+    expect(derive).toHaveBeenCalledTimes(1);
   });
 
   test('stops with rate_limit on second 429 and keeps completed sections', async () => {
@@ -141,6 +172,7 @@ function candidate(i: number) {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  storeMock.pipelineStates = [{ standardId: 'abc123', normId: 'corpus:nis2' }];
   vi.mocked(requirementStageAPI.sections).mockResolvedValue({
     data: { success: true, data: [sec('s1', 3), sec('s2', 4, 'confirmed', 2), sec('s3', 2, 'no_obligation_confirmed'), sec('s4', 2, 'all_rejected'), sec('s5', 1, 'preview_open')] },
   } as never);
@@ -217,5 +249,82 @@ describe('RequirementsStagePanel', () => {
     expect(start).toBeDisabled();
     fireEvent.click(screen.getByLabelText(/more than 200 clauses/));
     expect(start).toBeEnabled();
+  });
+});
+
+describe('RequirementsStagePanel fix round 1', () => {
+  test('partial chunk failure removes confirmed candidates and reports X of Y', async () => {
+    vi.mocked(requirementsAPI.generate).mockResolvedValue({
+      data: { success: true, data: { engine: 'chain', regulation: {}, requirements: Array.from({ length: 25 }, (_, i) => candidate(i)), chainStats: stats } },
+    } as never);
+    vi.mocked(normsAPI.getSection).mockResolvedValue({ data: { success: true, data: { eId: 's1', heading: 'h', number: '1', text: 'A'.repeat(100) } } } as never);
+    vi.mocked(requirementsAPI.confirm)
+      .mockResolvedValueOnce({ data: { data: [] } } as never)
+      .mockRejectedValueOnce(httpErr(500, { error: 'boom' }))
+      .mockResolvedValue({ data: { data: [] } } as never);
+    renderPanel();
+    await screen.findByText('Not derived');
+    fireEvent.click(screen.getAllByRole('button', { name: 'Derive' })[0]);
+    fireEvent.click(await screen.findByRole('button', { name: /Confirm selected \(25\)/ }));
+    await waitFor(() => expect(toast.error).toHaveBeenCalled());
+    expect(vi.mocked(toast.error).mock.calls[0][0]).toContain('20 of 25');
+    fireEvent.click(await screen.findByRole('button', { name: /Confirm selected \(5\)/ }));
+    await waitFor(() => expect(requirementsAPI.confirm).toHaveBeenCalledTimes(3));
+    const retry = vi.mocked(requirementsAPI.confirm).mock.calls[2][1].requirements;
+    expect(retry).toHaveLength(5);
+    expect(retry[0].title).toBe('Requirement number 20');
+  });
+
+  test('norm select is disabled while a derive is running', async () => {
+    let resolveGen: (v: unknown) => void = () => undefined;
+    vi.mocked(requirementsAPI.generate).mockReturnValue(new Promise((r) => { resolveGen = r; }) as never);
+    renderPanel();
+    await screen.findByText('Not derived');
+    const select = screen.getByLabelText('Standard');
+    expect(select).toBeEnabled();
+    fireEvent.click(screen.getAllByRole('button', { name: 'Derive' })[0]);
+    await waitFor(() => expect(select).toBeDisabled());
+    resolveGen({ data: { data: { requirements: [], chainStats: stats } } });
+    await waitFor(() => expect(select).toBeEnabled());
+  });
+
+  test('results of norm A are not shown for the same eId under norm B', async () => {
+    storeMock.pipelineStates = [
+      { standardId: 'abc123', normId: 'corpus:nis2' },
+      { standardId: 'def456', normId: 'corpus:dora' },
+    ];
+    vi.mocked(requirementStageAPI.sections).mockResolvedValue({
+      data: { success: true, data: [sec('s1', 3, 'preview_open')] },
+    } as never);
+    vi.mocked(requirementsAPI.generate).mockResolvedValue({
+      data: { success: true, data: { engine: 'chain', regulation: {}, requirements: [candidate(1)], chainStats: stats } },
+    } as never);
+    renderPanel();
+    await screen.findByText('Proposal open');
+    fireEvent.click(screen.getByRole('button', { name: 'Derive' }));
+    await screen.findByRole('button', { name: /Confirm selected/ });
+    expect(screen.getByRole('button', { name: 'Review' })).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Standard'), { target: { value: 'corpus:dora' } });
+    await waitFor(() => expect(requirementStageAPI.sections).toHaveBeenLastCalledWith('p1', 'corpus:dora'));
+    await screen.findByText('Proposal open');
+    expect(screen.queryByRole('button', { name: 'Review' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Confirm selected/ })).not.toBeInTheDocument();
+  });
+
+  test('unmount aborts the running batch', async () => {
+    vi.mocked(requirementStageAPI.sections).mockResolvedValue({
+      data: { success: true, data: [sec('s1', 1), sec('s2', 1)] },
+    } as never);
+    let resolveGen: (v: unknown) => void = () => undefined;
+    vi.mocked(requirementsAPI.generate).mockReturnValue(new Promise((r) => { resolveGen = r; }) as never);
+    const { unmount } = renderPanel();
+    await screen.findAllByText('Not derived');
+    fireEvent.click(screen.getByRole('button', { name: /Derive all open sections/ }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Start' }));
+    await waitFor(() => expect(requirementsAPI.generate).toHaveBeenCalledTimes(1));
+    unmount();
+    resolveGen({ data: { data: { requirements: [], chainStats: stats } } });
+    await new Promise((r) => setTimeout(r, 20));
+    expect(requirementsAPI.generate).toHaveBeenCalledTimes(1);
   });
 });

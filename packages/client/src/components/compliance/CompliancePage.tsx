@@ -77,6 +77,7 @@ export default function CompliancePage() {
   const [matrixSectionIds, setMatrixSectionIds] = useState<string[]>([]);
   const [matrixAutoSuggest, setMatrixAutoSuggest] = useState(false);
   const pipelineStates = useComplianceStore((s) => s.pipelineStates);
+  const requirementStageEnabled = useComplianceStore((s) => s.requirementStageEnabled);
   const loadRequirementStageAvailability = useComplianceStore((s) => s.loadRequirementStageAvailability);
 
   useEffect(() => {
@@ -102,7 +103,8 @@ export default function CompliancePage() {
     return <Navigate to="/dashboard" replace />;
   }
 
-  const showStepper = PIPELINE_SECTIONS.has(activeSection);
+  const showStepper =
+    PIPELINE_SECTIONS.has(activeSection) && (activeSection !== 'requirements' || requirementStageEnabled);
 
   return (
     <div className="flex h-full bg-[var(--surface-base)]">
@@ -165,7 +167,7 @@ export default function CompliancePage() {
             </>
           )}
 
-          {activeSection === 'requirements' && <RequirementsStagePanel />}
+          {activeSection === 'requirements' && requirementStageEnabled && <RequirementsStagePanel />}
 
           {activeSection === 'matrix' && matrixStandardId && (
             <ComplianceMatrix

@@ -47,21 +47,37 @@ function errorMessage(err: unknown): string {
   return e.response?.data?.error || (err instanceof Error ? err.message : 'Unknown error');
 }
 
-const realSleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+/** Longer server-side waits than this are not worth blocking the batch for (R6). */
+const MAX_RETRY_WAIT_SECONDS = 120;
+
+/** Resolves after `ms`, or as soon as the signal aborts. */
+const abortableSleep = (ms: number, signal: AbortSignal) =>
+  new Promise<void>((resolve) => {
+    if (signal.aborted) return resolve();
+    const onAbort = () => {
+      clearTimeout(timer);
+      resolve();
+    };
+    const timer = setTimeout(() => {
+      signal.removeEventListener('abort', onAbort);
+      resolve();
+    }, ms);
+    signal.addEventListener('abort', onAbort, { once: true });
+  });
 
 export async function runDerivationBatch(args: {
   sections: StageSectionView[];
   derive: (eId: string) => Promise<void>;
   signal: AbortSignal;
   onProgress: (done: number, total: number, eId: string, error?: string) => void;
-  sleep?: (ms: number) => Promise<void>;
+  sleep?: (ms: number, signal: AbortSignal) => Promise<void>;
 }): Promise<{
   completed: string[];
   failed: Array<{ eId: string; error: string }>;
   stoppedBy?: 'abort' | 'rate_limit';
 }> {
   const { sections, derive, signal, onProgress } = args;
-  const sleep = args.sleep ?? realSleep;
+  const sleep = args.sleep ?? abortableSleep;
   const completed: string[] = [];
   const failed: Array<{ eId: string; error: string }> = [];
   const total = sections.length;
@@ -76,7 +92,8 @@ export async function runDerivationBatch(args: {
       } catch (err) {
         if (httpStatus(err) !== 429) throw err;
         const retryAfter = (err as HttpErrorLike).response?.data?.retryAfter ?? DEFAULT_RETRY_AFTER_SECONDS;
-        await sleep(retryAfter * 1000);
+        if (retryAfter > MAX_RETRY_WAIT_SECONDS) return { completed, failed, stoppedBy: 'rate_limit' };
+        await sleep(retryAfter * 1000, signal);
         if (signal.aborted) return { completed, failed, stoppedBy: 'abort' };
         await derive(eId);
       }
@@ -155,6 +172,7 @@ export default function RequirementsStagePanel() {
   const [loading, setLoading] = useState(false);
   const [busyEId, setBusyEId] = useState<string | null>(null);
   const [results, setResults] = useState<Record<string, DerivedResult>>({});
+  const resultKey = useCallback((eId: string) => `${normId}|${eId}`, [normId]);
   const [reviewEId, setReviewEId] = useState<string | null>(null);
   const [candidates, setCandidates] = useState<EditableRequirement[]>([]);
   const [saving, setSaving] = useState(false);
@@ -165,6 +183,11 @@ export default function RequirementsStagePanel() {
   const [batchSummary, setBatchSummary] = useState<string | null>(null);
   const [pasteOpen, setPasteOpen] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
+
+  // A running batch belongs to one norm: abort it when the norm changes or the panel unmounts.
+  useEffect(() => {
+    return () => abortRef.current?.abort();
+  }, [normId]);
 
   // Default selection: first standard from the pipeline.
   useEffect(() => {
@@ -186,7 +209,6 @@ export default function RequirementsStagePanel() {
   }, [projectId, normId]);
 
   useEffect(() => {
-    setResults({});
     setReviewEId(null);
     setCandidates([]);
     void loadSections();
@@ -203,10 +225,10 @@ export default function RequirementsStagePanel() {
         chainStats: data?.chainStats ?? null,
         durationMs: Math.round(performance.now() - t0),
       };
-      setResults((prev) => ({ ...prev, [eId]: result }));
+      setResults((prev) => ({ ...prev, [resultKey(eId)]: result }));
       return result;
     },
-    [projectId, normId],
+    [projectId, normId, resultKey],
   );
 
   const openReview = useCallback((eId: string, result: DerivedResult) => {
@@ -261,6 +283,7 @@ export default function RequirementsStagePanel() {
   const runBatch = useCallback(async () => {
     if (!batchDialog) return;
     const targets = batchTargets;
+    const startNormId = normId;
     const controller = new AbortController();
     abortRef.current = controller;
     setBatchDialog(null);
@@ -274,6 +297,7 @@ export default function RequirementsStagePanel() {
       signal: controller.signal,
       onProgress: (done, total) => setProgress({ done, total }),
     });
+    if (abortRef.current !== controller) return; // norm changed or unmounted: do not touch state
     abortRef.current = null;
     setProgress(null);
     const parts = [`${outcome.completed.length} derived`];
@@ -282,7 +306,7 @@ export default function RequirementsStagePanel() {
     if (outcome.stoppedBy === 'abort') parts.push('cancelled');
     setBatchSummary(parts.join(' · '));
     await loadSections();
-  }, [batchDialog, batchTargets, deriveSection, loadSections]);
+  }, [batchDialog, batchTargets, deriveSection, loadSections, normId]);
 
   // ─── Review handlers ──────────────────────────────────────────────────────
 
@@ -325,6 +349,7 @@ export default function RequirementsStagePanel() {
       if (r.description.trim().length < 5) return void toast.error(`Description too short for "${r.title}"`);
     }
     setSaving(true);
+    let confirmedCount = 0;
     try {
       const sec = await normsAPI.getSection(projectId, normId, reviewEId);
       const sourceParagraph = sec.data.data.text.slice(0, 5000);
@@ -340,6 +365,7 @@ export default function RequirementsStagePanel() {
         ...(r.chain ? { chain: r.chain } : {}),
       }));
       // The server accepts 1..20 per call and keeps earlier chunks active (R1).
+      // Confirmed chunks leave the review so a retry cannot send them twice.
       for (let i = 0; i < payload.length; i += CONFIRM_CHUNK_SIZE) {
         await requirementsAPI.confirm(projectId, {
           normId,
@@ -347,15 +373,21 @@ export default function RequirementsStagePanel() {
           sourceParagraph,
           requirements: payload.slice(i, i + CONFIRM_CHUNK_SIZE),
         });
+        const sentIds = new Set(chosen.slice(i, i + CONFIRM_CHUNK_SIZE).map((r) => r._localId));
+        confirmedCount += sentIds.size;
+        setCandidates((prev) => prev.filter((r) => !sentIds.has(r._localId)));
       }
       toast.success(`${chosen.length} requirement${chosen.length === 1 ? '' : 's'} confirmed`);
       await afterDecision();
     } catch (err) {
-      toast.error(`Confirm failed: ${errorMessage(err)}`);
+      toast.error(
+        `Confirm failed: ${errorMessage(err)}${confirmedCount > 0 ? ` (${confirmedCount} of ${chosen.length} confirmed)` : ''}`,
+      );
+      if (confirmedCount > 0) await loadSections();
     } finally {
       setSaving(false);
     }
-  }, [projectId, reviewEId, candidates, normId, afterDecision]);
+  }, [projectId, reviewEId, candidates, normId, afterDecision, loadSections]);
 
   const handleDecide = useCallback(
     async (decision: 'no_obligation' | 'all_rejected') => {
@@ -375,7 +407,7 @@ export default function RequirementsStagePanel() {
   );
 
   const reviewSection = sections.find((s) => s.eId === reviewEId) ?? null;
-  const reviewResult = reviewEId ? results[reviewEId] : undefined;
+  const reviewResult = reviewEId ? results[resultKey(reviewEId)] : undefined;
   const selectedCount = candidates.filter((r) => r._selected).length;
   const batchRunning = progress !== null;
   const openCount = sections.filter((s) => s.derivation === null).length;
@@ -395,6 +427,7 @@ export default function RequirementsStagePanel() {
         <select
           id="req-stage-norm"
           value={normId}
+          disabled={busyEId !== null || batchRunning || saving}
           onChange={(e) => setNormId(e.target.value)}
           className="rounded border border-[#334155] bg-[#0f172a] px-2 py-1 text-sm"
         >
@@ -449,7 +482,7 @@ export default function RequirementsStagePanel() {
           </thead>
           <tbody>
             {sections.map((s) => {
-              const cached = results[s.eId];
+              const cached = results[resultKey(s.eId)];
               return (
                 <tr key={s.eId} className="border-t border-[#334155]">
                   <td className="py-2 pr-3">
