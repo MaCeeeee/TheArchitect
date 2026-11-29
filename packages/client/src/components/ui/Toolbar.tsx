@@ -163,11 +163,13 @@ export default function Toolbar({ onOpenBPMNImport, onOpenN8nImport, onOpenCSVIm
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
 
-      if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !e.shiftKey) {
+      // With Shift held most browsers report 'Z', so compare case-insensitively (THE-836 redo).
+      const isZ = e.key.toLowerCase() === 'z';
+      if ((e.ctrlKey || e.metaKey) && isZ && !e.shiftKey) {
         e.preventDefault();
         undo();
       }
-      if ((e.ctrlKey || e.metaKey) && e.key === 'z' && e.shiftKey) {
+      if ((e.ctrlKey || e.metaKey) && isZ && e.shiftKey) {
         e.preventDefault();
         redo();
       }
