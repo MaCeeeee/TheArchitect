@@ -45,3 +45,46 @@ describe('recallPosition (Bring back to layer)', () => {
     expect(recallPosition(lone, [lone], [{ id: 'ws5', offsetX: 160 }])).toEqual({ x: 160, y: 8, z: 0 });
   });
 });
+
+describe('recallPosition: guards, fallback, grid', () => {
+  test('an element with non-finite y is not offered the action', () => {
+    for (const y of [NaN, Infinity, -Infinity]) {
+      const bad = el('bad', 300, 300, 'business', y);
+      expect(needsRecall(bad, [...grid(10), bad], [])).toBe(false);
+    }
+  });
+
+  test('a result lies on the grid and inside the fence', () => {
+    const lone = el('lone', 300, 300);
+    const p = recallPosition(lone, [lone, el('mate', 0, 0), el('mate2', 1, 1)], []);
+    expect(isOutsideFence(p, layerFence(lone, [lone, el('mate', 0, 0), el('mate2', 1, 1)], []))).toBe(false);
+    expect(Math.abs(p.x % 0.5)).toBe(0);
+    expect(Math.abs(p.z % 0.5)).toBe(0);
+  });
+
+  test('a packed layer: no free place in the fence, so the fallback is the core, inside the fence', () => {
+    // Blockers of another layer at the same height do not widen the fence but fill it.
+    const packed: FenceElement[] = [];
+    for (let x = -22; x <= 22; x += 1) for (let z = -22; z <= 22; z += 1) packed.push(el(`p${x}_${z}`, x, z, 'technology'));
+    const lost = el('lost', 500, 500);
+    const all = [...packed, lost];
+    const f = layerFence(lost, all, []);
+    expect(f).toEqual({ minX: -20, maxX: 20, minZ: -20, maxZ: 20 });
+    const p = recallPosition(lost, all, []);
+    expect(p).toEqual({ x: 0, y: 8, z: 0 });
+    expect(isOutsideFence(p, f)).toBe(false);
+  });
+
+  test('a nearly packed layer leaves the one free place', () => {
+    const packed: FenceElement[] = [];
+    for (let x = -20; x <= 20; x += 1) for (let z = -20; z <= 20; z += 1) {
+      if (Math.hypot(x - 8, z - 6) < 1.5) continue; // one free hole
+      packed.push(el(`p${x}_${z}`, x, z));
+    }
+    const lost = el('lost', 500, 500);
+    const all = [...packed, lost];
+    const p = recallPosition(lost, all, []);
+    for (const o of packed) expect(Math.hypot(o.position3D.x - p.x, o.position3D.z - p.z)).toBeGreaterThanOrEqual(RECALL_CLEARANCE);
+    expect(isOutsideFence(p, layerFence(lost, all, []))).toBe(false);
+  });
+});

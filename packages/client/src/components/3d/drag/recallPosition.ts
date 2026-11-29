@@ -32,8 +32,9 @@ function median(values: number[]): number {
   return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
 }
 
-/** True when the element stands outside the fence of its layer: the action is offered. */
+/** True when the element stands outside the fence of its layer: the action is offered. A corrupt height gets no action (its layer is unknown). */
 export function needsRecall(element: FenceElement, elements: FenceElement[], workspaces: FenceWorkspace[]): boolean {
+  if (!Number.isFinite(element.position3D.y)) return false;
   return isOutsideFence(element.position3D, layerFence(element, elements, workspaces));
 }
 

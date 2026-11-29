@@ -80,7 +80,8 @@ export function layerCore(element: FenceElement, elements: FenceElement[]): Fenc
 
 /** Centre x of the plane the element belongs to (its workspace offset, else 0). */
 export function planeCenterX(element: FenceElement, workspaces: FenceWorkspace[]): number {
-  return workspaces.find((w) => w.id === element.workspaceId)?.offsetX ?? 0;
+  const x = workspaces.find((w) => w.id === element.workspaceId)?.offsetX;
+  return typeof x === 'number' && Number.isFinite(x) ? x : 0;
 }
 
 const down = (v: number) => Math.floor(v / GRID) * GRID;

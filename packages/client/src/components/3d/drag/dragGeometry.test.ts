@@ -5,7 +5,7 @@
  */
 import { describe, test, expect } from 'vitest';
 import * as THREE from 'three';
-import { beginFrame, stepPosition, MAX_EVENT_MOVE, MIN_RAY_ANGLE_DEG, GRID } from './dragGeometry';
+import { beginFrame, stepPosition, MAX_EVENT_MOVE, MAX_STEP, MIN_RAY_ANGLE_DEG, DRAG_THRESHOLD_PX, GRID } from './dragGeometry';
 import { gestureFence, isOutsideFence, type Fence } from './dragFence';
 
 const W = 1728;
@@ -160,5 +160,84 @@ describe('drag geometry at the standard camera (20, 15, 20)', () => {
     const frame = beginFrame(rayAt(cam, grab.x, grab.y), element)!;
     const bad = new THREE.Ray(new THREE.Vector3(NaN, NaN, NaN), new THREE.Vector3(0, -1, 0));
     expect(stepPosition(frame, bad, element, gestureFence(FENCE, element))).toBeNull();
+  });
+});
+
+describe('confirmed numbers (PO 29.11.2026), pinned literally', () => {
+  test('constants', () => {
+    expect(MAX_EVENT_MOVE).toBe(2.5);
+    expect(MAX_STEP).toBe(2);
+    expect(MIN_RAY_ANGLE_DEG).toBe(5);
+    expect(DRAG_THRESHOLD_PX).toBe(3);
+    expect(GRID).toBe(0.5);
+  });
+
+  test('a ray at 4 degrees against the plane is discarded, one at 6 degrees is used', () => {
+    const element = { x: 0, y: 8, z: 0 };
+    const frame = {
+      mode: 'plane' as const,
+      plane: new THREE.Plane(new THREE.Vector3(0, 1, 0), -8),
+      offset: { x: 0, z: 0 },
+    };
+    const ray = (deg: number) => {
+      const a = (deg * Math.PI) / 180;
+      return new THREE.Ray(new THREE.Vector3(0, 8 + 10 * Math.sin(a), 10 * Math.cos(a)), new THREE.Vector3(0, -Math.sin(a), -Math.cos(a)));
+    };
+    expect(stepPosition(frame, ray(4), element, FENCE)).toBeNull();
+    expect(stepPosition(frame, ray(6), element, FENCE)).not.toBeNull();
+  });
+
+  test('a step result lies on the grid of 0.5', () => {
+    const element = { x: 0, y: 8, z: 0 };
+    const frame = {
+      mode: 'plane' as const,
+      plane: new THREE.Plane(new THREE.Vector3(0, 1, 0), -8),
+      offset: { x: 0, z: 0 },
+    };
+    // straight down onto (0.7, 8, -0.3): snaps to (0.5, -0.5)
+    const next = stepPosition(frame, new THREE.Ray(new THREE.Vector3(0.7, 18, -0.3), new THREE.Vector3(0, -1, 0)), element, FENCE)!;
+    expect(next).toEqual({ x: 0.5, y: 8, z: -0.5 });
+  });
+});
+
+describe('lateral stepping (flat camera)', () => {
+  const D = 4 / Math.cos(FLATTEST); // layer y = 8 seen edge-on
+  const azimuth = Math.PI / 4;
+  const cam = camera(D, FLATTEST, azimuth);
+  const right = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0); // camera right
+  const element = { x: 0, y: 8, z: 0 };
+  const grab = screenOf(cam, new THREE.Vector3(0, 8.3, 0));
+  const frame = beginFrame(rayAt(cam, grab.x, grab.y), element)!;
+  const fence = gestureFence(FENCE, element);
+
+  test('the frame is lateral', () => {
+    expect(frame.mode).toBe('lateral');
+  });
+
+  test('a pointer move to the right moves the element along the camera right vector, y stays', () => {
+    const next = stepPosition(frame, rayAt(cam, grab.x + 25, grab.y), element, fence)!;
+    expect(next).not.toBeNull();
+    expect(next.y).toBe(8);
+    const along = (next.x - element.x) * right.x + (next.z - element.z) * right.z;
+    const across = (next.x - element.x) * right.z - (next.z - element.z) * right.x;
+    expect(along).toBeGreaterThanOrEqual(GRID);
+    expect(Math.abs(across)).toBeLessThanOrEqual(GRID); // grid rounding only
+    expect(dist(next, element)).toBeLessThanOrEqual(MAX_EVENT_MOVE);
+  });
+
+  test('the grab offset holds: pressing beside the element centre and not moving leaves it in place', () => {
+    const side = screenOf(cam, new THREE.Vector3(0.6 * right.x, 8.3, 0.6 * right.z));
+    const f = beginFrame(rayAt(cam, side.x, side.y), element)!;
+    expect(f.mode).toBe('lateral');
+    expect(stepPosition(f, rayAt(cam, side.x, side.y), element, fence)).toEqual(element);
+  });
+
+  test('a pointer move to the left goes the other way; a huge move is capped at 2.5', () => {
+    const left = stepPosition(frame, rayAt(cam, grab.x - 25, grab.y), element, fence)!;
+    expect((left.x - element.x) * right.x + (left.z - element.z) * right.z).toBeLessThanOrEqual(-GRID);
+    const far = stepPosition(frame, rayAt(cam, grab.x + 600, grab.y), element, fence)!;
+    expect(far).not.toBeNull();
+    expect(dist(far, element)).toBeGreaterThan(MAX_STEP - GRID);
+    expect(dist(far, element)).toBeLessThanOrEqual(2.5);
   });
 });
