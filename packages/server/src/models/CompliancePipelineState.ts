@@ -11,7 +11,7 @@ export interface ICompliancePipelineState extends Document {
   standardId: Types.ObjectId;
   /** Kanonische Norm-Identität (`corpus:<source>` | `upload:<standardId>`), THE-390 P2. */
   normId?: string;
-  stage: 'uploaded' | 'mapped' | 'policies_generated' | 'roadmap_ready' | 'tracking' | 'audit_ready';
+  stage: 'uploaded' | 'requirements_derived' | 'mapped' | 'policies_generated' | 'roadmap_ready' | 'tracking' | 'audit_ready';
   mappingStats: {
     total: number;
     compliant: number;
@@ -37,7 +37,7 @@ const CompliancePipelineStateSchema = new Schema<ICompliancePipelineState>(
     normId: { type: String, trim: true },
     stage: {
       type: String,
-      enum: ['uploaded', 'mapped', 'policies_generated', 'roadmap_ready', 'tracking', 'audit_ready'],
+      enum: ['uploaded', 'requirements_derived', 'mapped', 'policies_generated', 'roadmap_ready', 'tracking', 'audit_ready'],
       default: 'uploaded',
     },
     mappingStats: {

@@ -50,6 +50,18 @@ describe('getOrCreatePipelineState', () => {
   });
 });
 
+describe('CompliancePipelineState stage enum', () => {
+  it('accepts stage requirements_derived on save', async () => {
+    await expect(
+      CompliancePipelineState.create({
+        projectId: PROJECT_ID,
+        standardId: STANDARD_ID,
+        stage: 'requirements_derived',
+      }),
+    ).resolves.toBeDefined();
+  });
+});
+
 describe('refreshMappingStats', () => {
   it('throws when standard not found', async () => {
     await expect(refreshMappingStats(PROJECT_ID, STANDARD_ID))
