@@ -219,7 +219,7 @@ describe('THE-422 Chunk 4 — governed gate on AI-Match + requirement generation
 
       const res = await request(app)
         .post(`/api/projects/${PROJECT_ID}/requirements/generate`)
-        .send({ normId: 'upload:507f1f77bcf86cd799439012', sectionEId: 's1' });
+        .send({ normId: 'upload:507f1f77bcf86cd799439012', sectionEId: 's1', engine: 'reqgen' });
 
       expect(res.status).toBe(200);
       expect(generateRequirementsMock).toHaveBeenCalledTimes(1);
@@ -257,7 +257,7 @@ describe('THE-422 Chunk 4 — governed gate on AI-Match + requirement generation
 
       const res = await request(app)
         .post(`/api/projects/${PROJECT_ID}/requirements/generate`)
-        .send({ normId: 'corpus:dsgvo', sectionEId: 'dsgvo:art-30' });
+        .send({ normId: 'corpus:dsgvo', sectionEId: 'dsgvo:art-30', engine: 'reqgen' });
 
       expect(res.status).toBe(200);
       expect(generateRequirementsMock).toHaveBeenCalledTimes(1);

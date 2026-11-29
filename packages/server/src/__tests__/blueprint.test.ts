@@ -914,8 +914,17 @@ describe('8. Sanity Checks', () => {
     expect(ARCHITECTURE_LAYERS).toHaveLength(8);
   });
 
-  test('8.4 LEGACY_TYPE_MAP has exactly 5 mappings', () => {
-    expect(Object.keys(LEGACY_TYPE_MAP)).toHaveLength(5);
+  test('8.4 LEGACY_TYPE_MAP keeps the 5 legacy keys and maps only to known element types', () => {
+    // The map was deliberately extended with ArchiMate-3.2 aliases the LLM emits
+    // (see togaf.constants.ts), so its size is not fixed. What must hold: the
+    // original legacy keys stay, and every target is a valid ElementType.
+    for (const key of ['application', 'service', 'platform_service', 'technology_component', 'infrastructure']) {
+      expect(LEGACY_TYPE_MAP).toHaveProperty(key);
+    }
+    const knownTypes = new Set(ELEMENT_TYPES.map((et) => et.type));
+    for (const target of Object.values(LEGACY_TYPE_MAP)) {
+      expect(knownTypes.has(target)).toBe(true);
+    }
   });
 
   test('8.5 All ELEMENT_TYPES have required fields', () => {
