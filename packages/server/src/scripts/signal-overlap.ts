@@ -17,8 +17,9 @@
  *   1. je Regel und Signalpaar: Projekte mit A, B, A∧B; Elemente, die BEIDE
  *      Signale auslösen; Projekte, in denen A NUR über solche geteilte Evidenz
  *      erkannt wird („redundant“)
- *   2. Simulation Option A (personal-data nur Namensmuster): welche DSGVO- und
- *      ISO-27001-Scores und -Urteile sich ändern
+ *   2. Regressionswächter: personal-data darf nur noch über Namensmuster feuern
+ *      (seit THE-842, Option A'). Jede Abweichung wird gelistet.
+ *   3. Kontrollen aus der DoD von THE-842 (aktuelle Scores)
  *
  * Linear: THE-842
  */
@@ -218,11 +219,11 @@ export function measureOverlaps(fixtures: ProjectFacts[]): PairOverlap[] {
   return out;
 }
 
-// ─── Simulation Option A ───────────────────────────────────────────
+// ─── Musterprüfung (vor THE-842 eine Simulation, seither Regressionswächter) ──
 
 const PERSONAL_DATA = SIGNAL_DEFS.find(d => d.id === 'personal-data')!;
 
-/** Option A: personal-data feuert nur noch über Namensmuster, nicht über die PII-Markierung. */
+/** personal-data feuert nur über Namensmuster, nicht über die PII-Markierung (THE-842). */
 export function personalDataByPatternOnly(facts: ProjectFacts): boolean {
   return facts.elements.some(el => (PERSONAL_DATA.elementPatterns ?? []).some(re => re.test(`${el.name} ${el.description}`)));
 }
@@ -299,16 +300,16 @@ if (require.main === module) {
   console.log('\n_n/a: Signal mit Vorbedingung oder Typ-Schwelle — Element-Überlappung nicht messbar, nur Projektebene._');
 
   console.log('\nKontrollen (ein Element, keine Projekttexte):\n');
-  console.log('| Fall | DSGVO heute | DSGVO Option A | ISO 27001 heute | ISO 27001 Option A |');
-  console.log('|---|---|---|---|---|');
+  console.log('| Fall | DSGVO | ISO 27001 |');
+  console.log('|---|---|---|');
   for (const c of runControls()) {
     const v = (x: number) => `${x} (${verdictFromScore(x)})`;
-    console.log(`| ${c.name} | ${v(c.dsgvoToday)} | ${v(c.dsgvoA)} | ${v(c.isoToday)} | ${v(c.isoA)} |`);
+    console.log(`| ${c.name} | ${v(c.dsgvoToday)} | ${v(c.isoToday)} |`);
   }
 
-  console.log('\nSimulation Option A (personal-data nur Namensmuster) — geänderte Scores:\n');
+  console.log('\nRegressionswächter THE-842 (personal-data nur über Namensmuster) — Abweichungen:\n');
   const deltas = simulateOptionA(fixtures);
-  if (deltas.length === 0) console.log('keine');
+  if (deltas.length === 0) console.log('keine ✅');
   for (const d of deltas) {
     console.log(`- ${d.projectId} · ${d.ruleId}: ${d.today} (${d.verdictToday}) → ${d.optionA} (${d.verdictA})${d.verdictToday !== d.verdictA ? '  ⚠️ Urteil ändert sich' : ''}`);
   }
