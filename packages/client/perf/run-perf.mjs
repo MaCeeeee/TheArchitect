@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
 import { chromium } from '@playwright/test';
+import './ensure-shared.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const mode = process.argv[2] ?? 'table';

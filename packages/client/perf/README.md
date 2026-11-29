@@ -8,7 +8,7 @@ Mounts the real `Scene.tsx` with the self-model as fixture. No server, no login.
 npm --prefix packages/client run perf:measure -- table
 ```
 
-Starts the harness, opens it in headless Chromium (Playwright) at 1728 × 1000 with pixel ratio 2, measures, prints a Markdown table and stops.
+The command (and `perf`) builds `packages/shared` first if its `dist` is missing (fresh checkout). Starts the harness, opens it in headless Chromium (Playwright) at 1728 × 1000 with pixel ratio 2, measures, prints a Markdown table and stops.
 
 | Mode | What it does |
 |---|---|
