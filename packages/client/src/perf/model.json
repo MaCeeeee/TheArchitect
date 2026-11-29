@@ -1,0 +1,1799 @@
+{
+  "elements": [
+    {
+      "id": "e0",
+      "type": "business_capability",
+      "name": "Enterprise Architecture Management",
+      "description": "Core capability: 3D visualization platform for modeling enterprise architecture across TOGAF 10 domains",
+      "layer": "strategy",
+      "togafDomain": "strategy",
+      "maturityLevel": 5,
+      "riskLevel": "low",
+      "status": "current",
+      "position3D": {
+        "x": -9,
+        "y": 12,
+        "z": -6
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e1",
+      "type": "business_capability",
+      "name": "TOGAF 10 Compliance Framework",
+      "description": "Capability: architecture governance and standards compliance with ADM phase tracking",
+      "layer": "strategy",
+      "togafDomain": "strategy",
+      "maturityLevel": 4,
+      "riskLevel": "low",
+      "status": "current",
+      "position3D": {
+        "x": -6,
+        "y": 12,
+        "z": -6
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e2",
+      "type": "business_capability",
+      "name": "Transformation Roadmapping",
+      "description": "Capability: wave-based migration planning with plateau snapshots and cross-dependency computation",
+      "layer": "strategy",
+      "togafDomain": "strategy",
+      "maturityLevel": 4,
+      "riskLevel": "low",
+      "status": "current",
+      "position3D": {
+        "x": -3,
+        "y": 12,
+        "z": -6
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e3",
+      "type": "business_capability",
+      "name": "AI-Powered Advisory",
+      "description": "Capability: multi-detector pattern recognition (risk, gaps, cascade risk, drift) with LLM integration",
+      "layer": "strategy",
+      "togafDomain": "strategy",
+      "maturityLevel": 4,
+      "riskLevel": "medium",
+      "status": "current",
+      "position3D": {
+        "x": 0,
+        "y": 12,
+        "z": -6
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e4",
+      "type": "business_capability",
+      "name": "Stochastic Risk Analysis",
+      "description": "Capability: Kolmogorov-axiom-based probabilistic risk modeling with K-S drift detection",
+      "layer": "strategy",
+      "togafDomain": "strategy",
+      "maturityLevel": 4,
+      "riskLevel": "medium",
+      "status": "current",
+      "position3D": {
+        "x": 3,
+        "y": 12,
+        "z": -6
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e5",
+      "type": "business_capability",
+      "name": "Multi-Agent Simulation",
+      "description": "Capability: MiroFish swarm intelligence with 5 personas for stakeholder scenario analysis",
+      "layer": "strategy",
+      "togafDomain": "strategy",
+      "maturityLevel": 3,
+      "riskLevel": "medium",
+      "status": "current",
+      "position3D": {
+        "x": 6,
+        "y": 12,
+        "z": -6
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e6",
+      "type": "business_capability",
+      "name": "Compliance Management",
+      "description": "Capability: standards mapping (ISO, NIST) with 7-stage PDF parsing and AI-driven policy drafting",
+      "layer": "strategy",
+      "togafDomain": "strategy",
+      "maturityLevel": 4,
+      "riskLevel": "low",
+      "status": "current",
+      "position3D": {
+        "x": 9,
+        "y": 12,
+        "z": -6
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e7",
+      "type": "business_capability",
+      "name": "Real-time Collaboration",
+      "description": "Capability: team chat, user presence, and concurrent architecture editing via WebSocket",
+      "layer": "strategy",
+      "togafDomain": "strategy",
+      "maturityLevel": 3,
+      "riskLevel": "low",
+      "status": "current",
+      "position3D": {
+        "x": -9,
+        "y": 12,
+        "z": -3
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e8",
+      "type": "value_stream",
+      "name": "Architecture Design to Execution",
+      "description": "Value stream: from current-state capture through gap analysis and risk assessment to target-state realization",
+      "layer": "strategy",
+      "togafDomain": "strategy",
+      "maturityLevel": 4,
+      "riskLevel": "low",
+      "status": "current",
+      "position3D": {
+        "x": -6,
+        "y": 12,
+        "z": -3
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e9",
+      "type": "value_stream",
+      "name": "Stakeholder Simulation to Recommendations",
+      "description": "Value stream: stakeholder input through multi-agent simulation to emergence detection and executive recommendations",
+      "layer": "strategy",
+      "togafDomain": "strategy",
+      "maturityLevel": 3,
+      "riskLevel": "medium",
+      "status": "current",
+      "position3D": {
+        "x": -3,
+        "y": 12,
+        "z": -3
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e10",
+      "type": "business_actor",
+      "name": "Enterprise Architect",
+      "description": "Primary user: creates and manages architecture models across all TOGAF domains",
+      "layer": "business",
+      "togafDomain": "business",
+      "maturityLevel": 5,
+      "riskLevel": "low",
+      "status": "current",
+      "position3D": {
+        "x": -9,
+        "y": 8,
+        "z": -6
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e11",
+      "type": "business_actor",
+      "name": "Solution Architect",
+      "description": "Designs application-level solutions within the enterprise architecture",
+      "layer": "business",
+      "togafDomain": "business",
+      "maturityLevel": 4,
+      "riskLevel": "low",
+      "status": "current",
+      "position3D": {
+        "x": -6,
+        "y": 8,
+        "z": -6
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e12",
+      "type": "business_actor",
+      "name": "CTO / CIO",
+      "description": "Executive sponsor: strategic technology decisions and architecture governance",
+      "layer": "business",
+      "togafDomain": "business",
+      "maturityLevel": 4,
+      "riskLevel": "low",
+      "status": "current",
+      "position3D": {
+        "x": -3,
+        "y": 8,
+        "z": -6
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e13",
+      "type": "business_actor",
+      "name": "Compliance Officer",
+      "description": "Ensures regulatory and policy compliance across the architecture landscape",
+      "layer": "business",
+      "togafDomain": "business",
+      "maturityLevel": 3,
+      "riskLevel": "low",
+      "status": "current",
+      "position3D": {
+        "x": 0,
+        "y": 8,
+        "z": -6
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e14",
+      "type": "business_role",
+      "name": "Project Owner",
+      "description": "Role: full control over project elements, settings, team membership, and approvals",
+      "layer": "business",
+      "togafDomain": "business",
+      "maturityLevel": 5,
+      "riskLevel": "low",
+      "status": "current",
+      "position3D": {
+        "x": 3,
+        "y": 8,
+        "z": -6
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e15",
+      "type": "business_role",
+      "name": "Reviewer",
+      "description": "Role: read access plus analytics, simulations, and compliance review capabilities",
+      "layer": "business",
+      "togafDomain": "business",
+      "maturityLevel": 4,
+      "riskLevel": "low",
+      "status": "current",
+      "position3D": {
+        "x": 6,
+        "y": 8,
+        "z": -6
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e16",
+      "type": "business_role",
+      "name": "Viewer",
+      "description": "Role: read-only project access for stakeholder visibility",
+      "layer": "business",
+      "togafDomain": "business",
+      "maturityLevel": 4,
+      "riskLevel": "low",
+      "status": "current",
+      "position3D": {
+        "x": 9,
+        "y": 8,
+        "z": -6
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e17",
+      "type": "process",
+      "name": "Authentication & Authorization",
+      "description": "Process: user registration, login, OAuth (Google/GitHub/Microsoft), MFA setup, JWT token refresh, session management",
+      "layer": "business",
+      "togafDomain": "business",
+      "maturityLevel": 5,
+      "riskLevel": "low",
+      "status": "current",
+      "position3D": {
+        "x": -9,
+        "y": 8,
+        "z": -3
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e18",
+      "type": "process",
+      "name": "Project Lifecycle Management",
+      "description": "Process: project creation, collaboration, version control, element CRUD, dependency tracking",
+      "layer": "business",
+      "togafDomain": "business",
+      "maturityLevel": 5,
+      "riskLevel": "low",
+      "status": "current",
+      "position3D": {
+        "x": -6,
+        "y": 8,
+        "z": -3
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e19",
+      "type": "process",
+      "name": "Compliance Pipeline Workflow",
+      "description": "Process: standard upload, PDF parsing, requirement extraction, AI policy drafting, review, audit checklist creation",
+      "layer": "business",
+      "togafDomain": "business",
+      "maturityLevel": 4,
+      "riskLevel": "low",
+      "status": "current",
+      "position3D": {
+        "x": -3,
+        "y": 8,
+        "z": -3
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e20",
+      "type": "process",
+      "name": "Governance & Approval Workflow",
+      "description": "Process: approval requests, policy validation, compliance checks, audit logging with IP and user-agent",
+      "layer": "business",
+      "togafDomain": "business",
+      "maturityLevel": 4,
+      "riskLevel": "low",
+      "status": "current",
+      "position3D": {
+        "x": 0,
+        "y": 8,
+        "z": -3
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e21",
+      "type": "process",
+      "name": "Transformation Roadmap Generation",
+      "description": "Process: architecture snapshot capture, wave generation, element state transitions, plateau stability calculation",
+      "layer": "business",
+      "togafDomain": "business",
+      "maturityLevel": 4,
+      "riskLevel": "low",
+      "status": "current",
+      "position3D": {
+        "x": 3,
+        "y": 8,
+        "z": -3
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e22",
+      "type": "process",
+      "name": "Simulation & Analysis Workflow",
+      "description": "Process: Monte Carlo simulation (Beta-PERT), MiroFish multi-agent swarm, impact analysis, risk propagation",
+      "layer": "business",
+      "togafDomain": "business",
+      "maturityLevel": 4,
+      "riskLevel": "medium",
+      "status": "current",
+      "position3D": {
+        "x": 6,
+        "y": 8,
+        "z": -3
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e23",
+      "type": "business_service",
+      "name": "Architecture Modeling Service",
+      "description": "Service: 3D element placement, connection management, layer visualization, import/export workflows",
+      "layer": "business",
+      "togafDomain": "business",
+      "maturityLevel": 5,
+      "riskLevel": "low",
+      "status": "current",
+      "position3D": {
+        "x": 9,
+        "y": 8,
+        "z": -3
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e24",
+      "type": "business_service",
+      "name": "Risk Assessment Service",
+      "description": "Service: multi-detector risk analysis, cascade risk propagation, stochastic probability computation",
+      "layer": "business",
+      "togafDomain": "business",
+      "maturityLevel": 4,
+      "riskLevel": "medium",
+      "status": "current",
+      "position3D": {
+        "x": -9,
+        "y": 8,
+        "z": 0
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e25",
+      "type": "business_event",
+      "name": "Architecture Changed",
+      "description": "Event: triggered when architecture elements or connections are created, updated, or deleted",
+      "layer": "business",
+      "togafDomain": "business",
+      "maturityLevel": 4,
+      "riskLevel": "low",
+      "status": "current",
+      "position3D": {
+        "x": -6,
+        "y": 8,
+        "z": 0
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e26",
+      "type": "goal",
+      "name": "Adopt AI-First Architecture",
+      "description": "Strategic goal: position TheArchitect as the first EAM platform with autonomous AI agent integration",
+      "layer": "strategy",
+      "togafDomain": "strategy",
+      "maturityLevel": 2,
+      "riskLevel": "medium",
+      "status": "target",
+      "position3D": {
+        "x": 0,
+        "y": 12,
+        "z": -3
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e27",
+      "type": "application_component",
+      "name": "Auth API",
+      "description": "Express route module: JWT tokens, OAuth flows (Google/GitHub/Microsoft), MFA, session management",
+      "layer": "application",
+      "togafDomain": "application",
+      "maturityLevel": 5,
+      "riskLevel": "low",
+      "status": "current",
+      "position3D": {
+        "x": -9,
+        "y": 0,
+        "z": -6
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e28",
+      "type": "application_component",
+      "name": "Project API",
+      "description": "Express route module: project CRUD, collaborators, versions, statistics",
+      "layer": "application",
+      "togafDomain": "application",
+      "maturityLevel": 5,
+      "riskLevel": "low",
+      "status": "current",
+      "position3D": {
+        "x": -6,
+        "y": 0,
+        "z": -6
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e29",
+      "type": "application_component",
+      "name": "Architecture API",
+      "description": "Express route module: element/connection management, BPMN/n8n/CSV/ArchiMate imports, Neo4j graph operations",
+      "layer": "application",
+      "togafDomain": "application",
+      "maturityLevel": 5,
+      "riskLevel": "low",
+      "status": "current",
+      "position3D": {
+        "x": -3,
+        "y": 0,
+        "z": -6
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e30",
+      "type": "application_component",
+      "name": "Governance API",
+      "description": "Express route module: approval workflows, policy management, compliance checks, audit trail",
+      "layer": "application",
+      "togafDomain": "application",
+      "maturityLevel": 4,
+      "riskLevel": "low",
+      "status": "current",
+      "position3D": {
+        "x": 0,
+        "y": 0,
+        "z": -6
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e31",
+      "type": "application_component",
+      "name": "Compliance Pipeline API",
+      "description": "Express route module: standards upload, PDF parsing, requirement mapping, policy drafts, snapshots, checklists",
+      "layer": "application",
+      "togafDomain": "application",
+      "maturityLevel": 4,
+      "riskLevel": "low",
+      "status": "current",
+      "position3D": {
+        "x": 3,
+        "y": 0,
+        "z": -6
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e32",
+      "type": "application_component",
+      "name": "Analytics API",
+      "description": "Express route module: impact analysis, risk assessment, cost optimization, Monte Carlo simulation",
+      "layer": "application",
+      "togafDomain": "application",
+      "maturityLevel": 4,
+      "riskLevel": "low",
+      "status": "current",
+      "position3D": {
+        "x": 6,
+        "y": 0,
+        "z": -6
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e33",
+      "type": "application_component",
+      "name": "Simulation API",
+      "description": "Express route module: MiroFish engine orchestration, persona management, SSE streaming, run comparison",
+      "layer": "application",
+      "togafDomain": "application",
+      "maturityLevel": 3,
+      "riskLevel": "medium",
+      "status": "current",
+      "position3D": {
+        "x": 9,
+        "y": 0,
+        "z": -6
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e34",
+      "type": "application_component",
+      "name": "Roadmap API",
+      "description": "Express route module: transformation roadmap generation, plateau snapshots, wave management",
+      "layer": "application",
+      "togafDomain": "application",
+      "maturityLevel": 4,
+      "riskLevel": "low",
+      "status": "current",
+      "position3D": {
+        "x": -9,
+        "y": 0,
+        "z": -3
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e35",
+      "type": "application_component",
+      "name": "Standards API",
+      "description": "Express route module: PDF upload, requirement extraction, compliance matrix views",
+      "layer": "application",
+      "togafDomain": "application",
+      "maturityLevel": 4,
+      "riskLevel": "low",
+      "status": "current",
+      "position3D": {
+        "x": -6,
+        "y": 0,
+        "z": -3
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e36",
+      "type": "application_component",
+      "name": "Advisor API",
+      "description": "Express route module: 11+ pattern detectors (risk, gaps, cascade, drift), LLM-powered insights",
+      "layer": "application",
+      "togafDomain": "application",
+      "maturityLevel": 4,
+      "riskLevel": "medium",
+      "status": "current",
+      "position3D": {
+        "x": -3,
+        "y": 0,
+        "z": -3
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e37",
+      "type": "application_component",
+      "name": "Report API",
+      "description": "Express route module: PDF/PPTX generation for executive, simulation, and inventory reports",
+      "layer": "application",
+      "togafDomain": "application",
+      "maturityLevel": 3,
+      "riskLevel": "low",
+      "status": "current",
+      "position3D": {
+        "x": 0,
+        "y": 0,
+        "z": -3
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e38",
+      "type": "application_component",
+      "name": "Marketplace API",
+      "description": "Express route module: template search, deployment, ratings, community sharing",
+      "layer": "application",
+      "togafDomain": "application",
+      "maturityLevel": 3,
+      "riskLevel": "low",
+      "status": "current",
+      "position3D": {
+        "x": 3,
+        "y": 0,
+        "z": -3
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e39",
+      "type": "application_service",
+      "name": "AI Service",
+      "description": "Backend service: LLM integration (OpenAI + Anthropic) with fallback, prompt engineering, context building",
+      "layer": "application",
+      "togafDomain": "application",
+      "maturityLevel": 4,
+      "riskLevel": "medium",
+      "status": "current",
+      "position3D": {
+        "x": 6,
+        "y": 0,
+        "z": -3
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e40",
+      "type": "application_service",
+      "name": "Stochastic Service",
+      "description": "Backend service: Kolmogorov axioms, K-S test, Bayes cascade risk, Beta-PERT distribution (48/48 tests)",
+      "layer": "application",
+      "togafDomain": "application",
+      "maturityLevel": 5,
+      "riskLevel": "low",
+      "status": "current",
+      "position3D": {
+        "x": 9,
+        "y": 0,
+        "z": -3
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e41",
+      "type": "application_service",
+      "name": "MiroFish Engine",
+      "description": "Backend service: round orchestration, 5-persona LLM streaming, action validation, emergence tracking",
+      "layer": "application",
+      "togafDomain": "application",
+      "maturityLevel": 3,
+      "riskLevel": "medium",
+      "status": "current",
+      "position3D": {
+        "x": -9,
+        "y": 0,
+        "z": 0
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e42",
+      "type": "application_service",
+      "name": "Email Service",
+      "description": "Backend service: SMTP (Resend) notifications for password reset and project invitations",
+      "layer": "application",
+      "togafDomain": "application",
+      "maturityLevel": 4,
+      "riskLevel": "low",
+      "status": "current",
+      "position3D": {
+        "x": -6,
+        "y": 0,
+        "z": 0
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e43",
+      "type": "application_service",
+      "name": "OAuth Service",
+      "description": "Backend service: Google, GitHub, Microsoft OAuth provider handling with redirect flow",
+      "layer": "application",
+      "togafDomain": "application",
+      "maturityLevel": 4,
+      "riskLevel": "low",
+      "status": "current",
+      "position3D": {
+        "x": -3,
+        "y": 0,
+        "z": 0
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e44",
+      "type": "application_component",
+      "name": "3D Scene Renderer",
+      "description": "React Three Fiber component: 3D architecture visualization with layer planes, camera controls, plateau view",
+      "layer": "application",
+      "togafDomain": "application",
+      "maturityLevel": 5,
+      "riskLevel": "low",
+      "status": "current",
+      "position3D": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e45",
+      "type": "application_component",
+      "name": "Architecture Store",
+      "description": "Zustand store: elements, connections, layer visibility, selection state management",
+      "layer": "application",
+      "togafDomain": "application",
+      "maturityLevel": 5,
+      "riskLevel": "low",
+      "status": "current",
+      "position3D": {
+        "x": 3,
+        "y": 0,
+        "z": 0
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e46",
+      "type": "application_component",
+      "name": "Roadmap Store",
+      "description": "Zustand store: roadmap state, plateaus, snapshots, cross-dependencies, wave computation",
+      "layer": "application",
+      "togafDomain": "application",
+      "maturityLevel": 4,
+      "riskLevel": "low",
+      "status": "current",
+      "position3D": {
+        "x": 6,
+        "y": 0,
+        "z": 0
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e47",
+      "type": "application_component",
+      "name": "Simulation Store",
+      "description": "Zustand store: active simulation, personas, rounds, emergence tracking state",
+      "layer": "application",
+      "togafDomain": "application",
+      "maturityLevel": 3,
+      "riskLevel": "low",
+      "status": "current",
+      "position3D": {
+        "x": 9,
+        "y": 0,
+        "z": 0
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e48",
+      "type": "application_component",
+      "name": "Compliance Store",
+      "description": "Zustand store: standards, mappings, pipeline state, snapshots, audit checklists",
+      "layer": "application",
+      "togafDomain": "application",
+      "maturityLevel": 4,
+      "riskLevel": "low",
+      "status": "current",
+      "position3D": {
+        "x": -9,
+        "y": 0,
+        "z": 3
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e49",
+      "type": "application_component",
+      "name": "React SPA",
+      "description": "React 18 + TypeScript single-page application with 110+ components across 13 domain modules",
+      "layer": "application",
+      "togafDomain": "application",
+      "maturityLevel": 5,
+      "riskLevel": "low",
+      "status": "current",
+      "position3D": {
+        "x": -6,
+        "y": 0,
+        "z": 3
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e50",
+      "type": "application_component",
+      "name": "Express API Server",
+      "description": "Express.js + TypeScript backend with 18 route modules, Passport.js auth, Socket.IO realtime",
+      "layer": "application",
+      "togafDomain": "application",
+      "maturityLevel": 5,
+      "riskLevel": "low",
+      "status": "current",
+      "position3D": {
+        "x": -3,
+        "y": 0,
+        "z": 3
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e51",
+      "type": "data_object",
+      "name": "Project Data Model",
+      "description": "MongoDB schema: projects with name, description, ownerId, togafPhase, tags, collaborators",
+      "layer": "application",
+      "togafDomain": "data",
+      "maturityLevel": 5,
+      "riskLevel": "low",
+      "status": "current",
+      "position3D": {
+        "x": 0,
+        "y": 0,
+        "z": 3
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e52",
+      "type": "data_object",
+      "name": "User Data Model",
+      "description": "MongoDB schema: users with email, password (bcrypt), role, preferences, OAuth providers, MFA settings",
+      "layer": "application",
+      "togafDomain": "data",
+      "maturityLevel": 5,
+      "riskLevel": "low",
+      "status": "current",
+      "position3D": {
+        "x": 3,
+        "y": 0,
+        "z": 3
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e53",
+      "type": "data_object",
+      "name": "Architecture Element Graph",
+      "description": "Neo4j graph: ArchitectureElement nodes with type, layer, togafDomain, position3D, metadata, risk, maturity",
+      "layer": "application",
+      "togafDomain": "data",
+      "maturityLevel": 5,
+      "riskLevel": "low",
+      "status": "current",
+      "position3D": {
+        "x": 6,
+        "y": 0,
+        "z": 3
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e54",
+      "type": "data_object",
+      "name": "Connection Graph",
+      "description": "Neo4j graph: relationships (11 ArchiMate standard + 7 legacy types) between architecture elements",
+      "layer": "application",
+      "togafDomain": "data",
+      "maturityLevel": 5,
+      "riskLevel": "low",
+      "status": "current",
+      "position3D": {
+        "x": 9,
+        "y": 0,
+        "z": 3
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e55",
+      "type": "data_object",
+      "name": "Compliance Standard Data",
+      "description": "MongoDB schema: uploaded standards with parsed requirements, mappings to elements, policy drafts",
+      "layer": "application",
+      "togafDomain": "data",
+      "maturityLevel": 4,
+      "riskLevel": "low",
+      "status": "current",
+      "position3D": {
+        "x": -9,
+        "y": 0,
+        "z": 6
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e56",
+      "type": "node",
+      "name": "MongoDB Cluster",
+      "description": "Document database: projects, users, standards, policies, approvals, simulation runs, templates, audit logs",
+      "layer": "technology",
+      "togafDomain": "technology",
+      "maturityLevel": 5,
+      "riskLevel": "low",
+      "status": "current",
+      "position3D": {
+        "x": -9,
+        "y": -4,
+        "z": -6
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e57",
+      "type": "node",
+      "name": "Neo4j 5 Graph Database",
+      "description": "Graph database: architecture elements, dependencies, connections across layers with Cypher queries",
+      "layer": "technology",
+      "togafDomain": "technology",
+      "maturityLevel": 5,
+      "riskLevel": "low",
+      "status": "current",
+      "position3D": {
+        "x": -6,
+        "y": -4,
+        "z": -6
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e58",
+      "type": "node",
+      "name": "Redis Cache",
+      "description": "In-memory store: session management (session:{userId}:{sessionId}), Socket.IO pub/sub, rate limiting",
+      "layer": "technology",
+      "togafDomain": "technology",
+      "maturityLevel": 5,
+      "riskLevel": "low",
+      "status": "current",
+      "position3D": {
+        "x": -3,
+        "y": -4,
+        "z": -6
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e59",
+      "type": "node",
+      "name": "MinIO Object Storage",
+      "description": "S3-compatible file storage: PDF standards, imported files, report artifacts (bucket: thearchitect-files)",
+      "layer": "technology",
+      "togafDomain": "technology",
+      "maturityLevel": 4,
+      "riskLevel": "low",
+      "status": "current",
+      "position3D": {
+        "x": 0,
+        "y": -4,
+        "z": -6
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e60",
+      "type": "system_software",
+      "name": "Caddy Web Server",
+      "description": "Reverse proxy with automatic TLS certificate renewal, HTTP/2, serving thearchitect.site",
+      "layer": "technology",
+      "togafDomain": "technology",
+      "maturityLevel": 5,
+      "riskLevel": "low",
+      "status": "current",
+      "position3D": {
+        "x": 3,
+        "y": -4,
+        "z": -6
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e61",
+      "type": "system_software",
+      "name": "Docker Runtime",
+      "description": "Multi-stage Docker build with docker-compose orchestration for all services",
+      "layer": "technology",
+      "togafDomain": "technology",
+      "maturityLevel": 5,
+      "riskLevel": "low",
+      "status": "current",
+      "position3D": {
+        "x": 6,
+        "y": -4,
+        "z": -6
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e62",
+      "type": "device",
+      "name": "Hostinger KVM 2 VPS",
+      "description": "Ubuntu 24.04 VPS (76.13.150.49) hosting all Docker containers, 4 vCPU, 8GB RAM",
+      "layer": "technology",
+      "togafDomain": "technology",
+      "maturityLevel": 4,
+      "riskLevel": "low",
+      "status": "current",
+      "position3D": {
+        "x": 9,
+        "y": -4,
+        "z": -6
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e63",
+      "type": "technology_service",
+      "name": "OpenAI / Anthropic LLM",
+      "description": "External AI service: GPT-4o and Claude for policy drafting, advisory insights, MiroFish persona responses",
+      "layer": "technology",
+      "togafDomain": "technology",
+      "maturityLevel": 4,
+      "riskLevel": "medium",
+      "status": "current",
+      "position3D": {
+        "x": -9,
+        "y": -4,
+        "z": -3
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e64",
+      "type": "technology_service",
+      "name": "Resend SMTP",
+      "description": "Email delivery service: password reset and project invitation emails via smtp.resend.com",
+      "layer": "technology",
+      "togafDomain": "technology",
+      "maturityLevel": 4,
+      "riskLevel": "low",
+      "status": "current",
+      "position3D": {
+        "x": -6,
+        "y": -4,
+        "z": -3
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e65",
+      "type": "communication_network",
+      "name": "Socket.IO WebSocket",
+      "description": "Real-time bidirectional communication: team chat, user presence, cursor overlay, live updates",
+      "layer": "technology",
+      "togafDomain": "technology",
+      "maturityLevel": 4,
+      "riskLevel": "low",
+      "status": "current",
+      "position3D": {
+        "x": -3,
+        "y": -4,
+        "z": -3
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e66",
+      "type": "work_package",
+      "name": "TOGAF 10 Compliance Features",
+      "description": "Completed: ADM phase navigator, architecture layer views, viewpoint selector, compliance dashboard",
+      "layer": "implementation_migration",
+      "togafDomain": "implementation",
+      "maturityLevel": 5,
+      "riskLevel": "low",
+      "status": "current",
+      "position3D": {
+        "x": -9,
+        "y": -12,
+        "z": -6
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e67",
+      "type": "work_package",
+      "name": "OAuth & Demo Project",
+      "description": "Completed: Google/GitHub OAuth redirect flow, one-click demo project with 16 elements and 22 connections",
+      "layer": "implementation_migration",
+      "togafDomain": "implementation",
+      "maturityLevel": 5,
+      "riskLevel": "low",
+      "status": "current",
+      "position3D": {
+        "x": -6,
+        "y": -12,
+        "z": -6
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e68",
+      "type": "work_package",
+      "name": "ArchiMate 3.2 Compliance",
+      "description": "Completed: technology_service type, strategy domain fix, standard whitelists, legacy type mapping",
+      "layer": "implementation_migration",
+      "togafDomain": "implementation",
+      "maturityLevel": 5,
+      "riskLevel": "low",
+      "status": "current",
+      "position3D": {
+        "x": -3,
+        "y": -12,
+        "z": -6
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e69",
+      "type": "work_package",
+      "name": "Transformation Roadmap Generator",
+      "description": "Completed: wave-based migration planning, 90/90 tests passing, deployed to production",
+      "layer": "implementation_migration",
+      "togafDomain": "implementation",
+      "maturityLevel": 4,
+      "riskLevel": "low",
+      "status": "current",
+      "position3D": {
+        "x": 0,
+        "y": -12,
+        "z": -6
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e70",
+      "type": "work_package",
+      "name": "Blueprint Generator",
+      "description": "Completed: AI-powered architecture generation from questionnaire with document auto-fill, deployed",
+      "layer": "implementation_migration",
+      "togafDomain": "implementation",
+      "maturityLevel": 4,
+      "riskLevel": "low",
+      "status": "current",
+      "position3D": {
+        "x": 3,
+        "y": -12,
+        "z": -6
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e71",
+      "type": "work_package",
+      "name": "MiroFish Phase 2",
+      "description": "Planned: recurrent simulations, feedback loops, enhanced emergence detection",
+      "layer": "implementation_migration",
+      "togafDomain": "implementation",
+      "maturityLevel": 1,
+      "riskLevel": "medium",
+      "status": "target",
+      "position3D": {
+        "x": 6,
+        "y": -12,
+        "z": -6
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e72",
+      "type": "work_package",
+      "name": "Internationalization (i18n)",
+      "description": "Planned: multi-language UI support for enterprise customers",
+      "layer": "implementation_migration",
+      "togafDomain": "implementation",
+      "maturityLevel": 1,
+      "riskLevel": "low",
+      "status": "target",
+      "position3D": {
+        "x": 9,
+        "y": -12,
+        "z": -6
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e73",
+      "type": "plateau",
+      "name": "Current Platform State",
+      "description": "As-Is: 18 completed feature modules, 7 roles, 4 databases, production deployment on Hostinger VPS",
+      "layer": "implementation_migration",
+      "togafDomain": "implementation",
+      "maturityLevel": 5,
+      "riskLevel": "low",
+      "status": "current",
+      "position3D": {
+        "x": -9,
+        "y": -12,
+        "z": -3
+      },
+      "metadata": {}
+    },
+    {
+      "id": "e74",
+      "type": "plateau",
+      "name": "Target Platform State",
+      "description": "Target: NemoClaw agents, MiroFish Phase 2, i18n, GitHub Actions CI/CD, advanced ML analytics",
+      "layer": "implementation_migration",
+      "togafDomain": "implementation",
+      "maturityLevel": 1,
+      "riskLevel": "medium",
+      "status": "target",
+      "position3D": {
+        "x": -6,
+        "y": -12,
+        "z": -3
+      },
+      "metadata": {}
+    }
+  ],
+  "connections": [
+    {
+      "id": "c0",
+      "sourceId": "e0",
+      "targetId": "e8",
+      "type": "realization",
+      "label": "capability realizes value stream"
+    },
+    {
+      "id": "c1",
+      "sourceId": "e1",
+      "targetId": "e20",
+      "type": "realization",
+      "label": "capability realizes process"
+    },
+    {
+      "id": "c2",
+      "sourceId": "e2",
+      "targetId": "e21",
+      "type": "realization",
+      "label": "capability realizes process"
+    },
+    {
+      "id": "c3",
+      "sourceId": "e3",
+      "targetId": "e36",
+      "type": "realization",
+      "label": "capability realizes component"
+    },
+    {
+      "id": "c4",
+      "sourceId": "e4",
+      "targetId": "e40",
+      "type": "realization",
+      "label": "capability realizes service"
+    },
+    {
+      "id": "c5",
+      "sourceId": "e5",
+      "targetId": "e41",
+      "type": "realization",
+      "label": "capability realizes service"
+    },
+    {
+      "id": "c6",
+      "sourceId": "e6",
+      "targetId": "e19",
+      "type": "realization",
+      "label": "capability realizes process"
+    },
+    {
+      "id": "c7",
+      "sourceId": "e7",
+      "targetId": "e65",
+      "type": "realization",
+      "label": "capability realizes technology"
+    },
+    {
+      "id": "c8",
+      "sourceId": "e8",
+      "targetId": "e23",
+      "type": "serving",
+      "label": "value stream served by"
+    },
+    {
+      "id": "c9",
+      "sourceId": "e9",
+      "targetId": "e22",
+      "type": "serving",
+      "label": "value stream served by"
+    },
+    {
+      "id": "c10",
+      "sourceId": "e10",
+      "targetId": "e14",
+      "type": "assignment",
+      "label": "actor fulfills role"
+    },
+    {
+      "id": "c11",
+      "sourceId": "e10",
+      "targetId": "e23",
+      "type": "serving",
+      "label": "actor uses service"
+    },
+    {
+      "id": "c12",
+      "sourceId": "e11",
+      "targetId": "e23",
+      "type": "serving",
+      "label": "actor uses service"
+    },
+    {
+      "id": "c13",
+      "sourceId": "e12",
+      "targetId": "e24",
+      "type": "serving",
+      "label": "actor uses service"
+    },
+    {
+      "id": "c14",
+      "sourceId": "e13",
+      "targetId": "e19",
+      "type": "assignment",
+      "label": "actor performs process"
+    },
+    {
+      "id": "c15",
+      "sourceId": "e14",
+      "targetId": "e18",
+      "type": "assignment",
+      "label": "role performs process"
+    },
+    {
+      "id": "c16",
+      "sourceId": "e15",
+      "targetId": "e22",
+      "type": "assignment",
+      "label": "role performs process"
+    },
+    {
+      "id": "c17",
+      "sourceId": "e17",
+      "targetId": "e27",
+      "type": "realization",
+      "label": "process realized by"
+    },
+    {
+      "id": "c18",
+      "sourceId": "e18",
+      "targetId": "e28",
+      "type": "realization",
+      "label": "process realized by"
+    },
+    {
+      "id": "c19",
+      "sourceId": "e19",
+      "targetId": "e31",
+      "type": "realization",
+      "label": "process realized by"
+    },
+    {
+      "id": "c20",
+      "sourceId": "e20",
+      "targetId": "e30",
+      "type": "realization",
+      "label": "process realized by"
+    },
+    {
+      "id": "c21",
+      "sourceId": "e21",
+      "targetId": "e34",
+      "type": "realization",
+      "label": "process realized by"
+    },
+    {
+      "id": "c22",
+      "sourceId": "e22",
+      "targetId": "e33",
+      "type": "realization",
+      "label": "process realized by"
+    },
+    {
+      "id": "c23",
+      "sourceId": "e23",
+      "targetId": "e29",
+      "type": "serving",
+      "label": "service served by"
+    },
+    {
+      "id": "c24",
+      "sourceId": "e24",
+      "targetId": "e32",
+      "type": "serving",
+      "label": "service served by"
+    },
+    {
+      "id": "c25",
+      "sourceId": "e27",
+      "targetId": "e50",
+      "type": "composition",
+      "label": "part of backend"
+    },
+    {
+      "id": "c26",
+      "sourceId": "e28",
+      "targetId": "e50",
+      "type": "composition",
+      "label": "part of backend"
+    },
+    {
+      "id": "c27",
+      "sourceId": "e29",
+      "targetId": "e50",
+      "type": "composition",
+      "label": "part of backend"
+    },
+    {
+      "id": "c28",
+      "sourceId": "e30",
+      "targetId": "e50",
+      "type": "composition",
+      "label": "part of backend"
+    },
+    {
+      "id": "c29",
+      "sourceId": "e31",
+      "targetId": "e50",
+      "type": "composition",
+      "label": "part of backend"
+    },
+    {
+      "id": "c30",
+      "sourceId": "e32",
+      "targetId": "e50",
+      "type": "composition",
+      "label": "part of backend"
+    },
+    {
+      "id": "c31",
+      "sourceId": "e33",
+      "targetId": "e50",
+      "type": "composition",
+      "label": "part of backend"
+    },
+    {
+      "id": "c32",
+      "sourceId": "e34",
+      "targetId": "e50",
+      "type": "composition",
+      "label": "part of backend"
+    },
+    {
+      "id": "c33",
+      "sourceId": "e35",
+      "targetId": "e50",
+      "type": "composition",
+      "label": "part of backend"
+    },
+    {
+      "id": "c34",
+      "sourceId": "e36",
+      "targetId": "e50",
+      "type": "composition",
+      "label": "part of backend"
+    },
+    {
+      "id": "c35",
+      "sourceId": "e37",
+      "targetId": "e50",
+      "type": "composition",
+      "label": "part of backend"
+    },
+    {
+      "id": "c36",
+      "sourceId": "e38",
+      "targetId": "e50",
+      "type": "composition",
+      "label": "part of backend"
+    },
+    {
+      "id": "c37",
+      "sourceId": "e39",
+      "targetId": "e63",
+      "type": "serving",
+      "label": "uses external LLM"
+    },
+    {
+      "id": "c38",
+      "sourceId": "e40",
+      "targetId": "e32",
+      "type": "serving",
+      "label": "called via"
+    },
+    {
+      "id": "c39",
+      "sourceId": "e41",
+      "targetId": "e33",
+      "type": "serving",
+      "label": "called via"
+    },
+    {
+      "id": "c40",
+      "sourceId": "e42",
+      "targetId": "e64",
+      "type": "serving",
+      "label": "uses SMTP service"
+    },
+    {
+      "id": "c41",
+      "sourceId": "e43",
+      "targetId": "e27",
+      "type": "serving",
+      "label": "provides OAuth flows"
+    },
+    {
+      "id": "c42",
+      "sourceId": "e44",
+      "targetId": "e49",
+      "type": "composition",
+      "label": "part of frontend"
+    },
+    {
+      "id": "c43",
+      "sourceId": "e45",
+      "targetId": "e49",
+      "type": "composition",
+      "label": "part of frontend"
+    },
+    {
+      "id": "c44",
+      "sourceId": "e46",
+      "targetId": "e49",
+      "type": "composition",
+      "label": "part of frontend"
+    },
+    {
+      "id": "c45",
+      "sourceId": "e47",
+      "targetId": "e49",
+      "type": "composition",
+      "label": "part of frontend"
+    },
+    {
+      "id": "c46",
+      "sourceId": "e48",
+      "targetId": "e49",
+      "type": "composition",
+      "label": "part of frontend"
+    },
+    {
+      "id": "c47",
+      "sourceId": "e49",
+      "targetId": "e50",
+      "type": "serving",
+      "label": "calls backend API"
+    },
+    {
+      "id": "c48",
+      "sourceId": "e50",
+      "targetId": "e56",
+      "type": "serving",
+      "label": "persists data"
+    },
+    {
+      "id": "c49",
+      "sourceId": "e50",
+      "targetId": "e57",
+      "type": "serving",
+      "label": "queries graph"
+    },
+    {
+      "id": "c50",
+      "sourceId": "e50",
+      "targetId": "e58",
+      "type": "serving",
+      "label": "manages sessions"
+    },
+    {
+      "id": "c51",
+      "sourceId": "e50",
+      "targetId": "e59",
+      "type": "serving",
+      "label": "stores files"
+    },
+    {
+      "id": "c52",
+      "sourceId": "e60",
+      "targetId": "e50",
+      "type": "serving",
+      "label": "reverse proxies to"
+    },
+    {
+      "id": "c53",
+      "sourceId": "e60",
+      "targetId": "e49",
+      "type": "serving",
+      "label": "serves static assets"
+    },
+    {
+      "id": "c54",
+      "sourceId": "e61",
+      "targetId": "e56",
+      "type": "composition",
+      "label": "hosts"
+    },
+    {
+      "id": "c55",
+      "sourceId": "e61",
+      "targetId": "e57",
+      "type": "composition",
+      "label": "hosts"
+    },
+    {
+      "id": "c56",
+      "sourceId": "e61",
+      "targetId": "e58",
+      "type": "composition",
+      "label": "hosts"
+    },
+    {
+      "id": "c57",
+      "sourceId": "e61",
+      "targetId": "e59",
+      "type": "composition",
+      "label": "hosts"
+    },
+    {
+      "id": "c58",
+      "sourceId": "e61",
+      "targetId": "e50",
+      "type": "composition",
+      "label": "hosts"
+    },
+    {
+      "id": "c59",
+      "sourceId": "e61",
+      "targetId": "e60",
+      "type": "composition",
+      "label": "hosts"
+    },
+    {
+      "id": "c60",
+      "sourceId": "e62",
+      "targetId": "e61",
+      "type": "composition",
+      "label": "runs on"
+    },
+    {
+      "id": "c61",
+      "sourceId": "e51",
+      "targetId": "e56",
+      "type": "serving",
+      "label": "stored in"
+    },
+    {
+      "id": "c62",
+      "sourceId": "e52",
+      "targetId": "e56",
+      "type": "serving",
+      "label": "stored in"
+    },
+    {
+      "id": "c63",
+      "sourceId": "e55",
+      "targetId": "e56",
+      "type": "serving",
+      "label": "stored in"
+    },
+    {
+      "id": "c64",
+      "sourceId": "e53",
+      "targetId": "e57",
+      "type": "serving",
+      "label": "stored in"
+    },
+    {
+      "id": "c65",
+      "sourceId": "e54",
+      "targetId": "e57",
+      "type": "serving",
+      "label": "stored in"
+    },
+    {
+      "id": "c66",
+      "sourceId": "e66",
+      "targetId": "e73",
+      "type": "association",
+      "label": "delivered in"
+    },
+    {
+      "id": "c67",
+      "sourceId": "e67",
+      "targetId": "e73",
+      "type": "association",
+      "label": "delivered in"
+    },
+    {
+      "id": "c68",
+      "sourceId": "e68",
+      "targetId": "e73",
+      "type": "association",
+      "label": "delivered in"
+    },
+    {
+      "id": "c69",
+      "sourceId": "e69",
+      "targetId": "e73",
+      "type": "association",
+      "label": "delivered in"
+    },
+    {
+      "id": "c70",
+      "sourceId": "e70",
+      "targetId": "e73",
+      "type": "association",
+      "label": "delivered in"
+    },
+    {
+      "id": "c71",
+      "sourceId": "e71",
+      "targetId": "e74",
+      "type": "association",
+      "label": "planned for"
+    },
+    {
+      "id": "c72",
+      "sourceId": "e72",
+      "targetId": "e74",
+      "type": "association",
+      "label": "planned for"
+    },
+    {
+      "id": "c73",
+      "sourceId": "e73",
+      "targetId": "e74",
+      "type": "triggering",
+      "label": "transitions to"
+    }
+  ]
+}
