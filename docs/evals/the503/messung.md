@@ -27,6 +27,8 @@ Bildrate im Leerlauf: rund 100 Bilder/s (`frameloop: 'always'`).
 | 8 copies | 600 | 0 | 3 | 1306 | 8.63 | 4.7 | 119.8 | 120 | 3456 x 2000 |
 | 8 copies, 10% high risk | 600 | 64 | 67 | 1306 | 399.65 | 4.9 | 7 | 5 | 3456 x 2000 |
 
+Fußnote: Die Zeile `8 copies` (8,63 ms) wurde bei einer Last von 19–25 gemessen (Load Average, Spotlight-Indexierung). In sechs Läufen unter dieser Last lag sie zwischen 8,1 und 11,3 ms, bei einer Last von rund 5 bei 7,3 ms.
+
 Verhaltensproben:
 
 ```json
@@ -87,6 +89,42 @@ Nach Task 4a: `contextLoss` besteht:
 ```
 
 ## Auflösung und Multisampling einzeln (Task 5)
+
+75 Elemente, kein Hochrisiko, Bloom an (außer in der letzten Zeile). Last (Load Average, 1 Minute) vor dem Lauf 2,41, danach 3,79.
+
+| settings | GPU ms | buffer |
+|---|---|---|
+| dpr 2, msaa 8 | 6.13 | 3456 x 2000 |
+| dpr 2, msaa 4 | 6.21 | 3456 x 2000 |
+| dpr 2, msaa 2 | 4.61 | 3456 x 2000 |
+| dpr 2, msaa 0 | 3.21 | 3456 x 2000 |
+| dpr 1.5, msaa 8 | 4.86 | 2592 x 1500 |
+| dpr 1.5, msaa 4 | 3.52 | 2592 x 1500 |
+| dpr 1.5, msaa 2 | 2.75 | 2592 x 1500 |
+| dpr 1.5, msaa 0 | 2.24 | 2592 x 1500 |
+| dpr 1, msaa 8 | 3.25 | 1728 x 1000 |
+| dpr 1, msaa 4 | 3.96 | 1728 x 1000 |
+| dpr 1, msaa 2 | 3.76 | 1728 x 1000 |
+| dpr 1, msaa 0 | 3.13 | 1728 x 1000 |
+| dpr 2, no post-processing | 1.14 | 3456 x 2000 |
+
+Gegenproben: Die Spalte `buffer` zeigt je Pixelverhältnis 3456 × 2000, 2592 × 1500 und 1728 × 1000. Die Zeile `dpr 2, msaa 8` (6,13 ms) liegt 0,6 % unter dem Lauf `default` aus dem Vorher-Stand (6,17 ms).
+
+Die Zeilen mit `dpr 1` liegen alle über `dpr 1.5, msaa 0`. Das passt zum Herunter-Takten der GPU bei sehr geringer Last (siehe Plan, Task 5 Step 2); für die Regel ist es ohne Folge, weil keine `dpr 1`-Zeile die Schwelle hält.
+
+**Regel:** Unter allen Kombinationen mit GPU-Zeit ≤ 2,7 ms gewinnt die mit dem höchsten `dpr`, bei Gleichstand das höhere `msaa`. Bloom bleibt an. Unter 2,7 ms liegt nur `dpr 1.5, msaa 0` (2,24 ms); `dpr 1.5, msaa 2` verfehlt die Schwelle knapp (2,75 ms).
+
+**Gewählt: `maxDpr` 1,5, `multisampling` 0, Bloom an.**
+
+Drei Wiederholungen (`table --query "dpr=1.5&msaa=0"`, Zeile `default`, Last vor den Läufen 4,13 / 3,96 / 3,81):
+
+| Wiederholung | GPU ms | buffer |
+|---|---|---|
+| 1 | 1.89 | 2592 x 1500 |
+| 2 | 1.99 | 2592 x 1500 |
+| 3 | 1.95 | 2592 x 1500 |
+
+Der höchste Wert (1,99 ms) liegt unter 3,0 ms. Die Wahl gilt.
 
 ## Nachher S1 (Task 8)
 
