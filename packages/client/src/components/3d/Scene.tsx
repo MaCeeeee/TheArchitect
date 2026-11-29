@@ -1,7 +1,7 @@
 import { Canvas } from '@react-three/fiber';
 import { Grid, Environment } from '@react-three/drei';
 import { EffectComposer, Bloom } from '@react-three/postprocessing';
-import { Suspense, useEffect, useState, useCallback } from 'react';
+import { Suspense, useEffect, useState, useCallback, useMemo } from 'react';
 import LayerPlane from './LayerPlane';
 import ArchitectureElements from './ArchitectureElements';
 import ConnectionLines from './ConnectionLines';
@@ -24,6 +24,7 @@ import PlateauHUD from '../ui/PlateauHUD';
 import ActivityHUD from '../ui/ActivityHUD';
 import Minimap from '../ui/Minimap';
 import { acquireSceneSlot } from './sceneSingleton';
+import { resolveRenderSettings, type RenderSettings } from './renderSettings';
 import { useArchitectureStore } from '../../stores/architectureStore';
 import { useUIStore } from '../../stores/uiStore';
 import { useXRayStore } from '../../stores/xrayStore';
@@ -39,7 +40,13 @@ const LAYER_CONFIG = ARCHITECTURE_LAYERS.map(l => ({
   color: l.color,
 }));
 
-export default function Scene() {
+interface SceneProps {
+  /** Overrides for resolution and post-processing. Only the perf harness passes this. */
+  renderOverrides?: Partial<RenderSettings>;
+}
+
+export default function Scene({ renderOverrides }: SceneProps = {}) {
+  const renderSettings = useMemo(() => resolveRenderSettings(renderOverrides), [renderOverrides]);
   // ADR-0005 AC-6: exactly one architecture canvas may live at a time.
   useEffect(() => acquireSceneSlot(), []);
 
@@ -81,6 +88,7 @@ export default function Scene() {
     <div className="relative w-full h-full">
       <Canvas
         gl={{ antialias: true, alpha: false, powerPreference: 'high-performance' }}
+        dpr={[1, renderSettings.maxDpr]}
         style={{ background: isXRayActive ? '#080e1a' : '#0a0a0a' }}
         onPointerMissed={handleCanvasClick}
         onCreated={({ gl }) => {
@@ -162,15 +170,17 @@ export default function Scene() {
 
           {/* Bloom — luminous "glassy orb" glow on the emissive ArchiMate elements.
               Labels are drei <Html> (DOM), so they stay crisp. */}
-          <EffectComposer>
-            <Bloom
-              intensity={isXRayActive ? 1.9 : 1.55}
-              luminanceThreshold={0.18}
-              luminanceSmoothing={0.45}
-              mipmapBlur
-              radius={0.85}
-            />
-          </EffectComposer>
+          {renderSettings.bloom && (
+            <EffectComposer multisampling={renderSettings.multisampling}>
+              <Bloom
+                intensity={isXRayActive ? 1.9 : 1.55}
+                luminanceThreshold={0.18}
+                luminanceSmoothing={0.45}
+                mipmapBlur
+                radius={0.85}
+              />
+            </EffectComposer>
+          )}
         </Suspense>
       </Canvas>
 
