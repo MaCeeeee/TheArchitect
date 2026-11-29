@@ -8,6 +8,8 @@ export interface RenderSettings {
   multisampling: number;
   /** Bloom post-processing on or off. */
   bloom: boolean;
+  /** SMAA post-processing pass; edge smoothing at a fraction of MSAA's cost. */
+  smaa: boolean;
 }
 
 /** Measured choice (docs/evals/the503/messung.md): the highest resolution that keeps one frame at or below 3 ms. */
@@ -15,6 +17,7 @@ export const DEFAULT_RENDER_SETTINGS: RenderSettings = {
   maxDpr: 1.5,
   multisampling: 0,
   bloom: true,
+  smaa: true,
 };
 
 const MSAA_STEPS = [0, 2, 4, 8];
@@ -29,5 +32,6 @@ export function resolveRenderSettings(overrides: Partial<RenderSettings> = {}): 
       ? overrides.multisampling
       : DEFAULT_RENDER_SETTINGS.multisampling;
   const bloom = typeof overrides.bloom === 'boolean' ? overrides.bloom : DEFAULT_RENDER_SETTINGS.bloom;
-  return { maxDpr, multisampling, bloom };
+  const smaa = typeof overrides.smaa === 'boolean' ? overrides.smaa : DEFAULT_RENDER_SETTINGS.smaa;
+  return { maxDpr, multisampling, bloom, smaa };
 }

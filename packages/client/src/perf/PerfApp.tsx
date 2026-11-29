@@ -1,6 +1,6 @@
 // Perf harness page: the real Scene with the self-model as fixture, no backend.
 // URL parameters: n (copies), risk (share of high-risk elements), display (emulate
-// a display with this pixel ratio), dpr / msaa / bloom (render overrides).
+// a display with this pixel ratio), dpr / msaa / bloom / aa (render overrides).
 import { useState } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import Scene from '../components/3d/Scene';
@@ -19,6 +19,10 @@ function readParams() {
   const msaa = num('msaa');
   if (msaa !== undefined) overrides.multisampling = msaa;
   if (q.has('bloom')) overrides.bloom = q.get('bloom') !== '0';
+  // aa=none switches SMAA off, aa=smaa switches it on; absent keeps the default.
+  const aa = q.get('aa');
+  if (aa === 'none') overrides.smaa = false;
+  else if (aa === 'smaa') overrides.smaa = true;
   return { copies: num('n') ?? 1, riskShare: num('risk') ?? 0, display: num('display'), overrides };
 }
 
@@ -72,7 +76,7 @@ export default function PerfApp() {
           {busy ? 'Measuring…' : 'Measure'}
         </button>
         <span style={{ marginLeft: 8 }}>
-          dpr ≤ {settings.maxDpr} · msaa {settings.multisampling} · bloom {settings.bloom ? 'on' : 'off'}
+          dpr ≤ {settings.maxDpr} · msaa {settings.multisampling} · bloom {settings.bloom ? 'on' : 'off'} · aa {settings.smaa ? 'smaa' : 'none'}
         </span>
         {result && <pre style={{ margin: '6px 0 0', whiteSpace: 'pre-wrap' }}>{result}</pre>}
       </div>

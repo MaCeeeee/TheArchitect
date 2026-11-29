@@ -22,9 +22,14 @@ const TABLE_RUNS = [
   ['8 copies', 'n=8'],
   ['8 copies, 10% high risk', 'n=8&risk=0.1'],
 ];
+// The MSAA rows pass aa=none so they measure multisampling alone, as before SMAA was the default.
 const MATRIX_RUNS = [2, 1.5, 1]
-  .flatMap((dpr) => [8, 4, 2, 0].map((msaa) => [`dpr ${dpr}, msaa ${msaa}`, `dpr=${dpr}&msaa=${msaa}`]))
-  .concat([['dpr 2, no post-processing', 'dpr=2&bloom=0']]);
+  .flatMap((dpr) => [8, 4, 2, 0].map((msaa) => [`dpr ${dpr}, msaa ${msaa}`, `dpr=${dpr}&msaa=${msaa}&aa=none`]))
+  .concat([
+    ['dpr 1.5, msaa 0, no smaa', 'dpr=1.5&msaa=0&aa=none'],
+    ['dpr 1.5, msaa 0, smaa', 'dpr=1.5&msaa=0&aa=smaa'],
+    ['dpr 2, no post-processing', 'dpr=2&bloom=0'],
+  ]);
 
 const server = await createServer({
   configFile: path.join(HERE, 'vite.perf.config.mts'),

@@ -177,7 +177,11 @@ export default function Scene({ renderOverrides }: SceneProps = {}) {
           {/* Bloom — luminous "glassy orb" glow on the emissive ArchiMate elements.
               Labels are drei <Html> (DOM), so they stay crisp. */}
           {renderSettings.bloom && (
-            <SceneEffects multisampling={renderSettings.multisampling} isXRayActive={isXRayActive} />
+            <SceneEffects
+              multisampling={renderSettings.multisampling}
+              smaa={renderSettings.smaa}
+              isXRayActive={isXRayActive}
+            />
           )}
         </Suspense>
       </Canvas>

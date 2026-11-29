@@ -13,7 +13,7 @@ Starts the harness, opens it in headless Chromium (Playwright) at 1728 × 1000 w
 | Mode | What it does |
 |---|---|
 | `table` | four standard runs: default, 10% high risk, 8 copies, 8 copies with 10% high risk. `--query "n=8"` runs that one row instead |
-| `matrix` | GPU time for pixel ratio 2 / 1.5 / 1 times multisampling 8 / 4 / 2 / 0, plus one run without post-processing |
+| `matrix` | GPU time for pixel ratio 2 / 1.5 / 1 times multisampling 8 / 4 / 2 / 0 (all without SMAA), pixel ratio 1.5 without MSAA with and without SMAA, plus one run without post-processing |
 | `behaviour` | probes: each kind of input draws a frame at once, a store change wakes the scene, the salience transition finishes, camera flights land in both tempi, the label sits on its element, context loss recovers |
 | `shot --out file.png` | screenshot at full resolution; `--query` picks the run |
 
@@ -36,9 +36,10 @@ Open `http://localhost:3077/perf.html`. Press **Measure**, or call `await __perf
 | `display` | emulate a display with this pixel ratio (for a browser on a non-Retina screen) | the real ratio |
 | `dpr` | override: upper bound of the pixel ratio | from `renderSettings.ts` |
 | `msaa` | override: MSAA samples (0, 2, 4, 8) | from `renderSettings.ts` |
-| `bloom` | override: `0` switches post-processing off | on |
+| `bloom` | override: `0` switches post-processing off (bloom and SMAA) | on |
+| `aa` | override: `none` switches the SMAA pass off, `smaa` switches it on | from `renderSettings.ts` (SMAA on) |
 
-`?dpr=2&msaa=8` reproduces the settings before THE-828.
+`?dpr=2&msaa=8&aa=none` reproduces the settings before THE-828. `?aa=none` shows the default without SMAA (the image the PO judged too jagged).
 
 ## Functions on `window.__perf`
 

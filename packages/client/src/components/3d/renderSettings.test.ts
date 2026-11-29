@@ -29,11 +29,24 @@ describe('renderSettings (THE-830)', () => {
     expect(resolveRenderSettings({ bloom: false }).bloom).toBe(false);
   });
 
+  test('SMAA is on by default', () => {
+    expect(resolveRenderSettings().smaa).toBe(true);
+  });
+
+  test('SMAA can be switched off', () => {
+    expect(resolveRenderSettings({ smaa: false }).smaa).toBe(false);
+  });
+
+  test('a non-boolean SMAA override falls back to the default', () => {
+    expect(resolveRenderSettings({ smaa: 'no' as unknown as boolean }).smaa).toBe(DEFAULT_RENDER_SETTINGS.smaa);
+    expect(resolveRenderSettings({ smaa: 0 as unknown as boolean }).smaa).toBe(DEFAULT_RENDER_SETTINGS.smaa);
+  });
+
   test('an undefined override does not erase the default', () => {
     expect(resolveRenderSettings({ maxDpr: undefined }).maxDpr).toBe(DEFAULT_RENDER_SETTINGS.maxDpr);
   });
 
-  test('the defaults are the measured choice of THE-828', () => {
-    expect(DEFAULT_RENDER_SETTINGS).toEqual({ maxDpr: 1.5, multisampling: 0, bloom: true });
+  test('the defaults are the measured choice of THE-828 (SMAA after the PO verdict of 29.11.2026)', () => {
+    expect(DEFAULT_RENDER_SETTINGS).toEqual({ maxDpr: 1.5, multisampling: 0, bloom: true, smaa: true });
   });
 });
