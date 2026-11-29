@@ -120,6 +120,7 @@ describe('listStageSections', () => {
     await makeReq({ supersededAt: new Date() });
     await makeReq({ status: 'waived' });
     await makeReq({ sectionEId: 's2' });
+    await makeReq({ chain: undefined }); // legacy requirement without chain
     const out = await listStageSections(PROJECT_ID, NORM);
     expect(out![0].derivation).toMatchObject({ status: 'confirmed', requirementCount: 2 });
     expect(typeof out![0].derivation!.derivedAt).toBe('string');
@@ -143,6 +144,7 @@ describe('computeRequirementStageSummary', () => {
     await makeReq();
     await makeReq({ supersededAt: new Date() });
     await makeReq({ status: 'waived' });
+    await makeReq({ chain: undefined }); // legacy requirement without chain
     const s = await computeRequirementStageSummary(PROJECT_ID, NORM);
     expect(s.activeRequirements).toBe(1);
   });
@@ -185,5 +187,34 @@ describe('computeRequirementStageSummary', () => {
     await makeDerivation('n1', 'confirmed', [], NORM_B);
     const s = await computeRequirementStageSummary(PROJECT_ID);
     expect(s).toMatchObject({ activeRequirements: 2, sectionsTotal: 4, sectionsNotDerived: 3 });
+  });
+
+  it('does not double count when several pipeline states resolve to the same norm', async () => {
+    const projectOid = new mongoose.Types.ObjectId(PROJECT_ID);
+    const uploadId = new mongoose.Types.ObjectId();
+    getPipelineNormMock.mockImplementation(async (_p: string, ref: string) =>
+      ref === NORM
+        ? norm(NORM, [{ id: 's1', content: 'The controller shall act.' }, { id: 's2', content: 'The processor shall act.' }])
+        : ref === `upload:${uploadId}`
+          ? norm(ref, [{ id: 'u1', content: 'Users shall comply.' }])
+          : null,
+    );
+    await makeReq();
+    await makeReq({ normId: `upload:${uploadId}`, sectionEId: 'u1' });
+    const single = [
+      { projectId: projectOid, standardId: new mongoose.Types.ObjectId(), normId: NORM },
+      { projectId: projectOid, standardId: uploadId },
+    ];
+    await CompliancePipelineState.collection.insertMany(single);
+    const before = await computeRequirementStageSummary(PROJECT_ID);
+    // Second state whose normId canonicalises to the same upload norm as the legacy state above.
+    await CompliancePipelineState.collection.insertOne({
+      projectId: projectOid,
+      standardId: new mongoose.Types.ObjectId(),
+      normId: `upload:${uploadId}`,
+    });
+    const after = await computeRequirementStageSummary(PROJECT_ID);
+    expect(before).toMatchObject({ activeRequirements: 2, sectionsTotal: 3 });
+    expect(after).toEqual(before);
   });
 });
