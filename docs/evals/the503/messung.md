@@ -4,6 +4,20 @@
 
 GPU-Zeit je Bild ist der Median aus 40 Bildern (`EXT_disjoint_timer_query_webgl2`), gemessen in Chromium ohne Fenster.
 
+## Ergebnis (Endstand des Branches, nach dem Ring-Fix)
+
+| Zielwert | Vorher (8250ef8) | Nachher |
+|---|---|---|
+| Leerlauf ≤ 1 Bild/s (`default`, `fps at rest`) | 120 | 0 |
+| In Bewegung ≤ 3 ms GPU je Bild (`default`) | 6,17 ms | 1,99 ms |
+| 0 → 8 Hochrisiko bei 75 Elementen ≤ 0,5 ms Unterschied | 1,55 ms | 0,01 ms |
+| 600 Elemente mit 64 Hochrisiko ≤ 10 ms GPU je Bild | 399,65 ms | 6,63 ms |
+| Lichter bei 0 und 64 Hochrisiko gleich | 3 / 67 | 3 / 3 |
+
+Werte aus der Tabelle im letzten Abschnitt („Befund aus der echten App“). Gewählte Einstellung: Pixelverhältnis höchstens 1,5, kein Multisampling, Bloom an (Abschnitt „Auflösung und Multisampling einzeln“).
+
+Streuung: Die blinde Prüfung (29.11.2026, Last 2,9–3,1) maß den ausgelieferten Stand in 13 Läufen zu je 40 Bildern. 9 Läufe lagen bei 1,91–2,39 ms, 4 bei 4,57–5,88 ms; der Median liegt bei 2,2–2,4 ms. Der alte Stand sprang in 6 Läufen nie (5,99–6,19 ms). Ein einzelner Lauf kann also über 3 ms liegen; das Ziel gilt für den Median. Ursache der zweigipfligen Verteilung ist nicht untersucht (Vermutung: Taktstufe der GPU bei geringer Last).
+
 ## Vorher-Stand vom 27.11.2026 (Pre-Flight, Messaufbau im Scratchpad, master 1f727c6, Apple M4 Max)
 
 | Lauf | GPU je Bild |
@@ -16,7 +30,7 @@ GPU-Zeit je Bild ist der Median aus 40 Bildern (`EXT_disjoint_timer_query_webgl2
 | 225 Elemente, 25 Punktlichter | 27,2 ms |
 | 600 Elemente, 65 Punktlichter | 370 ms |
 
-Bildrate im Leerlauf: rund 100 Bilder/s (`frameloop: 'always'`).
+Bildrate im Leerlauf: rund 100 Bilder/s (`frameloop: 'always'`), damals in der Browser-Fläche der Desktop-App gemessen. Im Messaufbau ohne Fenster sind es 120 Bilder/s (Tabelle darunter).
 
 ## Vorher, neu gemessen (origin/master 8250ef8 plus Messaufbau, Einstellungen unverändert)
 
@@ -72,9 +86,9 @@ Verhaltensproben:
 }
 ```
 
-Befund: Bei einem WebGL-Kontextverlust stürzt die Szene ab (`contextLoss`). Behoben in Task 4a.
+Befund: Bei einem WebGL-Kontextverlust stürzt die Szene ab (`contextLoss`). Behoben, indem die Nachbearbeitung (Bloom) in eine memoisierte Komponente zog (`SceneEffects.tsx`): Der Hinweis „Restoring 3D view“ rendert `Scene` neu, die Nachbearbeitung baut ihre Pässe dabei nicht mehr auf dem verlorenen Kontext neu.
 
-Nach Task 4a: `contextLoss` besteht:
+Nach der Behebung besteht `contextLoss`:
 
 ```json
 {
@@ -219,7 +233,9 @@ Erwartungen:
 
 Zielwerte aus THE-503:
 
-| Zielwert | Vorher (8250ef8) | Nachher S2 |
+Stand vor dem Ring-Fix; den Endstand zeigt der Abschnitt „Ergebnis“ oben.
+
+| Zielwert | Vorher (8250ef8) | Nachher S2 (vor dem Ring-Fix) |
 |---|---|---|
 | Leerlauf ≤ 1 Bild/s (`default`, `fps at rest`) | 120 | 0 |
 | In Bewegung ≤ 3 ms GPU je Bild (`default`) | 6,17 ms | 1,98 ms |
@@ -257,5 +273,7 @@ Reihenfolge nachher: alle 13 Ringe zuerst (opak), dann die 8 Ebenen.
 | 10% high risk | 75 | 8 | 3 | 278 | 2 | 1.1 | 120 | 0 |
 | 8 copies | 600 | 0 | 3 | 1306 | 6.78 | 4.5 | 119.4 | 0 |
 | 8 copies, 10% high risk | 600 | 64 | 3 | 1349 | 6.63 | 4.8 | 119.2 | 0 |
+
+Puffer bei diesen Standardwerten: 2592 × 1500 (Pixelverhältnis 1,5; von der blinden Prüfung bestätigt).
 
 `default` 1,99 ms (≤ 3,0), Abstand 0 → 8 Hochrisiko 0,01 ms (≤ 0,5), 600/64 6,63 ms (≤ 10), Lichter 3 in allen Zeilen, `fps at rest` 0. Bild: `nachher-s2.png` (`shot --query "risk=0.1"`).
