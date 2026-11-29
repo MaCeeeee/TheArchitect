@@ -219,3 +219,27 @@ describe('THE-442: approve-policies write normalization', () => {
     expect(persisted!.enforcementLevel).toBe('advisory');
   });
 });
+
+
+// ─── THE-847 R3: snapshot capture advances requirements_derived states ───────
+
+describe('THE-847: compliance snapshot capture', () => {
+  it('advances requirements_derived pipeline states to tracking', async () => {
+    const { CompliancePipelineState } = await import('../models/CompliancePipelineState');
+    await CompliancePipelineState.create({
+      projectId: PROJECT_ID,
+      standardId: STANDARD_ID,
+      stage: 'requirements_derived',
+    });
+
+    const res = await request(app)
+      .post(`/api/projects/${PROJECT_ID}/standards/compliance-snapshots/capture`)
+      .send({ standardId: STANDARD_ID.toString() });
+
+    expect(res.status).toBe(201);
+    const state = await CompliancePipelineState.findOne({ projectId: PROJECT_ID, standardId: STANDARD_ID });
+    expect(state?.stage).toBe('tracking');
+    expect(state?.lastSnapshotAt).toBeTruthy();
+    await CompliancePipelineState.deleteMany({});
+  });
+});

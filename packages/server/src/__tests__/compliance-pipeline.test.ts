@@ -6,12 +6,15 @@ import { Standard } from '../models/Standard';
 import { StandardMapping } from '../models/StandardMapping';
 import {
   getOrCreatePipelineState,
+  recomputeStage,
   refreshMappingStats,
   refreshPolicyStats,
   getPipelineStatus,
   getPortfolioOverview,
 } from '../services/compliance-pipeline.service';
 import { validateConfidence } from '../services/ai.service';
+import { ComplianceRequirement } from '../models/ComplianceRequirement';
+import { markRequirementsDerived, toPipelineRef } from '../services/activeRequirement';
 
 let mongod: MongoMemoryServer;
 
@@ -206,5 +209,96 @@ describe('validateConfidence', () => {
       elements
     );
     expect(result).toBe(0.56); // 1.0 * 0.7 * 0.8
+  });
+});
+
+
+describe('THE-847: requirements_derived stage', () => {
+  const OID = () => new mongoose.Types.ObjectId();
+
+  async function makeChainReq(normId: string, extra: Record<string, unknown> = {}) {
+    return ComplianceRequirement.create({
+      projectId: PROJECT_ID,
+      normId,
+      regulationId: OID(),
+      sourceParagraph: '4.1',
+      title: 'Chain requirement',
+      description: 'Derived from clause',
+      priority: 'must',
+      createdBy: 'chain',
+      chain: {
+        clauseContentId: 'a'.repeat(16),
+        stakeholderRequirementIds: [OID()],
+        systemRequirementId: OID(),
+      },
+      ...extra,
+    });
+  }
+
+  beforeEach(() => {
+    process.env.PIPELINE_REQ_STAGE = 'true';
+  });
+
+  afterEach(async () => {
+    delete process.env.PIPELINE_REQ_STAGE;
+    await ComplianceRequirement.deleteMany({});
+  });
+
+  it('toPipelineRef strips upload prefix and keeps corpus refs', () => {
+    expect(toPipelineRef('upload:abc123')).toBe('abc123');
+    expect(toPipelineRef('corpus:eu-ai-act')).toBe('corpus:eu-ai-act');
+    expect(toPipelineRef('abc123')).toBe('abc123');
+  });
+
+  it('getOrCreatePipelineState accepts upload: refs without CastError', async () => {
+    const state = await getOrCreatePipelineState(PROJECT_ID, `upload:${STANDARD_ID}`);
+    expect(String(state.standardId)).toBe(STANDARD_ID);
+  });
+
+  it('markRequirementsDerived returns null and writes nothing when flag off', async () => {
+    delete process.env.PIPELINE_REQ_STAGE;
+    await makeChainReq(`upload:${STANDARD_ID}`);
+    const result = await markRequirementsDerived(PROJECT_ID, `upload:${STANDARD_ID}`);
+    expect(result).toBeNull();
+    expect(await CompliancePipelineState.countDocuments({})).toBe(0);
+  });
+
+  it('markRequirementsDerived advances uploaded upload-standard to requirements_derived', async () => {
+    await getOrCreatePipelineState(PROJECT_ID, STANDARD_ID);
+    await makeChainReq(`upload:${STANDARD_ID}`);
+    const result = await markRequirementsDerived(PROJECT_ID, `upload:${STANDARD_ID}`);
+    expect(result?.stage).toBe('requirements_derived');
+    const persisted = await CompliancePipelineState.findOne({ projectId: PROJECT_ID, standardId: STANDARD_ID });
+    expect(persisted?.stage).toBe('requirements_derived');
+  });
+
+  it('markRequirementsDerived advances corpus norm by normId', async () => {
+    await makeChainReq('corpus:eu-ai-act');
+    const result = await markRequirementsDerived(PROJECT_ID, 'corpus:eu-ai-act');
+    expect(result?.stage).toBe('requirements_derived');
+    expect(result?.normId).toBe('corpus:eu-ai-act');
+  });
+
+  it('markRequirementsDerived never moves mapped back', async () => {
+    const state = await getOrCreatePipelineState(PROJECT_ID, STANDARD_ID);
+    state.stage = 'mapped';
+    await state.save();
+    await makeChainReq(`upload:${STANDARD_ID}`);
+    const result = await markRequirementsDerived(PROJECT_ID, `upload:${STANDARD_ID}`);
+    expect(result?.stage).toBe('mapped');
+  });
+
+  it('superseded-only section does not advance stage', async () => {
+    await makeChainReq(`upload:${STANDARD_ID}`, { supersededAt: new Date() });
+    await makeChainReq(`upload:${STANDARD_ID}`, { status: 'waived' });
+    const result = await markRequirementsDerived(PROJECT_ID, `upload:${STANDARD_ID}`);
+    expect(result?.stage).toBe('uploaded');
+  });
+
+  it('recomputeStage ignores chain requirements while flag is off', async () => {
+    delete process.env.PIPELINE_REQ_STAGE;
+    const state = await getOrCreatePipelineState(PROJECT_ID, STANDARD_ID);
+    recomputeStage(state, { hasChainRequirements: true });
+    expect(state.stage).toBe('uploaded');
   });
 });
