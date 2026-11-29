@@ -59,4 +59,70 @@ JSON-Auszug (vollständig in `drag-before.log`):
 
 ## Nachher
 
+- **Datum:** 29.11.2026, 19:47–19:50 (Ortszeit), gleicher Rechner, gleiches Fenster
+- **Stand:** `2c4c9db` (Branch `fix/drag-gesture`, alle Tasks 1–11), Messproben unverändert seit `c2be795`
+- **Last:** 1-min-Last vor dem Lauf 6,79 (kurz davor 8,36; gewartet, bis < 7,5), am Ende 4,34
+- **Befehl:** `npm run perf:measure -- drag` (aus `packages/client`), Rohausgabe: `drag-after.log`
+
+| Probe | Soll | Vorher | Nachher | Probelauf (Nachher) |
+|---|---|---|---|---|
+| `steps` 75 / 600: `stepMs` | 600: ≤ 5 ms (THE-835) | 6,3 / 31,7 ms | 1,0 / 1,8 ms | 1,0 / 1,6 ms |
+| `steps` 600 − 75 | ≤ 2 ms | 25,4 ms | 0,8 ms | 0,6 ms |
+| `steps`: `devtoolsHook` | true | `true` / `true` | `true` / `true` | true |
+| `steps`: `putsDuringGesture` / `putsTotal` | 0 / 1 (THE-833) | 20 / 20 | 0 / 1 (beide) | 0 / 1 |
+| `steps`: andere `NodeObject3D` gerendert (`renderedOthers`) | 0 (THE-835) | 74 / 599 | 0 / 0 | 0 |
+| `steps`: `storedAfterRelease` = `shownAtLastMove` | gleich (THE-835) | gleich | gleich: (4; −4; −5,5) / (1,5; −4; −8,5) | gleich |
+| `steps`: `historyDelta` | 1 (THE-836) | 1 / 1 | 1 / 1 | 1 |
+| `steps`: `cameraMoved` | 0 | 0 / 0 | 0 / 0 | 0 |
+| `click`: `PUT`s / Rückgängig-Schritte nach 5 Klicks | 0 / 0 (THE-833, THE-836) | 0 / 5 | 0 / 0 | 0 / 0 |
+| `failure` 500: zurück am Start, Meldung, Rückgängig-Schritte | true, true, 0 (THE-837) | nein, nein, 1 (10 `PUT`s) | ja, ja, 0 (1 `PUT`) | ja, ja, 0 |
+| `failure` Abbruch (keine Antwort): dito | true, true, 0 (THE-837) | nein, nein, 1 (10 `PUT`s) | ja, ja, 0 (1 `PUT`) | ja, ja, 0 |
+| `failure` 200: Meldung | false | nein | nein (1 `PUT`) | nein |
+| `flat`: `maxEventMove` bei D 20 / 45 / 53,5 / 60 / 120 | ≤ 2,5 (THE-814) | 2,5 / 16,26 / 53,03 / 173,95 / 9,55 | 0,5 / 0 / 0,71 / 0,71 / 0,71 | 0,5 / 0 / 0,71 / 0,71 / 0,71 |
+| `flat`: `end` (Start (9; 8; −3)) | im Zaun ±20 (THE-815/816) | (20,5; 10,5) / (40; 28,5) / (46,5; 34,5) / (−26,5; −39,5) / (8; −5) | (18,5; 8,5) / (−11,5; 17,5) / (−13; 19) / (−13; 19) / (−13; 19) | höchstens (18,5; 19) |
+| `flat`: `PUT`s je Lauf | 1 | 21 / 21 / 21 / 6 / 6 | 1 / 1 / 1 / 1 / 1 | — |
+| `stuck`: Klicks, nach denen sich ein Element bewegt | 0 (THE-853) | 58 von 80 | 0 von 80 | 0 von 80 |
+| `stuck`: danach `isDragging` / Kamera aus | 0 / 0 (THE-853) | 36 / 36 | 0 / 0 | 0 / 0 |
+| `stuck`: `PUT`s | 0 | 68 | 0 | — |
+| `pageErrors` | leer | leer | leer | leer |
+
+Die `stuck`-Werte von Vorher hängen von der Reihenfolge ab: ein hängendes Element verfälscht die folgenden Klicks derselben Bedingung. Der Nachher-Lauf wird deshalb mit „0 erwartet“ verglichen, nicht als Differenz zu 58 bzw. 80. In allen 8 Bedingungen (wach und Ruhe, 0/1/2/4 ms) ist jeder Wert 0.
+
+Nebenbefund ohne Soll: `renderedDragged` sinkt von 20 auf 15 (75) bzw. 18 (600). Das gezogene Element rendert nur, wenn sich die Vorschau-Position ändert; Bewegungen unter der Startschwelle (3 px) und Bewegungen, die auf dieselbe Rasterstelle fallen, ändern sie nicht. Die gespeicherte Position stimmt trotzdem mit der zuletzt gezeigten überein.
+
+JSON-Auszug (vollständig in `drag-after.log`):
+
+```json
+{"probe":"steps","query":"default","element":"e65-0","devtoolsHook":true,"stepMs":1,"steps":20,"putsDuringGesture":0,"putsTotal":1,"lastPut":{"position3D":{"x":4,"y":-4,"z":-5.5}},"renderedDragged":15,"renderedOthers":0,"shownAtLastMove":{"x":4,"y":-4,"z":-5.5},"storedAfterRelease":{"x":4,"y":-4,"z":-5.5},"historyDelta":1,"isDraggingAfter":false,"controlsEnabledAfter":true,"cameraMoved":0,"pageErrors":[]}
+{"probe":"steps","query":"n=8","element":"e61-1","devtoolsHook":true,"stepMs":1.8,"steps":20,"putsDuringGesture":0,"putsTotal":1,"lastPut":{"position3D":{"x":1.5,"y":-4,"z":-8.5}},"renderedDragged":18,"renderedOthers":0,"shownAtLastMove":{"x":1.5,"y":-4,"z":-8.5},"storedAfterRelease":{"x":1.5,"y":-4,"z":-8.5},"historyDelta":1,"isDraggingAfter":false,"controlsEnabledAfter":true,"cameraMoved":0,"pageErrors":[]}
+{"probe":"click","clicks":5,"puts":0,"historyDelta":0,"isDraggingAfter":false}
+{"probe":"failure","result":[{"answer":500,"puts":1,"backAtStart":true,"toast":true,"historyDelta":0},{"answer":"abort","puts":1,"backAtStart":true,"toast":true,"historyDelta":0},{"answer":200,"puts":1,"toast":false}]}
+{"probe":"flat","result":[
+  {"distance":20,"element":"e23-0","start":{"x":9,"y":8,"z":-3},"maxEventMove":0.5,"end":{"x":18.5,"y":8,"z":8.5},"endDistanceFromStart":14.9,"puts":1},
+  {"distance":45,"element":"e23-0","start":{"x":9,"y":8,"z":-3},"maxEventMove":0,"end":{"x":-11.5,"y":8,"z":17.5},"endDistanceFromStart":29,"puts":1},
+  {"distance":53.5,"element":"e23-0","start":{"x":9,"y":8,"z":-3},"maxEventMove":0.71,"end":{"x":-13,"y":8,"z":19},"endDistanceFromStart":31.1,"puts":1},
+  {"distance":60,"element":"e23-0","start":{"x":9,"y":8,"z":-3},"maxEventMove":0.71,"end":{"x":-13,"y":8,"z":19},"endDistanceFromStart":31.1,"puts":1},
+  {"distance":120,"element":"e23-0","start":{"x":9,"y":8,"z":-3},"maxEventMove":0.71,"end":{"x":-13,"y":8,"z":19},"endDistanceFromStart":31.1,"puts":1}]}
+{"probe":"stuck","result":[
+  {"condition":"awake","delayMs":0,"clicks":10,"elementsMoved":0,"isDraggingAfter":0,"controlsOffAfter":0,"puts":0},
+  {"condition":"awake","delayMs":1,"clicks":10,"elementsMoved":0,"isDraggingAfter":0,"controlsOffAfter":0,"puts":0},
+  {"condition":"awake","delayMs":2,"clicks":10,"elementsMoved":0,"isDraggingAfter":0,"controlsOffAfter":0,"puts":0},
+  {"condition":"awake","delayMs":4,"clicks":10,"elementsMoved":0,"isDraggingAfter":0,"controlsOffAfter":0,"puts":0},
+  {"condition":"rest","delayMs":0,"clicks":10,"elementsMoved":0,"isDraggingAfter":0,"controlsOffAfter":0,"puts":0},
+  {"condition":"rest","delayMs":1,"clicks":10,"elementsMoved":0,"isDraggingAfter":0,"controlsOffAfter":0,"puts":0},
+  {"condition":"rest","delayMs":2,"clicks":10,"elementsMoved":0,"isDraggingAfter":0,"controlsOffAfter":0,"puts":0},
+  {"condition":"rest","delayMs":4,"clicks":10,"elementsMoved":0,"isDraggingAfter":0,"controlsOffAfter":0,"puts":0}]}
+```
+
 ## Ergebnis
+
+- **THE-835 (Kosten je Schritt):** Ein Ziehschritt kostet bei 600 Elementen 1,8 ms (Soll ≤ 5 ms, vorher 31,7 ms); von 75 auf 600 Elemente wächst er um 0,8 ms (Soll ≤ 2 ms).
+- **THE-835 (nur das Gezogene rendert):** Während 20 Schritten rendert kein anderes `NodeObject3D` (0 statt 74 bzw. 599), und die gespeicherte Position ist die zuletzt gezeigte.
+- **THE-833 (ein `PUT`):** Eine Geste schreibt genau einmal, beim Loslassen (0 während der Geste, 1 gesamt; vorher 20 während der Geste); 5 Klicks ohne Bewegung schreiben nichts.
+- **THE-836 (Rückgängig):** Eine Geste legt genau einen Rückgängig-Schritt an, 5 Klicks keinen (vorher 5).
+- **THE-837 (Fehler sichtbar):** Bei Server 500 und bei ausbleibender Antwort steht das Element wieder am Start, „Position not saved“ erscheint, und der Rückgängig-Schritt ist entfernt; bei 200 erscheint keine Meldung.
+- **THE-814 (Obergrenze):** Bei flachster Kamera ist der größte Schritt je Event 0,71 Einheiten (Soll ≤ 2,5; vorher bis 173,95).
+- **THE-815/THE-816 (flache Sicht, Zaun):** Über den Horizont gezogen endet das Element höchstens bei (−13; 19) bzw. (18,5; 8,5), also im Zaun ±20 (vorher bis (46,5; 34,5) außerhalb der Ebene).
+- **THE-853 (Loslassen beendet jede Geste):** In 80 Klicks (wach und in Ruhe, 0/1/2/4 ms) bewegt sich kein Element, `isDragging` bleibt nie true, die Kamera bleibt nie aus, kein `PUT` (vorher 58 / 36 / 36 / 68; Vergleich mit „0 erwartet“, siehe oben).
+- **Kamera:** OrbitControls dreht während der Geste nicht mit (`cameraMoved` 0).
+- **Nicht gemessen:** Halos bei eingeschaltetem Glow (die Proben laufen ohne Mappings und Kritikalität), die echte App mit Server und Mongo, Touch-Eingabe.
