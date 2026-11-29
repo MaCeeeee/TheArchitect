@@ -105,6 +105,22 @@ const snapshot = (elements: ArchitectureElement[], connections: Connection[]): H
 
 const samePosition = (a: Position3D, b: Position3D) => a.x === b.x && a.y === b.y && a.z === b.z;
 
+/**
+ * Saving positions while earlier saves of the same element are still open (THE-837, THE-853).
+ * Per element we keep `saved` (the position of the newest move whose PUT succeeded, or where the
+ * element stood before its first open move) and the moves whose PUT has not answered yet.
+ * Rule: a success only advances `saved`, and only when it is newer. A failure moves the element
+ * only when no newer move of it is still open and it still shows this move's position; it then
+ * goes to the newest of `saved` and the still-open older moves. So when all PUTs have answered,
+ * the element stands where the newest successful move put it, or at its start if none succeeded.
+ */
+interface MoveTrack {
+  saved: { seq: number; at: Position3D };
+  open: Map<number, Position3D>;
+}
+const moveTracks = new Map<string, MoveTrack>();
+let moveSeq = 0;
+
 interface ArchitectureState {
   projectId: string | null;
   projectName: string | null;
@@ -132,7 +148,8 @@ interface ArchitectureState {
   updateElement: (id: string, changes: Partial<ArchitectureElement>) => void;
   /**
    * Moves an element as one undo step and saves the position (THE-832): one PUT.
-   * On failure the element goes back to `from`, the undo step is dropped and a toast says so.
+   * On failure the element goes back to the last saved position (see MoveTrack), the undo step
+   * is dropped and a toast says so.
    * Resolves true when saved (or when there is no project to save to).
    */
   moveElement: (id: string, from: Position3D, to: Position3D) => Promise<boolean>;
@@ -282,14 +299,30 @@ export const useArchitectureStore = create<ArchitectureState>((set, get) => ({
     place(to);
     const projectId = get().projectId;
     if (!projectId) return true;
+    const seq = ++moveSeq;
+    const track: MoveTrack = moveTracks.get(id) ?? { saved: { seq: 0, at: { ...from } }, open: new Map() };
+    moveTracks.set(id, track);
+    track.open.set(seq, { ...to });
+    const settle = () => {
+      track.open.delete(seq);
+      if (track.open.size === 0) moveTracks.delete(id);
+    };
     try {
       await architectureAPI.updateElement(projectId, id, { position3D: to });
+      if (seq > track.saved.seq) track.saved = { seq, at: { ...to } };
+      settle();
       return true;
     } catch (err) {
       if (import.meta.env.DEV) console.error('Failed to save position:', err);
-      // Back to the start, unless the element was changed again in the meantime.
+      settle();
+      // See MoveTrack: fall back only if no newer move is open and nothing else moved the element.
+      const newerOpen = [...track.open.keys()].some((k) => k > seq);
       const now = get().elements.find((el) => el.id === id);
-      if (now && samePosition(now.position3D, to)) place(from);
+      if (!newerOpen && now && samePosition(now.position3D, to)) {
+        let back = track.saved;
+        for (const [k, at] of track.open) if (k > back.seq) back = { seq: k, at };
+        place(back.at);
+      }
       set((state) => {
         const i = state.history.indexOf(step);
         if (i < 0) return {};

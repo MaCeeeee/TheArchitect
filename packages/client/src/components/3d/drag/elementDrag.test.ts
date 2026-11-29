@@ -182,3 +182,27 @@ describe('one gesture per pointer, its own plane (THE-818)', () => {
     expect(draggedBy(1)).toBe('b');
   });
 });
+
+describe('one gesture at a time (THE-853)', () => {
+  test('a second pointer cannot start a gesture while one is open; ending the first gives everything back', () => {
+    const first = press('a', { x: 0, y: 8, z: 0 }, 1);
+    const second = press('b', { x: 2, y: 0, z: 2 }, 2);
+    expect(first.ok).toBe(true);
+    expect(second.ok).toBe(false);
+    expect(openGestureCount()).toBe(1);
+    expect(draggedBy(2)).toBeNull();
+    for (let i = 1; i <= 5; i++) {
+      events.dispatchEvent(pointer('pointermove', 1, first.x + 10 * i, first.y));
+      events.dispatchEvent(pointer('pointermove', 2, second.x + 10 * i, second.y));
+    }
+    events.dispatchEvent(pointer('pointerup', 1));
+    events.dispatchEvent(pointer('pointerup', 2));
+    expect(openGestureCount()).toBe(0);
+    expect(deps.setControlsEnabled.mock.calls).toEqual([[false], [true]]);
+    expect(deps.setDragging.mock.calls).toEqual([[true], [false]]);
+    expect(deps.pauseSceneEvents.mock.calls).toEqual([[true], [false]]);
+    expect(deps.commit).toHaveBeenCalledTimes(1);
+    expect(deps.commit.mock.calls[0][0]).toBe('a');
+    expect(deps.showPreview.mock.calls.every(([id]) => id === 'a')).toBe(true);
+  });
+});

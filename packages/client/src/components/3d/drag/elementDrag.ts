@@ -4,7 +4,9 @@
 // - All state of a gesture lives in one object here, keyed by pointer id. React state would
 //   be read from an old closure: a pointerup that came before React committed
 //   `dragging = true` used to leave the gesture open forever (THE-853).
-// - At most one gesture per pointer (THE-818). Each gesture has its own plane.
+// - At most one gesture at a time, whatever the pointer (THE-818, THE-853): camera controls,
+//   scene events and `isDragging` are global switches, so a second touch must not own them too.
+//   Each gesture has its own plane.
 // - The gesture listens on `events` (window in the app) from press to release, so release,
 //   cancel and focus loss always end it, wherever the pointer is.
 // - During the gesture nothing is written: the position goes to the preview. Release writes
@@ -62,11 +64,13 @@ const gestures = new Map<number, Gesture>();
 
 type PointerLike = Event & { pointerId?: number; clientX?: number; clientY?: number; buttons?: number };
 
-/** Starts a gesture. False when this pointer already drags or the press gives no usable plane. */
+/** Starts a gesture. False when a gesture is already open or the press gives no usable plane. */
 export function startGesture(s: GestureStart, deps: DragDeps): boolean {
-  if (gestures.has(s.pointerId)) return false;
+  if (gestures.size > 0) return false;
   const frame = beginFrame(s.rayAt(s.clientX, s.clientY), s.start);
   if (!frame) return false;
+  // Pure computations before any listener is attached: a throw here leaks nothing.
+  const fence = gestureFence(s.fence, s.start);
 
   const onMove = (e: Event) => {
     const p = e as PointerLike;
@@ -97,7 +101,7 @@ export function startGesture(s: GestureStart, deps: DragDeps): boolean {
     elementId: s.elementId,
     start: { ...s.start },
     last: { ...s.start },
-    fence: gestureFence(s.fence, s.start),
+    fence,
     frame,
     downX: s.clientX,
     downY: s.clientY,

@@ -111,3 +111,80 @@ describe('undo and redo after moves (THE-836)', () => {
     expect(pos('a').x).toBe(0);
   });
 });
+
+describe('repeated moves of one element while saves are open (THE-837)', () => {
+  const p0 = { x: 0, y: 8, z: 0 };
+  const p1 = { x: 2, y: 8, z: 0 };
+  const p2 = { x: 4, y: 8, z: 0 };
+  /** A PUT that answers when the test says so. */
+  const openPut = () => {
+    let resolve!: (v: unknown) => void;
+    let reject!: (e: unknown) => void;
+    const promise = new Promise((res, rej) => { resolve = res; reject = rej; });
+    update.mockReturnValueOnce(promise as never);
+    return { ok: () => resolve({}), fail: () => reject(new Error('timeout of 30000ms exceeded')) };
+  };
+
+  test('two moves, both fail in order: back at the start, no undo step, two toasts', async () => {
+    const put1 = openPut(), put2 = openPut();
+    const m1 = s().moveElement('a', p0, p1);
+    const m2 = s().moveElement('a', p1, p2);
+    put1.fail(); await m1;
+    put2.fail(); await m2;
+    expect(pos('a')).toEqual(p0);
+    expect(s().history).toHaveLength(0);
+    expect(toastError).toHaveBeenCalledTimes(2);
+  });
+
+  test('two moves, both fail in reverse order: back at the start', async () => {
+    const put1 = openPut(), put2 = openPut();
+    const m1 = s().moveElement('a', p0, p1);
+    const m2 = s().moveElement('a', p1, p2);
+    put2.fail(); await m2;
+    put1.fail(); await m1;
+    expect(pos('a')).toEqual(p0);
+    expect(s().history).toHaveLength(0);
+  });
+
+  test('first fails, second succeeds: at the second position, one undo step', async () => {
+    const put1 = openPut(), put2 = openPut();
+    const m1 = s().moveElement('a', p0, p1);
+    const m2 = s().moveElement('a', p1, p2);
+    put1.fail(); await m1;
+    put2.ok(); await m2;
+    expect(pos('a')).toEqual(p2);
+    expect(s().history).toHaveLength(1);
+  });
+
+  test('first succeeds, second fails: at the first position', async () => {
+    const put1 = openPut(), put2 = openPut();
+    const m1 = s().moveElement('a', p0, p1);
+    const m2 = s().moveElement('a', p1, p2);
+    put1.ok(); await m1;
+    put2.fail(); await m2;
+    expect(pos('a')).toEqual(p1);
+    expect(s().history).toHaveLength(1);
+  });
+
+  test('a later success is not undone by an earlier failure', async () => {
+    const put1 = openPut(), put2 = openPut();
+    const m1 = s().moveElement('a', p0, p1);
+    const m2 = s().moveElement('a', p1, p2);
+    put2.ok(); await m2;
+    put1.fail(); await m1;
+    expect(pos('a')).toEqual(p2);
+  });
+
+  test('p0→p1, p1→p2, p2→p1 open; the first fails, the others succeed: at p1', async () => {
+    const put1 = openPut(), put2 = openPut(), put3 = openPut();
+    const m1 = s().moveElement('a', p0, p1);
+    const m2 = s().moveElement('a', p1, p2);
+    const m3 = s().moveElement('a', p2, p1);
+    put1.fail(); await m1;
+    expect(pos('a')).toEqual(p1);
+    put2.ok(); await m2;
+    put3.ok(); await m3;
+    expect(pos('a')).toEqual(p1);
+    expect(s().history).toHaveLength(2);
+  });
+});
