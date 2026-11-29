@@ -8,7 +8,7 @@
 
 **Tech Stack:** TypeScript (strict), Express, neo4j-driver (`runCypher`), Mongoose (`TransformationRoadmap`, Felder `Mixed`), Node `worker_threads`, Jest + ts-jest (Server), Vitest + Testing Library (Client), Zod.
 
-> **Status 2026-11-29: BLOCKIERT durch Pre-Flight.** Der Plan wurde vor dem Pre-Flight geschrieben (Prozessfehler). Nicht ausführen, bevor das Entscheidungs-Ticket geschlossen ist.
+> **Status 2026-11-29: BLOCKIERT durch Pre-Flight.** Der Plan wurde vor dem Pre-Flight geschrieben (Prozessfehler). Nicht ausführen, bevor THE-839 entschieden ist.
 
 **Spec:** `docs/superpowers/specs/2026-11-29-codesign-roadmap-generator-design.md` (vom User abgenommen am 2026-11-29). Der Plan argumentiert aus der Spec; bei Widerspruch gilt die Spec.
 

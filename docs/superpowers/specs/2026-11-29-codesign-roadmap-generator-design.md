@@ -1,6 +1,6 @@
 # Co-Design im Roadmap-Generator — Design-Spec
 
-**Datum:** 2026-11-29 · **Status:** BLOCKIERT durch Pre-Flight (Stufe 3: tragende Prämissen geglaubt bzw. gemessen gefallen) — kein Bau vor Entscheidungs-Ticket · **Commit-Basis:** `a0472be`
+**Datum:** 2026-11-29 · **Status:** BLOCKIERT durch Pre-Flight (Stufe 3: tragende Prämissen geglaubt bzw. gemessen gefallen) — kein Bau vor Entscheidung THE-839 · **Commit-Basis:** `a0472be`
 **Hintergrund:** Brainstorm-Session zu Kapitel 4 aus Fong & Spivak, *Seven Sketches in Compositionality* (monotones Co-Design nach Andrea Censi), übertragen auf Enterprise Architecture. Interaktives Erklär-Artefakt mit dem durchgerechneten Omnichannel-Beispiel: https://claude.ai/artifact/Mt1KFozEsLDL5GzZqx8Gir
 
 ---
