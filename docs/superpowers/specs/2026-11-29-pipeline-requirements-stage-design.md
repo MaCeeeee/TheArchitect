@@ -164,7 +164,9 @@ Neue reine Lese-Funktion, z. B. `getSectionView(projectId, normRef)` (Name [Buil
 - **Expand-then-enable:** Die Enum-Erweiterung `requirements_derived` (und neue Felder) wird ein Release **vor** dem Einschalten ausgeliefert. Da die Stufe nur bei aktivem Flag gespeichert wird, ist ein Image-Rollback bis zu diesem Release ohne Migration möglich. Rollback hinter dieses Release ist nach dem Einschalten nicht vorgesehen; Rückweg ist dann Flag aus.
 - **Pre-Flight vor dem ersten Einschalten in Prod:** prüfen, ob die BSH-Demo bereits Ketten-Anforderungen enthält (Modal-Nutzung, THE-571-Evals). Falls ja: Vorher/Nachher-Zahlen aller Kacheln und Konsumenten dokumentieren; das Einschalten darf die Bestandskacheln nicht ändern (A2).
 
-## 6. Schnitt in Tickets (Vorschlag)
+## 6. Schnitt in Tickets
+
+**Angelegt 29.11.:** Parent THE-846 (UC-REQSTAGE-001) mit REQ-REQSTAGE-001.1 THE-847 · .2 THE-848 · .3 THE-849 · .4 THE-850 · .5 THE-851 (8 Konsumenten) · .6 THE-852 (blockiert durch THE-845). Ursprünglicher Vorschlag:
 
 1. **REQSTAGE-1** Server: Enum-Erweiterung + Felder (expand), `SectionDerivation`, `recomputeStage` mit Schlüssel-Normalisierung, Abschnitts-Zustände je Norm (Endpoint). Tests.
 2. **REQSTAGE-2** Client: Requirements-Ansicht, Stepper/Sidebar/Journey/Overview-Stufen, Toolbar-Navigation, Review-Komponente aus dem Modal, Batch mit Kostenanzeige, Anforderungs-Zähler.
