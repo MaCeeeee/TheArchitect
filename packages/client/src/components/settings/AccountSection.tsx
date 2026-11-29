@@ -4,6 +4,8 @@ import { useSettingsStore } from '../../stores/settingsStore';
 import { useAuthStore } from '../../stores/authStore';
 import { settingsAPI } from '../../services/api';
 import ConfirmationModal from './ConfirmationModal';
+import { filenameFrom, saveBlob } from '../../utils/download';
+
 
 export default function AccountSection() {
   const { changePassword, loading } = useSettingsStore();
@@ -33,6 +35,21 @@ export default function AccountSection() {
     } catch {
       setMessage({ type: 'error', text: 'Failed to change password. Check your current password.' });
       toast.error('Failed to change password');
+    }
+  };
+
+  const [exporting, setExporting] = useState(false);
+
+  const handleExport = async () => {
+    setExporting(true);
+    try {
+      const res = await settingsAPI.exportMyData();
+      saveBlob(res.data, filenameFrom(res.headers?.['content-disposition']));
+      toast.success('Your data export has been downloaded');
+    } catch {
+      toast.error('Export failed — please try again later');
+    } finally {
+      setExporting(false);
     }
   };
 
@@ -99,6 +116,23 @@ export default function AccountSection() {
               Update Password
             </button>
           </div>
+        </div>
+
+        {/* Your Data — Art. 15/20 GDPR (THE-857) */}
+        <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-5">
+          <h3 className="text-sm font-semibold text-white mb-2">Your Data</h3>
+          <p className="text-sm text-[var(--text-secondary)] mb-4">
+            Download a copy of the personal data we store about you as a JSON file: your account, sessions,
+            audit entries and every record linked to you, including your projects' metadata. Passwords,
+            security secrets and the architecture content of your projects are not included.
+          </p>
+          <button
+            onClick={handleExport}
+            disabled={exporting}
+            className="rounded-md border border-[var(--border-subtle)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--surface-base)] transition disabled:opacity-50"
+          >
+            {exporting ? 'Preparing export…' : 'Download my data'}
+          </button>
         </div>
 
         {/* Danger Zone */}

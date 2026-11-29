@@ -950,6 +950,8 @@ export const settingsAPI = {
     api.put('/settings/password', { currentPassword, newPassword }),
   deleteAccount: (password: string) =>
     api.delete('/settings/account', { data: { password } }),
+  // THE-857: Auskunft/Export (Art. 15/20 DSGVO) — JSON als Datei.
+  exportMyData: () => api.get<Blob>('/settings/export', { responseType: 'blob' }),
   getPreferences: () => api.get('/settings/preferences'),
   updatePreferences: (data: Record<string, unknown>) =>
     api.put('/settings/preferences', data),

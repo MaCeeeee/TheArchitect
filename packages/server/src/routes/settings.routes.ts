@@ -13,6 +13,8 @@ import { getAllConnectorTypes, getConnector } from '../services/connectors';
 import type { ConnectorConfig, ConnectorType, AuthMethod } from '../services/connectors/base.connector';
 import { getRedis } from '../config/redis';
 import { listSessions, revokeSession, revokeAllSessions } from '../services/session.service';
+import { buildSubjectExport, SubjectNotFoundError } from '../services/subjectExport.service';
+import { rateLimit } from '../middleware/rateLimit.middleware';
 
 const router = Router();
 
@@ -124,6 +126,37 @@ router.delete('/account', requireInteractiveAuth, async (req: Request, res: Resp
   await User.findByIdAndDelete(user._id);
 
   res.json({ message: 'Account deleted' });
+});
+
+// GET /export — Auskunft und Datenübertragbarkeit (Art. 15/20 DSGVO, THE-857).
+// Nur interaktiv (kein API-Key): ein abgeflossener Schlüssel soll nicht das
+// ganze Konto ausleiten können. Wenige Abrufe pro Stunde reichen jedem Nutzer.
+const exportLimiter = rateLimit({ windowMs: 60 * 60_000, max: 5, name: 'subject-export', key: (req) => String(req.user?._id ?? req.ip) });
+
+router.get('/export', requireInteractiveAuth, exportLimiter, async (req: Request, res: Response) => {
+  const userId = String(req.user!._id);
+  try {
+    const data = await buildSubjectExport(userId, {
+      listSessions: (uid) => listSessions(getRedis(), uid, req.jwtPayload?.sid),
+      now: () => new Date(),
+    });
+    await createAuditEntry({
+      userId,
+      action: 'settings.account.export',
+      entityType: 'user',
+      entityId: userId,
+      riskLevel: 'high',
+      ip: (typeof req.ip === 'string' ? req.ip : '') || '',
+      userAgent: req.get('user-agent') || '',
+    });
+    const day = data.meta.generatedAt.slice(0, 10);
+    res.setHeader('Content-Disposition', `attachment; filename="thearchitect-data-export-${day}.json"`);
+    res.setHeader('Cache-Control', 'no-store');
+    res.json(data);
+  } catch (err) {
+    if (err instanceof SubjectNotFoundError) return res.status(404).json({ error: 'User not found' });
+    res.status(500).json({ error: 'Export failed' });
+  }
 });
 
 // GET /preferences
