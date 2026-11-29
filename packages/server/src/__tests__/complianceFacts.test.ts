@@ -178,10 +178,10 @@ describe('apply-compliance-facts (reine Teile)', () => {
       expect(load().byId.get('tech-vps')!.does).toContain('backup');
     });
 
-    it('app-server implementiert die Kontolöschung (Art. 17) und unterscheidet sich damit von app-client', () => {
+    it('app-server implementiert Kontolöschung (Art. 17) und Auskunft/Export (Art. 15/20) und unterscheidet sich damit von app-client', () => {
       const { byId } = load();
       const server = byId.get('app-server')!;
-      expect(server.cap).toEqual(['delete_by_subject']);
+      expect(server.cap).toEqual(['delete_by_subject', 'export_by_subject']);
       expect(serializeFacts(server) + JSON.stringify(server.cap)).not.toBe(
         serializeFacts(byId.get('app-client')!) + JSON.stringify(byId.get('app-client')!.cap),
       );
@@ -197,8 +197,6 @@ describe('apply-compliance-facts (reine Teile)', () => {
       { label: 'does ropa', does: 'ropa', ticket: 'THE-855 (kein VVT)' },
       { label: 'does incident_response', does: 'incident_response', ticket: 'THE-856 (kein Datenpannen-Ablauf)' },
       { label: 'does breach_notify', does: 'breach_notify', ticket: 'THE-856 (kein Datenpannen-Ablauf)' },
-      { label: 'does dsr', does: 'dsr', ticket: 'THE-857 (keine Auskunft/kein Export)' },
-      { label: 'cap export_by_subject', cap: 'export_by_subject', ticket: 'THE-857 (keine Auskunft/kein Export)' },
       { label: 'does encrypt_rest', does: 'encrypt_rest', ticket: 'THE-858 (Verschlüsselung ruhender Daten unvollständig)' },
     ];
 
@@ -209,6 +207,19 @@ describe('apply-compliance-facts (reine Teile)', () => {
         )
         .map(([id]) => id);
       expect(carriers).toEqual([]);
+    });
+
+    /**
+     * Geschlossene Lücken: Wer den Ausführer wieder entfernt, muss das bewusst
+     * tun — dieser Test wird dann rot.
+     */
+    it('geschlossen (THE-857): genau app-server führt die Betroffenenrechte aus und kann exportieren', () => {
+      const carriers = (pred: (f: Record<string, unknown>) => boolean) =>
+        load()
+          .profiles.filter(([, f]) => pred(f as unknown as Record<string, unknown>))
+          .map(([id]) => id.replace(/^4193802f-/, ''));
+      expect(carriers((f) => (f.does as string[]).includes('dsr'))).toEqual(['app-server']);
+      expect(carriers((f) => ((f.cap as string[] | undefined) ?? []).includes('export_by_subject'))).toEqual(['app-server']);
     });
 
     it('solange VVT und Datenpannen-Ablauf fehlen, greifen Art. 30 und Art. 33 nirgends', () => {

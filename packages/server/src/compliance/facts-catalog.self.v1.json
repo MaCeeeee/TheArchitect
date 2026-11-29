@@ -30,7 +30,7 @@
     "4193802f-tech-vps": { "v": 1, "kind": "infra", "holds": [], "does": ["backup"], "ops": { "loc": "eu", "op": "vendor_processor", "tier": "core" }, "note": "Hostinger hostet unsere Daten → AVV (Art. 28) trifft den Hoster, obwohl er für Art. 17 transitiv ist. Backups: Hostinger-Backups aktiv (PO-Auskunft 29.11.2026, THE-843); Wiederherstellung nicht getestet" },
     "4193802f-tech-dataserver": { "v": 1, "kind": "infra", "holds": [], "does": [], "ops": { "loc": "eu", "op": "vendor_processor", "tier": "support" } },
 
-    "4193802f-app-server": { "v": 1, "kind": "service", "holds": [], "does": [], "ops": { "loc": "eu", "op": "self", "tier": "core" }, "cap": ["delete_by_subject"], "note": "verarbeitet transient alle Kategorien; Persistenz liegt in den Stores. Kontolöschung DELETE /api/settings/account (Art. 17, unvollständig THE-536); Auskunft/Export fehlen (THE-857)" },
+    "4193802f-app-server": { "v": 1, "kind": "service", "holds": [], "does": ["dsr"], "ops": { "loc": "eu", "op": "self", "tier": "core" }, "cap": ["delete_by_subject", "export_by_subject"], "note": "verarbeitet transient alle Kategorien; Persistenz in den Stores. Auskunft/Export: GET /api/settings/export + dsr:export (Art. 15/20, THE-857, docs/runbooks/betroffenenanfragen.md); Kontolöschung DELETE /api/settings/account (Art. 17, unvollständig THE-536)" },
     "4193802f-app-client": { "v": 1, "kind": "service", "holds": [], "does": [], "ops": { "loc": "eu", "op": "self", "tier": "core" } },
     "4193802f-app-crawler": { "v": 1, "kind": "service", "holds": [], "does": [], "ops": { "loc": "eu", "op": "self", "tier": "support" } },
     "4193802f-app-sidecar": { "v": 1, "kind": "service", "holds": [], "does": [], "ops": { "loc": "eu", "op": "self", "tier": "support" } },
