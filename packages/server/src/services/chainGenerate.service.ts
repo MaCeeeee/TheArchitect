@@ -34,7 +34,7 @@ import {
 } from './requirementChain.service';
 import { StakeholderRequirement } from '../models/StakeholderRequirement';
 import { ChainSystemRequirement } from '../models/ChainSystemRequirement';
-import type { Deadline, StakeholderCandidate, SystemRequirement } from '@thearchitect/shared';
+import type { ClauseOutcome, Deadline, StakeholderCandidate, SystemRequirement } from '@thearchitect/shared';
 
 export interface ChainCandidateDTO {
   title: string;
@@ -63,6 +63,7 @@ export interface ChainCandidateDTO {
 export interface ChainPreviewResult {
   candidates: ChainCandidateDTO[];
   stats: ChainStats;
+  clauseOutcomes: ClauseOutcome[];
 }
 
 /** Modalität → Priorität, mechanisch: Pflicht und Verbot binden, Erlaubnis nicht. */
@@ -147,7 +148,7 @@ export async function chainPreview(args: {
     .map((item) => toCandidateDTO(item, args.regulationKey))
     .filter((c): c is ChainCandidateDTO => c !== null);
 
-  return { candidates, stats: derivation.stats };
+  return { candidates, stats: derivation.stats, clauseOutcomes: derivation.clauseOutcomes };
 }
 
 /**
