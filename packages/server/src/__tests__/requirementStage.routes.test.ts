@@ -27,6 +27,11 @@ jest.mock('../middleware/audit.middleware', () => ({
   audit: () => (_req: any, _res: any, next: any) => next(),
 }));
 
+const getPipelineNormMock = jest.fn();
+jest.mock('../services/norm.service', () => ({
+  getPipelineNorm: (...a: unknown[]) => getPipelineNormMock(...a),
+}));
+
 // Import AFTER mocks
 import requirementStageRoutes from '../routes/requirementStage.routes';
 
@@ -136,5 +141,84 @@ describe('POST /:projectId/requirement-stage/sections/decision', () => {
     const res = await request(buildApp()).post(url).send(body);
     expect(res.status).toBe(404);
     expect(res.body).toEqual({ error: 'requirement stage disabled' });
+  });
+});
+
+describe('GET /:projectId/requirement-stage/sections and /summary', () => {
+  let mongod: MongoMemoryServer;
+  const sectionsUrl = `/api/projects/${PROJECT_ID}/requirement-stage/sections`;
+  const summaryUrl = `/api/projects/${PROJECT_ID}/requirement-stage/summary`;
+
+  beforeAll(async () => {
+    mongod = await MongoMemoryServer.create();
+    await mongoose.connect(mongod.getUri());
+  });
+  afterAll(async () => {
+    await mongoose.disconnect();
+    await mongod.stop();
+  });
+  beforeEach(() => {
+    getPipelineNormMock.mockReset();
+  });
+  afterEach(() => {
+    delete process.env.PIPELINE_REQ_STAGE;
+  });
+
+  it('sections 404 when flag off', async () => {
+    const res = await request(buildApp()).get(`${sectionsUrl}?normId=corpus:dsgvo`);
+    expect(res.status).toBe(404);
+    expect(res.body).toEqual({ error: 'requirement stage disabled' });
+  });
+
+  it('summary 404 when flag off', async () => {
+    const res = await request(buildApp()).get(summaryUrl);
+    expect(res.status).toBe(404);
+    expect(res.body).toEqual({ error: 'requirement stage disabled' });
+  });
+
+  it('sections 400 without normId', async () => {
+    process.env.PIPELINE_REQ_STAGE = 'true';
+    const res = await request(buildApp()).get(sectionsUrl);
+    expect(res.status).toBe(400);
+  });
+
+  it('sections 404 when norm not found', async () => {
+    process.env.PIPELINE_REQ_STAGE = 'true';
+    getPipelineNormMock.mockResolvedValue(null);
+    const res = await request(buildApp()).get(`${sectionsUrl}?normId=corpus:nope`);
+    expect(res.status).toBe(404);
+    expect(res.body).toEqual({ error: 'norm not found' });
+  });
+
+  it('sections 200 returns section list', async () => {
+    process.env.PIPELINE_REQ_STAGE = 'true';
+    getPipelineNormMock.mockResolvedValue({
+      id: 'corpus:dsgvo',
+      source: 'corpus',
+      name: 'DSGVO',
+      type: 'legislation',
+      sections: [{ id: 's1', title: 'Security', number: 'Art. 32', content: 'The controller shall act.', level: 1 }],
+    });
+    const res = await request(buildApp()).get(`${sectionsUrl}?normId=corpus:dsgvo`);
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    expect(res.body.data).toHaveLength(1);
+    expect(res.body.data[0]).toMatchObject({ eId: 's1', number: 'Art. 32', derivation: null });
+  });
+
+  it('summary 200 shape', async () => {
+    process.env.PIPELINE_REQ_STAGE = 'true';
+    const res = await request(buildApp()).get(summaryUrl);
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    expect(res.body.data).toEqual({
+      activeRequirements: 0,
+      covered: 0,
+      enforced: 0,
+      open: 0,
+      clausesWithoutObligation: 0,
+      sectionsNotDerived: 0,
+      sectionsTotal: 0,
+    });
   });
 });
