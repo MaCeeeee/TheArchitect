@@ -384,6 +384,7 @@ router.post(
     let text = parsed.data.text;
     let source = parsed.data.source;
     let paragraphNumber = parsed.data.paragraphNumber;
+    let truncated = false;
     if (!text && parsed.data.normId && parsed.data.sectionEId) {
       const norm = await getPipelineNorm(projectId, parsed.data.normId);
       const section = norm?.sections.find(s => s.id === parsed.data.sectionEId);
@@ -412,6 +413,7 @@ router.post(
         }
       }
       text = section.content.slice(0, 12_000);
+      truncated = section.content.length > 12_000;
       source = norm.name;
       paragraphNumber = section.number || section.title;
     }
@@ -460,6 +462,7 @@ router.post(
               userId: String(req.user?._id),
               stats: result.stats,
               clauseOutcomes: result.clauseOutcomes,
+              truncated,
             });
           } catch (err) {
             log.warn({ err, projectId }, '[requirements.generate] recordPreview failed');
@@ -575,6 +578,28 @@ router.post(
       }
       regulationObjectId = derivePipelineAnchorId(normId!);
       normSourceIsCorpus = norm.source === 'corpus';
+
+      // THE-847 F1: Der Upsert-Schlüssel (Projekt, Norm-Anker, Titel) gilt je Norm,
+      // nicht je Abschnitt. Hält ein ANDERER Abschnitt den Titel schon, würde dessen
+      // Dokument übernommen (Kette, Text, Tore) → 409, nichts wird geschrieben.
+      const sectionEId = parsed.data.sectionEId;
+      if (isPipelineReqStageEnabled() && sectionEId) {
+        const clashes = await ComplianceRequirement.find({
+          projectId: projectObjectId,
+          regulationId: regulationObjectId,
+          title: { $in: parsed.data.requirements.map(r => r.title) },
+          sectionEId: { $ne: sectionEId },
+        })
+          .select('title')
+          .lean();
+        if (clashes.length > 0) {
+          return res.status(409).json({
+            success: false,
+            error: 'title_conflict',
+            titles: [...new Set(clashes.map(d => d.title))],
+          });
+        }
+      }
     }
 
     // THE-423 (Task 7, DD-1 Option A — mint at CONFIRM): join sectionEId → the

@@ -12,6 +12,14 @@ export class SectionDerivationStateError extends Error {
   }
 }
 
+/** „Keine Pflicht" setzt voraus, dass jede Klausel lesbar war (A4). */
+export class UnreadableClausesError extends Error {
+  constructor(public readonly count: number) {
+    super(`${count} clause(s) could not be read — re-derive before deciding "no obligation"`);
+    this.name = 'UnreadableClausesError';
+  }
+}
+
 interface SectionKey {
   projectId: string;
   normId: string;
@@ -20,9 +28,17 @@ interface SectionKey {
 
 const oid = (id: string) => new mongoose.Types.ObjectId(id);
 
-/** Upsert auf `preview_open`; `requirementIds` bleibt unverändert. */
+/**
+ * Upsert auf `preview_open`; `requirementIds` und `lastDecision` bleiben unverändert —
+ * ein erneuter Lauf löscht nie die frühere menschliche Entscheidung.
+ */
 export async function recordPreview(
-  args: SectionKey & { userId: string; stats: ChainStatsView; clauseOutcomes: ClauseOutcome[] },
+  args: SectionKey & {
+    userId: string;
+    stats: ChainStatsView;
+    clauseOutcomes: ClauseOutcome[];
+    truncated: boolean;
+  },
 ): Promise<void> {
   await SectionDerivation.updateOne(
     { projectId: oid(args.projectId), normId: args.normId, sectionEId: args.sectionEId },
@@ -32,6 +48,7 @@ export async function recordPreview(
         engine: 'chain',
         stats: args.stats,
         clauseOutcomes: args.clauseOutcomes,
+        truncated: args.truncated,
         derivedBy: oid(args.userId),
         derivedAt: new Date(),
       },
@@ -83,6 +100,7 @@ export async function recordConfirm(
         requirementIds: [...merged.values()],
         confirmedAt: now,
         decidedBy: oid(args.userId),
+        lastDecision: { status: 'confirmed', at: now, by: oid(args.userId) },
       },
       $setOnInsert: {
         engine: 'chain',
@@ -106,23 +124,72 @@ export async function recordConfirm(
   return { supersededCount: result.modifiedCount };
 }
 
-/** Menschliche Entscheidung ohne Anforderungen; nur aus `preview_open`. */
+/**
+ * Menschliche Entscheidung ohne Anforderungen; nur aus `preview_open`.
+ * - `no_obligation`: nur ohne unlesbare Klauseln; ersetzt noch aktive Ketten-Anforderungen.
+ * - `all_rejected`: verwirft nur den neuen Vorschlag — gab es vorher eine Entscheidung,
+ *   gilt sie wieder (Anforderungen bleiben aktiv).
+ */
 export async function recordDecision(
   args: SectionKey & { userId: string; decision: 'no_obligation' | 'all_rejected' },
-): Promise<ISectionDerivation> {
+): Promise<{ derivation: ISectionDerivation; supersededCount: number }> {
   const key = {
     projectId: oid(args.projectId),
     normId: args.normId,
     sectionEId: args.sectionEId,
   };
-  const status: SectionDerivationStatus =
-    args.decision === 'no_obligation' ? 'no_obligation_confirmed' : 'all_rejected';
+  const current = await SectionDerivation.findOne(key).lean();
+  if (!current || current.status !== 'preview_open') {
+    throw new SectionDerivationStateError(current?.status ?? 'none');
+  }
+
+  const now = new Date();
+  const userId = oid(args.userId);
+  let update: mongoose.UpdateQuery<ISectionDerivation>;
+  if (args.decision === 'no_obligation') {
+    const unreadable =
+      current.clauseOutcomes.filter((o) => o.outcome === 'unreadable').length +
+      (current.stats?.unreadableSysReqs ?? 0);
+    if (unreadable > 0) throw new UnreadableClausesError(unreadable);
+    update = {
+      $set: {
+        status: 'no_obligation_confirmed',
+        requirementIds: [],
+        decidedBy: userId,
+        confirmedAt: now,
+        lastDecision: { status: 'no_obligation_confirmed', at: now, by: userId },
+      },
+    };
+  } else if (current.lastDecision) {
+    update = {
+      $set: {
+        status: current.lastDecision.status,
+        decidedBy: current.lastDecision.by,
+        confirmedAt: current.lastDecision.at,
+      },
+    };
+  } else {
+    update = { $set: { status: 'all_rejected', decidedBy: userId, confirmedAt: now } };
+  }
+
+  // Wettlauf-Schutz: nur derselbe offene Vorschlag wird entschieden.
   const updated = await SectionDerivation.findOneAndUpdate(
-    { ...key, status: 'preview_open' },
-    { $set: { status, decidedBy: oid(args.userId), confirmedAt: new Date() } },
+    { ...key, status: 'preview_open', derivedAt: current.derivedAt },
+    update,
     { new: true },
   );
-  if (updated) return updated;
-  const current = await SectionDerivation.findOne(key).select('status').lean();
-  throw new SectionDerivationStateError(current?.status ?? 'none');
+  if (!updated) {
+    const latest = await SectionDerivation.findOne(key).select('status').lean();
+    throw new SectionDerivationStateError(latest?.status ?? 'none');
+  }
+
+  let supersededCount = 0;
+  if (args.decision === 'no_obligation') {
+    const result = await ComplianceRequirement.updateMany(
+      { ...key, chain: { $exists: true }, status: { $ne: 'waived' }, ...ACTIVE_REQUIREMENT_FILTER },
+      { $set: { supersededAt: now } },
+    );
+    supersededCount = result.modifiedCount;
+  }
+  return { derivation: updated, supersededCount };
 }

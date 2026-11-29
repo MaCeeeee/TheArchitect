@@ -21,16 +21,25 @@ import { toPipelineRef } from './activeRequirement';
  * Pseudo-ObjectId (unique-Index bleibt intakt) und tragen den echten Schlüssel in
  * `normId`; der Anker stirbt in P4 mit dem Index-Flip (ADR-0004 E4).
  */
+/** Vorhandener Pipeline-State einer Norm (normalisierter Schlüssel) oder null; legt nichts an. */
+export async function findPipelineState(
+  projectId: string,
+  rawNormRef: string
+): Promise<ICompliancePipelineState | null> {
+  const normRef = toPipelineRef(rawNormRef);
+  const query = normRef.startsWith('corpus:')
+    ? { projectId, normId: normRef }
+    : { projectId, standardId: normRef };
+  return CompliancePipelineState.findOne(query);
+}
+
 export async function getOrCreatePipelineState(
   projectId: string,
   rawNormRef: string
 ): Promise<ICompliancePipelineState> {
   const normRef = toPipelineRef(rawNormRef);
   const isCorpus = normRef.startsWith('corpus:');
-  const query = isCorpus
-    ? { projectId, normId: normRef }
-    : { projectId, standardId: normRef };
-  let state = await CompliancePipelineState.findOne(query);
+  let state = await findPipelineState(projectId, normRef);
   if (!state) {
     state = await CompliancePipelineState.create({
       projectId,

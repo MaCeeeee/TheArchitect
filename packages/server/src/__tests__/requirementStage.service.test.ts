@@ -126,6 +126,23 @@ describe('listStageSections', () => {
     expect(typeof out![0].derivation!.derivedAt).toBe('string');
     expect(out![1].derivation).toBeNull();
   });
+
+  it('exposes lastDecision and truncated (F2, F4)', async () => {
+    const at = new Date('2026-11-01T10:00:00Z');
+    const d = await makeDerivation('s1', 'preview_open', []);
+    await SectionDerivation.updateOne(
+      { _id: d._id },
+      { $set: { truncated: true, lastDecision: { status: 'confirmed', at, by: USER_ID } } },
+    );
+    await makeDerivation('s2', 'preview_open', []);
+    const out = await listStageSections(PROJECT_ID, NORM);
+    expect(out![0].derivation).toMatchObject({
+      truncated: true,
+      lastDecision: { status: 'confirmed', at: at.toISOString() },
+    });
+    expect(out![1].derivation?.truncated).toBe(false);
+    expect(out![1].derivation).not.toHaveProperty('lastDecision');
+  });
 });
 
 describe('computeRequirementStageSummary', () => {

@@ -152,6 +152,68 @@ describe('Requirements Routes — requirement stage', () => {
     expect(doc?.requirementIds.map(String)).toEqual(res.body.data.map((d: { _id: string }) => String(d._id)));
   });
 
+  it('flag on: generate stores truncated for sections over 12,000 characters (F4)', async () => {
+    process.env.PIPELINE_REQ_STAGE = 'true';
+    getPipelineNormMock.mockResolvedValue({
+      source: 'upload',
+      name: 'Test Norm',
+      sections: [{ id: SECTION, number: '1', title: 'Abschnitt', content: 'x'.repeat(12_001) }],
+    });
+    await request(app).post(`/api/projects/${PROJECT_ID}/requirements/generate`).send(generateBody);
+    expect((await SectionDerivation.findOne({}).lean())?.truncated).toBe(true);
+    expect(chainPreviewMock.mock.calls[0][0].text).toHaveLength(12_000);
+  });
+
+  it('flag on: generate stores truncated=false for short sections (F4)', async () => {
+    process.env.PIPELINE_REQ_STAGE = 'true';
+    await request(app).post(`/api/projects/${PROJECT_ID}/requirements/generate`).send(generateBody);
+    expect((await SectionDerivation.findOne({}).lean())?.truncated).toBe(false);
+  });
+
+  it('flag on: confirming a title held by another section returns 409 and writes nothing (F1)', async () => {
+    process.env.PIPELINE_REQ_STAGE = 'true';
+    const first = await request(app).post(`/api/projects/${PROJECT_ID}/requirements`).send(confirmBody);
+    expect(first.status).toBe(200);
+    const before = await ComplianceRequirement.findOne({}).lean();
+
+    const res = await request(app)
+      .post(`/api/projects/${PROJECT_ID}/requirements`)
+      .send({
+        ...confirmBody,
+        sectionEId: 'sec-2',
+        sourceParagraph: 'b'.repeat(40),
+        requirements: [
+          { ...confirmBody.requirements[0], description: 'Section B overwrites the description of A.' },
+          { title: 'Eigene Anforderung B', description: 'Only section B has this one.', priority: 'should', linkedElementIds: [] },
+        ],
+      });
+
+    expect(res.status).toBe(409);
+    expect(res.body).toEqual({ success: false, error: 'title_conflict', titles: ['Zugriff protokollieren'] });
+    expect(await ComplianceRequirement.countDocuments({})).toBe(1);
+    const after = await ComplianceRequirement.findOne({}).lean();
+    expect(after?.sectionEId).toBe(SECTION);
+    expect(after?.description).toBe(before?.description);
+    expect(after?.sourceParagraph).toBe(before?.sourceParagraph);
+    expect(await SectionDerivation.countDocuments({ sectionEId: 'sec-2' })).toBe(0);
+  });
+
+  it('flag on: the same section may re-confirm its own title (F1)', async () => {
+    process.env.PIPELINE_REQ_STAGE = 'true';
+    await request(app).post(`/api/projects/${PROJECT_ID}/requirements`).send(confirmBody);
+    const res = await request(app).post(`/api/projects/${PROJECT_ID}/requirements`).send(confirmBody);
+    expect(res.status).toBe(200);
+  });
+
+  it('flag off: a cross-section title clash keeps the pre-change upsert (F1)', async () => {
+    await request(app).post(`/api/projects/${PROJECT_ID}/requirements`).send(confirmBody);
+    const res = await request(app)
+      .post(`/api/projects/${PROJECT_ID}/requirements`)
+      .send({ ...confirmBody, sectionEId: 'sec-2' });
+    expect(res.status).toBe(200);
+    expect(await ComplianceRequirement.countDocuments({})).toBe(1);
+  });
+
   it('flag off: confirm response body equals the pre-change shape', async () => {
     const res = await request(app).post(`/api/projects/${PROJECT_ID}/requirements`).send(confirmBody);
     expect(res.status).toBe(200);

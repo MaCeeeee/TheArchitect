@@ -16,7 +16,11 @@ import { authenticate } from '../middleware/auth.middleware';
 import { requireProjectAccess } from '../middleware/projectAccess.middleware';
 import { createAuditEntry } from '../middleware/audit.middleware';
 import { isPipelineReqStageEnabled } from '../config/featureFlags';
-import { recordDecision, SectionDerivationStateError } from '../services/sectionDerivation.service';
+import {
+  recordDecision,
+  SectionDerivationStateError,
+  UnreadableClausesError,
+} from '../services/sectionDerivation.service';
 import { listStageSections, computeRequirementStageSummary } from '../services/requirementStage.service';
 import { getPipelineNorm } from '../services/norm.service';
 import { log } from '../config/logger';
@@ -112,7 +116,7 @@ router.post(
     const userId = req.user._id.toString();
 
     try {
-      const derivation = await recordDecision({ projectId, userId, ...parsed.data });
+      const { derivation, supersededCount } = await recordDecision({ projectId, userId, ...parsed.data });
       await createAuditEntry({
         userId,
         projectId,
@@ -127,10 +131,16 @@ router.post(
           sectionEId: parsed.data.sectionEId,
           decision: parsed.data.decision,
           status: derivation.status,
+          supersededCount,
         },
       });
       res.json({ success: true, data: { status: derivation.status } });
     } catch (err) {
+      if (err instanceof UnreadableClausesError) {
+        return res
+          .status(409)
+          .json({ success: false, error: 'unreadable_clauses', count: err.count });
+      }
       if (err instanceof SectionDerivationStateError) {
         return res.status(409).json({
           success: false,

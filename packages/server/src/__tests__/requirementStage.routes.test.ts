@@ -93,7 +93,7 @@ describe('POST /:projectId/requirement-stage/sections/decision', () => {
     await SectionDerivation.deleteMany({});
   });
 
-  async function seedPreview() {
+  async function seedPreview(statsOver: Record<string, number> = {}, clauseOutcomes: unknown[] = []) {
     await SectionDerivation.create({
       projectId: new mongoose.Types.ObjectId(PROJECT_ID),
       normId: NORM,
@@ -107,8 +107,9 @@ describe('POST /:projectId/requirement-stage/sections/decision', () => {
         clausesWithoutRequirement: 1,
         implFreedomViolations: 0,
         unreadableSysReqs: 0,
+        ...statsOver,
       },
-      clauseOutcomes: [],
+      clauseOutcomes,
       derivedBy: new mongoose.Types.ObjectId(),
       derivedAt: new Date(),
     });
@@ -132,8 +133,18 @@ describe('POST /:projectId/requirement-stage/sections/decision', () => {
         entityType: 'SectionDerivation',
         riskLevel: 'medium',
         projectId: PROJECT_ID,
+        after: expect.objectContaining({ decision: 'no_obligation', supersededCount: 0 }),
       }),
     );
+  });
+
+  it('no_obligation returns 409 unreadable_clauses when clauses were unreadable (F3)', async () => {
+    await seedPreview({ unreadableSysReqs: 1 }, [{ contentId: 'a'.repeat(16), outcome: 'unreadable' }]);
+    const res = await request(buildApp()).post(url).send(body);
+    expect(res.status).toBe(409);
+    expect(res.body).toMatchObject({ success: false, error: 'unreadable_clauses', count: 2 });
+    expect(auditEntrySpy).not.toHaveBeenCalled();
+    expect((await SectionDerivation.findOne({}).lean())?.status).toBe('preview_open');
   });
 
   it('decision 404 when flag off', async () => {

@@ -18,6 +18,7 @@ import {
   recordConfirm,
   recordDecision,
   SectionDerivationStateError,
+  UnreadableClausesError,
 } from '../services/sectionDerivation.service';
 
 let mongod: MongoMemoryServer;
@@ -77,7 +78,7 @@ async function makeReq(
 }
 
 const OLD = new Date(Date.now() - 60_000);
-const preview = () =>
+const preview = (over: Partial<Parameters<typeof recordPreview>[0]> = {}) =>
   recordPreview({
     projectId: PROJECT_ID,
     normId: NORM,
@@ -85,6 +86,8 @@ const preview = () =>
     userId: USER_ID,
     stats: STATS,
     clauseOutcomes: OUTCOMES,
+    truncated: false,
+    ...over,
   });
 const confirm = (ids: string[]) =>
   recordConfirm({
@@ -217,8 +220,113 @@ describe('recordDecision', () => {
 
   it('recordDecision maps decisions to statuses', async () => {
     await preview();
-    const doc = await decide('no_obligation');
+    const { derivation: doc } = await decide('no_obligation');
     expect(doc.status).toBe('no_obligation_confirmed');
     expect(String(doc.decidedBy)).toBe(USER_ID);
+  });
+
+  // F2 (a): die menschliche Entscheidung überlebt einen erneuten Vorschau-Lauf.
+  it('recordConfirm sets lastDecision and a re-derive keeps it', async () => {
+    await preview();
+    await confirm([]);
+    const confirmed = await SectionDerivation.findOne({}).lean();
+    expect(confirmed?.lastDecision?.status).toBe('confirmed');
+    expect(String(confirmed?.lastDecision?.by)).toBe(USER_ID);
+    expect(confirmed?.lastDecision?.at).toBeInstanceOf(Date);
+
+    await preview();
+    const reDerived = await SectionDerivation.findOne({}).lean();
+    expect(reDerived?.status).toBe('preview_open');
+    expect(reDerived?.lastDecision?.status).toBe('confirmed');
+  });
+
+  it('no_obligation sets lastDecision', async () => {
+    await preview();
+    await decide('no_obligation');
+    await preview();
+    const doc = await SectionDerivation.findOne({}).lean();
+    expect(doc?.lastDecision?.status).toBe('no_obligation_confirmed');
+  });
+
+  // F2 (b): keine Pflicht ersetzt die noch aktiven Ketten-Anforderungen des Abschnitts.
+  it('no_obligation supersedes active chain requirements of the section only', async () => {
+    const a = await makeReq('Anforderung A', {}, OLD);
+    const waived = await makeReq('Verworfene Anforderung', { status: 'waived' }, OLD);
+    const other = await makeReq('Andere Sektion', { sectionEId: 'dsgvo:art-33' }, OLD);
+    const legacy = await makeReq('Ohne Kette', { chain: undefined, createdBy: 'human' }, OLD);
+    await preview();
+    await confirm([String(a._id)]);
+    await preview();
+
+    const res = await decide('no_obligation');
+
+    expect(res.supersededCount).toBe(1);
+    expect(res.derivation.status).toBe('no_obligation_confirmed');
+    expect(res.derivation.requirementIds).toEqual([]);
+    expect(await isSuperseded(a._id)).toBe(true);
+    expect(await isSuperseded(waived._id)).toBe(false);
+    expect(await isSuperseded(other._id)).toBe(false);
+    expect(await isSuperseded(legacy._id)).toBe(false);
+  });
+
+  // F2 (c): Verwerfen betrifft nur den neuen Vorschlag.
+  it('all_rejected after a confirm restores the earlier decision and keeps requirements active', async () => {
+    const a = await makeReq('Anforderung A', {}, OLD);
+    await preview();
+    await confirm([String(a._id)]);
+    const confirmedAt = (await SectionDerivation.findOne({}).lean())?.confirmedAt;
+    await preview();
+
+    const res = await decide('all_rejected');
+
+    expect(res.derivation.status).toBe('confirmed');
+    expect(res.supersededCount).toBe(0);
+    expect(res.derivation.confirmedAt?.getTime()).toBe(confirmedAt?.getTime());
+    expect(res.derivation.lastDecision?.status).toBe('confirmed');
+    expect(await isSuperseded(a._id)).toBe(false);
+  });
+
+  it('all_rejected without an earlier decision stays all_rejected', async () => {
+    await preview();
+    const res = await decide('all_rejected');
+    expect(res.derivation.status).toBe('all_rejected');
+    expect(res.derivation.lastDecision).toBeUndefined();
+  });
+
+  // F3: "keine Pflicht" nur, wenn jede Klausel lesbar war (A4).
+  it('no_obligation is refused when a clause was unreadable', async () => {
+    await preview({
+      clauseOutcomes: [
+        { contentId: 'a'.repeat(16), outcome: 'no_requirement' },
+        { contentId: 'b'.repeat(16), outcome: 'unreadable' },
+      ],
+    });
+    await expect(decide('no_obligation')).rejects.toMatchObject({
+      name: 'UnreadableClausesError',
+      count: 1,
+    });
+    expect((await SectionDerivation.findOne({}).lean())?.status).toBe('preview_open');
+  });
+
+  it('no_obligation is refused when system requirements were unreadable', async () => {
+    await preview({ stats: { ...STATS, unreadableSysReqs: 2 } });
+    const err = await decide('no_obligation').catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(UnreadableClausesError);
+    expect((err as UnreadableClausesError).count).toBe(2);
+  });
+
+  it('all_rejected is still allowed with unreadable clauses', async () => {
+    await preview({ stats: { ...STATS, unreadableSysReqs: 1 } });
+    const res = await decide('all_rejected');
+    expect(res.derivation.status).toBe('all_rejected');
+  });
+});
+
+describe('recordPreview truncated (F4)', () => {
+  it('stores the truncated flag and overwrites it on the next run', async () => {
+    await preview({ truncated: true });
+    expect((await SectionDerivation.findOne({}).lean())?.truncated).toBe(true);
+    await preview({ truncated: false });
+    expect((await SectionDerivation.findOne({}).lean())?.truncated).toBe(false);
   });
 });

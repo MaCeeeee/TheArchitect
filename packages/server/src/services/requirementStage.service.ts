@@ -65,6 +65,10 @@ export async function listStageSections(
             requirementCount: countBySection.get(section.id) ?? 0,
             derivedAt: d.derivedAt.toISOString(),
             ...(d.confirmedAt ? { confirmedAt: d.confirmedAt.toISOString() } : {}),
+            ...(d.lastDecision
+              ? { lastDecision: { status: d.lastDecision.status, at: d.lastDecision.at.toISOString() } }
+              : {}),
+            truncated: d.truncated ?? false,
           }
         : null,
     };

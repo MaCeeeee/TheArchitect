@@ -24,6 +24,9 @@ export interface ClauseOutcome {
   outcome: 'requirements' | 'no_requirement' | 'unreadable';
 }
 
+/** Last human decision on a section; survives a re-derive (THE-847 F2). */
+export type SectionDecisionStatus = 'confirmed' | 'no_obligation_confirmed';
+
 export interface StageSectionView {
   eId: string;
   number: string;
@@ -36,6 +39,10 @@ export interface StageSectionView {
     requirementCount: number;
     derivedAt: string;
     confirmedAt?: string;
+    /** Earlier human decision, kept when the section is re-derived. */
+    lastDecision?: { status: SectionDecisionStatus; at: string };
+    /** Section text exceeded 12,000 characters; only the first 12,000 were derived. */
+    truncated?: boolean;
   } | null;
 }
 

@@ -1,5 +1,10 @@
 import mongoose, { Schema, Document } from 'mongoose';
-import type { SectionDerivationStatus, ChainStatsView, ClauseOutcome } from '@thearchitect/shared';
+import type {
+  SectionDerivationStatus,
+  SectionDecisionStatus,
+  ChainStatsView,
+  ClauseOutcome,
+} from '@thearchitect/shared';
 
 /**
  * SectionDerivation — THE-847: Ableitungslauf je Norm-Abschnitt.
@@ -19,6 +24,10 @@ export interface ISectionDerivation extends Document {
   derivedAt: Date;
   confirmedAt?: Date;
   decidedBy?: mongoose.Types.ObjectId;
+  /** Letzte menschliche Entscheidung; ein erneuter Vorschau-Lauf löscht sie nie. */
+  lastDecision?: { status: SectionDecisionStatus; at: Date; by: mongoose.Types.ObjectId };
+  /** Abschnittstext > 12.000 Zeichen: nur der Anfang wurde abgeleitet. */
+  truncated: boolean;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -44,6 +53,18 @@ const sectionDerivationSchema = new Schema<ISectionDerivation>(
     derivedAt: { type: Date, required: true },
     confirmedAt: { type: Date },
     decidedBy: { type: Schema.Types.ObjectId, ref: 'User' },
+    lastDecision: {
+      type: new Schema(
+        {
+          status: { type: String, enum: ['confirmed', 'no_obligation_confirmed'], required: true },
+          at: { type: Date, required: true },
+          by: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+        },
+        { _id: false },
+      ),
+      required: false,
+    },
+    truncated: { type: Boolean, default: false },
   },
   { timestamps: true },
 );

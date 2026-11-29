@@ -3,7 +3,7 @@
 import { ICompliancePipelineState } from '../models/CompliancePipelineState';
 import { ComplianceRequirement } from '../models/ComplianceRequirement';
 import { isPipelineReqStageEnabled } from '../config/featureFlags';
-import { getOrCreatePipelineState, recomputeStage } from './compliance-pipeline.service';
+import { findPipelineState, recomputeStage } from './compliance-pipeline.service';
 
 /** Aktiv = nicht ersetzt (supersededAt fehlt oder null). */
 export const ACTIVE_REQUIREMENT_FILTER = { supersededAt: null } as const;
@@ -15,14 +15,17 @@ export function toPipelineRef(normId: string): string {
 
 /**
  * Hebt den Pipeline-State einer Norm auf `requirements_derived`, sobald aktive,
- * nicht verworfene Ketten-Anforderungen existieren. Flag aus → null, kein Schreibzugriff.
+ * nicht verworfene Ketten-Anforderungen existieren. Flag aus oder Norm nicht in der
+ * Pipeline → null, kein Schreibzugriff.
  */
 export async function markRequirementsDerived(
   projectId: string,
   normId: string
 ): Promise<ICompliancePipelineState | null> {
   if (!isPipelineReqStageEnabled()) return null;
-  const state = await getOrCreatePipelineState(projectId, toPipelineRef(normId));
+  // Nur Normen, die schon in der Pipeline stehen — Bestätigen legt keine an (F6).
+  const state = await findPipelineState(projectId, toPipelineRef(normId));
+  if (!state) return null;
   const count = await ComplianceRequirement.countDocuments({
     projectId,
     normId,

@@ -273,6 +273,7 @@ describe('THE-847: requirements_derived stage', () => {
   });
 
   it('markRequirementsDerived advances corpus norm by normId', async () => {
+    await getOrCreatePipelineState(PROJECT_ID, 'corpus:eu-ai-act');
     await makeChainReq('corpus:eu-ai-act');
     const result = await markRequirementsDerived(PROJECT_ID, 'corpus:eu-ai-act');
     expect(result?.stage).toBe('requirements_derived');
@@ -289,10 +290,20 @@ describe('THE-847: requirements_derived stage', () => {
   });
 
   it('superseded-only section does not advance stage', async () => {
+    await getOrCreatePipelineState(PROJECT_ID, STANDARD_ID);
     await makeChainReq(`upload:${STANDARD_ID}`, { supersededAt: new Date() });
     await makeChainReq(`upload:${STANDARD_ID}`, { status: 'waived' });
     const result = await markRequirementsDerived(PROJECT_ID, `upload:${STANDARD_ID}`);
     expect(result?.stage).toBe('uploaded');
+  });
+
+  // F6: Bestätigen im Modal darf keine Norm still in die Pipeline aufnehmen.
+  it('markRequirementsDerived creates no pipeline state for a norm outside the pipeline', async () => {
+    await makeChainReq(`upload:${STANDARD_ID}`);
+    await makeChainReq('corpus:eu-ai-act');
+    expect(await markRequirementsDerived(PROJECT_ID, `upload:${STANDARD_ID}`)).toBeNull();
+    expect(await markRequirementsDerived(PROJECT_ID, 'corpus:eu-ai-act')).toBeNull();
+    expect(await CompliancePipelineState.countDocuments({})).toBe(0);
   });
 
   it('recomputeStage ignores chain requirements while flag is off', async () => {
