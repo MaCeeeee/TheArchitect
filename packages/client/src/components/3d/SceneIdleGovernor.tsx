@@ -28,6 +28,7 @@ import { useRemediationStore } from '../../stores/remediationStore';
 import { useGroupModeStore } from '../../stores/groupModeStore';
 import { useCriticalityStore } from '../../stores/criticalityStore';
 import { useCollaborationStore } from '../../stores/collaborationStore';
+import { useDragPreview } from './drag/dragPreview';
 
 /** Silence after which the scene stops drawing (THE-503, option A). */
 export const IDLE_MS = 3000;
@@ -49,6 +50,7 @@ const SCENE_STORES: Array<[string, Subscribable]> = [
   ['groupMode', useGroupModeStore],
   ['criticality', useCriticalityStore],
   ['collaboration', useCollaborationStore],
+  ['dragPreview', useDragPreview],
 ];
 
 const POINTER_EVENTS = ['pointermove', 'pointerdown', 'pointerup', 'wheel', 'touchstart'] as const;
