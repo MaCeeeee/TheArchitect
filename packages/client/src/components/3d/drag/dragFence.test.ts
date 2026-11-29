@@ -84,39 +84,39 @@ describe('gestureFence and clampToFence', () => {
 });
 
 describe('confirmed numbers (PO 29.11.2026), pinned literally', () => {
-  test('empty layer at offset 0: bounds are -20 / 20', () => {
+  test('empty layer at offset 0: bounds are -25 / 25', () => {
     const me = el('me', 0, 0);
-    expect(layerFence(me, [me], [])).toEqual({ minX: -20, maxX: 20, minZ: -20, maxZ: 20 });
+    expect(layerFence(me, [me], [])).toEqual({ minX: -25, maxX: 25, minZ: -25, maxZ: 25 });
   });
 
-  test('workspace offset 100: bounds are 80 / 120 in x', () => {
+  test('workspace offset 100: bounds are 75 / 125 in x', () => {
     const me = el('me', 100, 0, 'business', 8, 'w');
-    expect(layerFence(me, [me], [{ id: 'w', offsetX: 100 }])).toEqual({ minX: 80, maxX: 120, minZ: -20, maxZ: 20 });
+    expect(layerFence(me, [me], [{ id: 'w', offsetX: 100 }])).toEqual({ minX: 75, maxX: 125, minZ: -25, maxZ: 25 });
   });
 
-  test('an element at reach 25 widens the fence to 30', () => {
+  test('an element at reach 25 widens the fence to 35', () => {
     const me = el('me', 0, 0);
     const f = layerFence(me, [me, el('a', 25, 0), el('b', 1, 1), el('c', -1, 1)], []);
-    expect(f.maxX).toBe(30);
+    expect(f.maxX).toBe(35);
   });
 
-  test('an element beyond the outlier reach (30 from the median) does not widen the fence', () => {
+  test('an element beyond the outlier reach (60 from the median) does not widen the fence', () => {
     const me = el('me', 0, 0);
     const near = [el('b', 1, 1), el('c', -1, 1), el('d', 0, 2)];
-    expect(layerFence(me, [me, ...near, el('in', 30, 0)], []).maxX).toBe(35); // exactly 30 from the median 0..: still in
-    expect(layerFence(me, [me, ...near, el('out', 31, 0)], []).maxX).toBe(20);
+    expect(layerFence(me, [me, ...near, el('in', 60, 0)], []).maxX).toBe(70); // exactly 60 from the median 0..: still in
+    expect(layerFence(me, [me, ...near, el('out', 61, 0)], []).maxX).toBe(25);
   });
 
   test('a hidden activity (y <= -50) is ignored', () => {
     const me = el('me', 0, 0);
-    expect(layerFence(me, [me, el('hidden', 25, 0, 'business', -50)], []).maxX).toBe(20);
-    expect(layerFence(me, [me, el('shown', 25, 0, 'business', -49.5)], []).maxX).toBe(30);
+    expect(layerFence(me, [me, el('hidden', 25, 0, 'business', -50)], []).maxX).toBe(25);
+    expect(layerFence(me, [me, el('shown', 25, 0, 'business', -49.5)], []).maxX).toBe(35);
   });
 
   test('a non-finite workspace offset counts as 0', () => {
     const me = el('me', 3, 0, 'business', 8, 'w');
     for (const bad of [NaN, Infinity, -Infinity]) {
-      expect(layerFence(me, [me], [{ id: 'w', offsetX: bad }])).toEqual({ minX: -20, maxX: 20, minZ: -20, maxZ: 20 });
+      expect(layerFence(me, [me], [{ id: 'w', offsetX: bad }])).toEqual({ minX: -25, maxX: 25, minZ: -25, maxZ: 25 });
     }
   });
 });
