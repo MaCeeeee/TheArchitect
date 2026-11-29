@@ -64,6 +64,9 @@ export default function SceneIdleGovernor() {
   const clock = useThree((s) => s.clock);
   const gl = useThree((s) => s.gl);
   const size = useThree((s) => s.size);
+  // The element R3F attached its pointer events to (the outer div of <Canvas>).
+  // OrbitControls and drei <Html> labels live there too.
+  const connected = useThree((s) => s.events.connected) as unknown;
   const governorRef = useRef<Governor | null>(null);
 
   useEffect(() => {
@@ -79,9 +82,12 @@ export default function SceneIdleGovernor() {
     governorRef.current = governor;
 
     const unregister = registerSceneWake((source) => governor.wake(source));
-    // The wrapper of the canvas also holds the drei <Html> labels, so a pointer
-    // over a label counts as a pointer over the scene.
-    const surface: HTMLElement = gl.domElement.parentElement ?? gl.domElement;
+    // Listen where R3F connected its events (the outer div of <Canvas>). OrbitControls
+    // listens there, and drei <Html> labels are appended there, so a pointer over a
+    // label counts as a pointer over the scene. Before R3F connects, fall back to the
+    // canvas wrapper; the effect runs again once `connected` is set.
+    const surface: HTMLElement =
+      connected instanceof HTMLElement ? connected : (gl.domElement.parentElement ?? gl.domElement);
     const onPointer = (e: Event) => governor.wake(`dom:${e.type}`);
     const onKey = (e: KeyboardEvent) => {
       if (!isTextInput(e.target)) governor.wake('dom:keydown');
@@ -94,12 +100,9 @@ export default function SceneIdleGovernor() {
     document.addEventListener('visibilitychange', onVisible);
     const unsubscribe = SCENE_STORES.map(([name, store]) => store.subscribe(() => governor.wake(`store:${name}`)));
 
-    if (import.meta.env.DEV) {
-      (window as unknown as { __sceneGovernor?: unknown }).__sceneGovernor = {
-        isAwake: governor.isAwake,
-        stats: governor.stats,
-      };
-    }
+    const devWindow = window as unknown as { __sceneGovernor?: unknown };
+    const devHandle = { isAwake: governor.isAwake, stats: governor.stats };
+    if (import.meta.env.DEV) devWindow.__sceneGovernor = devHandle;
 
     governor.wake('mount');
 
@@ -111,8 +114,10 @@ export default function SceneIdleGovernor() {
       unsubscribe.forEach((off) => off());
       governor.dispose();
       governorRef.current = null;
+      // Do not leave a handle to a disposed governor; a newer scene may own it already.
+      if (devWindow.__sceneGovernor === devHandle) delete devWindow.__sceneGovernor;
     };
-  }, [invalidate, clock, gl]);
+  }, [invalidate, clock, gl, connected]);
 
   // A resize gets one frame from the library; give it the full window.
   useEffect(() => {
