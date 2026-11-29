@@ -34,6 +34,8 @@ Der Toolbar-Button „Requirements“ öffnet die Pipeline auf der Stufe Require
 3. **[PO] Lese-Schnittstelle (1i):** Eine gemeinsame Lese-Funktion liefert die Abschnitts-Sicht (Alt-Mappings + Ketten-Ableitung, **berechnet beim Lesen, nicht gespeichert**). Die Konsumenten ziehen **einzeln** darauf um, jeder hinter dem Flag.
 4. **[PO] Zähleinheit (2i):** Die bestehenden Kacheln bleiben unverändert. Daneben kommt ein eigener Zähler **„Anforderungen: abgedeckt / durchgesetzt / offen“** (Einheit: Systemanforderung). Keine gemischten Einheiten.
 5. **[PO] Policy-Wirkbereich (3i):** Eine aus einer Systemanforderung erzeugte Prüfregel wirkt **nur auf die bestätigt verlinkten Elemente** dieser Systemanforderung.
+6. **[PO] Eigene, sichtbare Stufe** statt Ableitung unsichtbar im Lauf — THE-844 (entschieden 29.11., Option A; Kopplung zu THE-639 dort vermerkt).
+7. **Policy-Teil (§5.5) ist blockiert** durch die Messung THE-845 (Fehlalarme SysReq-Regeln vs. Abschnitts-Regeln, Schwelle vorab ≤ 50 %). Fällt die Prämisse, schrumpft §5.5 auf ein Rückverweis-Feld.
 
 ## 2. Ziele, Nicht-Ziele, Anti-Ziele
 
