@@ -4,19 +4,20 @@
 
 GPU-Zeit je Bild ist der Median aus 40 Bildern (`EXT_disjoint_timer_query_webgl2`), gemessen in Chromium ohne Fenster.
 
-## Ergebnis (Endstand des Branches, nach dem Ring-Fix)
+## Ergebnis (Endstand des Branches, mit SMAA nach dem PO-Urteil)
 
 | Zielwert | Vorher (8250ef8) | Nachher |
 |---|---|---|
+| Einstellung | Pixelverhältnis ≤ 2, MSAA 8, Bloom an | Pixelverhältnis ≤ 1,5, MSAA 0, SMAA an, Bloom an |
 | Leerlauf ≤ 1 Bild/s (`default`, `fps at rest`) | 120 | 0 |
-| In Bewegung ≤ 3 ms GPU je Bild (`default`) | 6,17 ms | 1,99 ms |
-| 0 → 8 Hochrisiko bei 75 Elementen ≤ 0,5 ms Unterschied | 1,55 ms | 0,01 ms |
-| 600 Elemente mit 64 Hochrisiko ≤ 10 ms GPU je Bild | 399,65 ms | 6,63 ms |
+| In Bewegung ≤ 3 ms GPU je Bild (`default`) | 6,17 ms | 2,22 ms |
+| 0 → 8 Hochrisiko bei 75 Elementen ≤ 0,5 ms Unterschied | 1,55 ms | 0,07 ms |
+| 600 Elemente mit 64 Hochrisiko ≤ 10 ms GPU je Bild | 399,65 ms | 7,66 ms |
 | Lichter bei 0 und 64 Hochrisiko gleich | 3 / 67 | 3 / 3 |
 
-Werte aus der Tabelle im letzten Abschnitt („Befund aus der echten App“). Gewählte Einstellung: Pixelverhältnis höchstens 1,5, kein Multisampling, Bloom an (Abschnitt „Auflösung und Multisampling einzeln“).
+Werte: Median aus drei Läufen `table` im letzten Abschnitt („Kantenglättung nach PO-Urteil“). Gewählte Einstellung: Pixelverhältnis höchstens 1,5, kein Multisampling, SMAA an, Bloom an. Ohne SMAA (Stand nach dem Ring-Fix, Abschnitt „Befund aus der echten App“) waren es 1,99 ms / 0,01 ms / 6,63 ms; SMAA kostet in der Matrix 0,30 ms je Bild bei 75 Elementen.
 
-Streuung: Die blinde Prüfung (29.11.2026, Last 2,9–3,1) maß den ausgelieferten Stand in 13 Läufen zu je 40 Bildern. 9 Läufe lagen bei 1,91–2,39 ms, 4 bei 4,57–5,88 ms; der Median liegt bei 2,2–2,4 ms. Der alte Stand sprang in 6 Läufen nie (5,99–6,19 ms). Ein einzelner Lauf kann also über 3 ms liegen; das Ziel gilt für den Median. Ursache der zweigipfligen Verteilung ist nicht untersucht (Vermutung: Taktstufe der GPU bei geringer Last).
+Streuung: Die blinde Prüfung (29.11.2026, Last 2,9–3,1) maß den Stand ohne SMAA in 13 Läufen zu je 40 Bildern. 9 Läufe lagen bei 1,91–2,39 ms, 4 bei 4,57–5,88 ms; der Median liegt bei 2,2–2,4 ms. Der alte Stand sprang in 6 Läufen nie (5,99–6,19 ms). Ein einzelner Lauf kann also über 3 ms liegen; das Ziel gilt für den Median. Ursache der zweigipfligen Verteilung ist nicht untersucht (Vermutung: Taktstufe der GPU bei geringer Last).
 
 ## Vorher-Stand vom 27.11.2026 (Pre-Flight, Messaufbau im Scratchpad, master 1f727c6, Apple M4 Max)
 
@@ -277,3 +278,129 @@ Reihenfolge nachher: alle 13 Ringe zuerst (opak), dann die 8 Ebenen.
 Puffer bei diesen Standardwerten: 2592 × 1500 (Pixelverhältnis 1,5; von der blinden Prüfung bestätigt).
 
 `default` 1,99 ms (≤ 3,0), Abstand 0 → 8 Hochrisiko 0,01 ms (≤ 0,5), 600/64 6,63 ms (≤ 10), Lichter 3 in allen Zeilen, `fps at rest` 0. Bild: `nachher-s2.png` (`shot --query "risk=0.1"`).
+
+## Kantenglättung nach PO-Urteil (29.11.2026)
+
+**PO-Urteil zum Stand ohne Kantenglättung** (Pixelverhältnis 1,5, MSAA 0): „Kanten zu treppig“.
+
+**MSAA-Kandidaten, neu gemessen** (GPU ms je Bild, drei Läufe, ohne SMAA):
+
+| Einstellung | Lauf 1 | Lauf 2 | Lauf 3 | Median | Ziel ≤ 3,0 ms |
+|---|---|---|---|---|---|
+| Pixelverhältnis 1,5, MSAA 2 | 3,32 | 2,77 | 2,64 | 2,77 | Rand (Median darunter, ein Lauf darüber) |
+| Pixelverhältnis 1,5, MSAA 4 | 4,14 | 3,50 | 3,57 | 3,57 | nein |
+| Pixelverhältnis 1, MSAA 8 | 4,43 | 3,40 | 2,93 | 3,40 | nein |
+| Pixelverhältnis 1, MSAA 4 | 2,78 | 4,26 | 3,59 | 3,59 | nein |
+| Pixelverhältnis 1,5, MSAA 0 (Vergleich) | 1,91 | 2,02 | 1,98 | 1,98 | ja |
+
+MSAA 4 und 8 reißen das 3-ms-Ziel im Median. MSAA 2 bei Pixelverhältnis 1,5 liegt am Rand: Median 2,77 ms, aber ein Lauf bei 3,32 ms, und es kostet je Lauf 0,7–1,4 ms mehr als ohne Glättung (SMAA in der Matrix: 0,30 ms). **FXAA** an derselben Stelle (letzter Effekt nach Bloom) erzeugte dunkle Höfe um die Objekte: verworfen. **SMAA** im Wegwerf-Versuch: `default` 2,85 / 2,29 / 2,32 ms, Kanten nahe am alten Bild mit Pixelverhältnis 2 und MSAA 8.
+
+**Entscheidung (PO, 29.11.2026):** Pixelverhältnis 1,5 + SMAA, MSAA bleibt 0. Umsetzung: `smaa: true` in `renderSettings.ts`; `SceneEffects.tsx` hängt `<SMAA />` hinter `<Bloom />` in denselben EffectComposer (Bloom ist kein Faltungseffekt, beide laufen in einem EffectPass). Messaufbau: URL-Parameter `aa=none|smaa`; die MSAA-Zeilen der Matrix laufen jetzt mit `aa=none`, damit sie weiter MSAA allein messen.
+
+**Tabelle, drei Läufe** (Last 1 min vor dem Lauf):
+
+Lauf 1 (Last 3,72):
+
+| run | elements | high risk | lights | draw calls | GPU ms | CPU ms | fps after input | fps at rest | buffer |
+|---|---|---|---|---|---|---|---|---|---|
+| default | 75 | 0 | 3 | 273 | 2.22 | 1.1 | 120 | 0 | 2592 x 1500 |
+| 10% high risk | 75 | 8 | 3 | 281 | 2.24 | 1.2 | 119.9 | 0 | 2592 x 1500 |
+| 8 copies | 600 | 0 | 3 | 1309 | 7.62 | 4.6 | 119.4 | 0 | 2592 x 1500 |
+| 8 copies, 10% high risk | 600 | 64 | 3 | 1352 | 7.8 | 4.7 | 119.4 | 0 | 2592 x 1500 |
+
+Lauf 2 (Last 3,42):
+
+| run | elements | high risk | lights | draw calls | GPU ms | CPU ms | fps after input | fps at rest | buffer |
+|---|---|---|---|---|---|---|---|---|---|
+| default | 75 | 0 | 3 | 273 | 2.22 | 1.1 | 120 | 0 | 2592 x 1500 |
+| 10% high risk | 75 | 8 | 3 | 281 | 2.29 | 1.2 | 120 | 0 | 2592 x 1500 |
+| 8 copies | 600 | 0 | 3 | 1309 | 7.51 | 4.7 | 119.4 | 0 | 2592 x 1500 |
+| 8 copies, 10% high risk | 600 | 64 | 3 | 1352 | 7.41 | 4.8 | 119.9 | 0 | 2592 x 1500 |
+
+Lauf 3 (Last 3,89; danach 2,98):
+
+| run | elements | high risk | lights | draw calls | GPU ms | CPU ms | fps after input | fps at rest | buffer |
+|---|---|---|---|---|---|---|---|---|---|
+| default | 75 | 0 | 3 | 273 | 2.21 | 1.1 | 119.9 | 0 | 2592 x 1500 |
+| 10% high risk | 75 | 8 | 3 | 281 | 2.32 | 1.1 | 120 | 0 | 2592 x 1500 |
+| 8 copies | 600 | 0 | 3 | 1309 | 7.64 | 4.9 | 115.9 | 0 | 2592 x 1500 |
+| 8 copies, 10% high risk | 600 | 64 | 3 | 1352 | 7.66 | 4.7 | 119.3 | 0 | 2592 x 1500 |
+
+Median: `default` 2,22 ms (≤ 3,0), `10% high risk` 2,29 ms, Abstand 0 → 8 Hochrisiko je Lauf 0,02 / 0,07 / 0,11 ms (Median 0,07; ≤ 0,5), `8 copies, 10% high risk` 7,66 ms (≤ 10), Lichter 3 in allen Zeilen, `fps at rest` 0 in allen Zeilen. SMAA kostet 3 Draw-Calls je Bild (273 statt 270). Keiner der drei Läufe sprang in die obere Gruppe von 4,6–5,9 ms, die die blinde Prüfung beim Stand ohne SMAA sah; bei drei Läufen schließt das den Sprung nicht aus.
+
+**Matrix** (Last 2,98 vor, 3,04 nach dem Lauf; MSAA-Zeilen mit `aa=none`):
+
+| settings | GPU ms | buffer |
+|---|---|---|
+| dpr 2, msaa 8 | 6.09 | 3456 x 2000 |
+| dpr 2, msaa 4 | 6.26 | 3456 x 2000 |
+| dpr 2, msaa 2 | 4.69 | 3456 x 2000 |
+| dpr 2, msaa 0 | 3.24 | 3456 x 2000 |
+| dpr 1.5, msaa 8 | 3.5 | 2592 x 1500 |
+| dpr 1.5, msaa 4 | 3.7 | 2592 x 1500 |
+| dpr 1.5, msaa 2 | 2.63 | 2592 x 1500 |
+| dpr 1.5, msaa 0 | 2.09 | 2592 x 1500 |
+| dpr 1, msaa 8 | 2.97 | 1728 x 1000 |
+| dpr 1, msaa 4 | 4.61 | 1728 x 1000 |
+| dpr 1, msaa 2 | 3.87 | 1728 x 1000 |
+| dpr 1, msaa 0 | 2.16 | 1728 x 1000 |
+| dpr 1.5, msaa 0, no smaa | 2.07 | 2592 x 1500 |
+| dpr 1.5, msaa 0, smaa | 2.37 | 2592 x 1500 |
+| dpr 2, no post-processing | 1.14 | 3456 x 2000 |
+
+**Verhaltensproben** (Last 2,95 vor dem Lauf), mit SMAA:
+
+```json
+{
+  "wakeLatency": {
+    "pointermove": 8,
+    "wheel": 7.8,
+    "click": 6.6,
+    "keydown": 6.1
+  },
+  "storeWake": {
+    "framesAfterStoreChange": 180,
+    "selectedScale": 1.15
+  },
+  "salience": {
+    "recededOpacity": 0.18
+  },
+  "flight": {
+    "moved": 32.03,
+    "distanceToTarget": 0
+  },
+  "instantFlight": {
+    "moved": 21.25,
+    "stillMoving": 0
+  },
+  "labelSync": {
+    "labelOffsetPx": 0
+  },
+  "contextLoss": {
+    "overlayShown": true,
+    "overlayGone": true,
+    "framesAfterRestore": 234,
+    "contextLost": false
+  },
+  "pageErrors": []
+}
+```
+
+Alle Erwartungen wie in S2 erfüllt (wakeLatency < 50 ms, storeWake > 30 Bilder und Skala 1,15, Salienz 0,18, Flug Abstand 0, Sofortflug stillMoving 0, Label < 8 px, Kontextverlust true / true / ≥ 1 / false, keine Seitenfehler).
+
+**Kontextverlust mit SMAA, Bild:** Eigene Probe (`risk=0.1`): Bildschirmfoto in Ruhe, dann `__perf.contextLoss()`, 5 s Ruhe, zweites Bildschirmfoto. Mit `aa=smaa` 0 geänderte Pixel zwischen vorher und nach der Wiederherstellung; das wiederhergestellte Bild unterscheidet sich weiter in 121 731 Pixeln von `aa=none`. SMAA ist nach dem Wiederherstellen also noch aktiv, keine Seitenfehler.
+
+**Asynchrone SMAA-Texturen und `frameloop="demand"`:** `SMAAEffect` (postprocessing 6.38.3) lädt seine zwei Nachschlagetexturen aus Data-URLs über `Image` und setzt sie erst im `load`-Ereignis. Käme das Ereignis nach dem Einschlafen des Reglers, bliebe das erste Bild ungeglättet bis zum nächsten Wecken. Probe (`risk=0.1`, Zeitstempel ab Seitenstart, Hook auf `HTMLImageElement.src` und `__sceneGovernor.isAwake()`):
+
+| Ereignis | `aa=smaa` |
+|---|---|
+| Szene eingehängt, Regler wach | 822,7 ms |
+| SMAA-Bilder gesetzt → geladen (64 × 16, 160 × 560) | 819,7 → 824,4 ms; zweite Instanz 857 → 942,4 ms |
+| Regler schläft ein | 3871,9 ms |
+| erstes Bildschirmfoto | 1178,5 ms |
+
+Die Texturen sind rund 3 s vor dem Einschlafen da. Erstes Bildschirmfoto gegen Bildschirmfoto nach 5 s Ruhe gegen Bildschirmfoto nach erneutem Wecken und Ruhe: je 0 geänderte Pixel. Gegen `aa=none` zum selben Zeitpunkt: 121 731 geänderte Pixel, Kanten in der Vergrößerung sichtbar geglättet. Kein Befund, kein Eingriff nötig. Der Modus `shot` wartet nach `ready` (Einhängen + 0,5 s) 3 s, fotografiert also kurz nach dem Einschlafen; das Bild ist dasselbe.
+
+**Echte App:** Demo-Projekt (Enterprise Banking Platform), klassische Ansicht, Standardkamera, Client :3001 (Vite dev, Worktree), API :4000, Playwright headless 1728 × 1000, DPR 2. Nach 5 s Ruhe fotografiert; `__sceneGovernor.isAwake()` nach 5 s und 6 s `false`; keine Seitenfehler (12 × 401 und 1 × ERR_FAILED in der Konsole wie schon in den Proben vor dieser Änderung). Kanten der Kegel und Ebenenränder gegenüber dem Bild ohne SMAA sichtbar geglättet.
+
+Bild: `nachher-smaa.png` (`shot --query "risk=0.1"`, 3456 × 2000).
