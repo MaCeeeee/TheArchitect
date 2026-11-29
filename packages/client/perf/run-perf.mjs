@@ -1,10 +1,11 @@
 // Runs the perf harness in headless Chromium and prints the numbers.
-// Usage (from packages/client): node perf/run-perf.mjs <table|matrix|behaviour|shot> [--query "n=8&risk=0.1"] [--out file] [--port 3077]
+// Usage (from packages/client): node perf/run-perf.mjs <table|matrix|behaviour|shot|drag> [--query "n=8&risk=0.1"] [--probe steps|click|stuck|failure|flat] [--out file] [--port 3077]
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
 import { chromium } from '@playwright/test';
 import './ensure-shared.mjs';
+import * as dragProbes from './drag-probes.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const mode = process.argv[2] ?? 'table';
@@ -93,8 +94,26 @@ try {
     await page.screenshot({ path: path.resolve(out) });
     console.log(`screenshot: ${path.resolve(out)}`);
     await page.close();
+  } else if (mode === 'drag') {
+    // THE-813 / THE-832. Each probe uses a fresh browser context (the steps probe adds an init script).
+    const probe = arg('probe');
+    const run = async (name, fn) => {
+      if (probe && probe !== name) return;
+      const ctx = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: DEVICE_SCALE_FACTOR });
+      try {
+        console.log(JSON.stringify({ probe: name, result: await fn(ctx) }, null, 2));
+      } finally {
+        await ctx.close();
+      }
+    };
+    const queries = arg('query') !== undefined ? [arg('query')] : ['', 'n=8'];
+    for (const q of queries) await run('steps', (ctx) => dragProbes.steps(ctx, base, q));
+    await run('click', (ctx) => dragProbes.click(ctx, base));
+    await run('failure', (ctx) => dragProbes.failure(ctx, base));
+    await run('flat', (ctx) => dragProbes.flat(ctx, base));
+    await run('stuck', (ctx) => dragProbes.stuck(ctx, base));
   } else {
-    throw new Error(`unknown mode "${mode}" (use table, matrix, behaviour or shot)`);
+    throw new Error(`unknown mode "${mode}" (use table, matrix, behaviour, shot or drag)`);
   }
 } finally {
   await browser.close();
