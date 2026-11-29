@@ -1,7 +1,7 @@
 import { Canvas } from '@react-three/fiber';
 import { Grid, Environment } from '@react-three/drei';
-import { EffectComposer, Bloom } from '@react-three/postprocessing';
-import { Suspense, useEffect, useState, useCallback } from 'react';
+import SceneEffects from './SceneEffects';
+import { Suspense, useEffect, useState, useCallback, useMemo } from 'react';
 import LayerPlane from './LayerPlane';
 import ArchitectureElements from './ArchitectureElements';
 import ConnectionLines from './ConnectionLines';
@@ -24,6 +24,9 @@ import PlateauHUD from '../ui/PlateauHUD';
 import ActivityHUD from '../ui/ActivityHUD';
 import Minimap from '../ui/Minimap';
 import { acquireSceneSlot } from './sceneSingleton';
+import { resolveRenderSettings, type RenderSettings } from './renderSettings';
+import SceneIdleGovernor, { WakeOnMount } from './SceneIdleGovernor';
+import { wakeScene } from './sceneWake';
 import { useArchitectureStore } from '../../stores/architectureStore';
 import { useUIStore } from '../../stores/uiStore';
 import { useXRayStore } from '../../stores/xrayStore';
@@ -39,7 +42,13 @@ const LAYER_CONFIG = ARCHITECTURE_LAYERS.map(l => ({
   color: l.color,
 }));
 
-export default function Scene() {
+interface SceneProps {
+  /** Overrides for resolution and post-processing. Only the perf harness passes this. */
+  renderOverrides?: Partial<RenderSettings>;
+}
+
+export default function Scene({ renderOverrides }: SceneProps = {}) {
+  const renderSettings = useMemo(() => resolveRenderSettings(renderOverrides), [renderOverrides]);
   // ADR-0005 AC-6: exactly one architecture canvas may live at a time.
   useEffect(() => acquireSceneSlot(), []);
 
@@ -60,9 +69,9 @@ export default function Scene() {
   // WebGL context-loss recovery. The browser drops the GL context under memory
   // pressure or too many live contexts (many tabs). Without preventDefault() on
   // 'webglcontextlost' the browser never attempts to restore it, so the canvas
-  // stays permanently black. We preventDefault (three.js re-inits GL on restore,
-  // and the always-on frameloop repaints automatically) and surface a calm
-  // overlay for the brief gap instead of a dead scene.
+  // stays permanently black. We preventDefault (three.js re-inits GL on restore)
+  // and surface a calm overlay for the brief gap instead of a dead scene. The
+  // scene renders on demand, so the restore handler must wake it to repaint.
   const [contextLost, setContextLost] = useState(false);
   const handleContextLost = useCallback((e: Event) => {
     e.preventDefault();
@@ -70,6 +79,7 @@ export default function Scene() {
   }, []);
   const handleContextRestored = useCallback(() => {
     setContextLost(false);
+    wakeScene('context-restored');
   }, []);
 
   const handleCanvasClick = () => {
@@ -81,6 +91,8 @@ export default function Scene() {
     <div className="relative w-full h-full">
       <Canvas
         gl={{ antialias: true, alpha: false, powerPreference: 'high-performance' }}
+        dpr={[1, renderSettings.maxDpr]}
+        frameloop="demand"
         style={{ background: isXRayActive ? '#080e1a' : '#0a0a0a' }}
         onPointerMissed={handleCanvasClick}
         onCreated={({ gl }) => {
@@ -89,7 +101,9 @@ export default function Scene() {
           canvas.addEventListener('webglcontextrestored', handleContextRestored, false);
         }}
       >
+        <SceneIdleGovernor />
         <Suspense fallback={null}>
+          <WakeOnMount source="scene-content" />
           {/* Lighting */}
           <ambientLight intensity={isXRayActive ? 0.25 : 0.4} />
           <directionalLight position={[10, 20, 10]} intensity={isXRayActive ? 0.5 : 0.8} castShadow />
@@ -162,15 +176,13 @@ export default function Scene() {
 
           {/* Bloom — luminous "glassy orb" glow on the emissive ArchiMate elements.
               Labels are drei <Html> (DOM), so they stay crisp. */}
-          <EffectComposer>
-            <Bloom
-              intensity={isXRayActive ? 1.9 : 1.55}
-              luminanceThreshold={0.18}
-              luminanceSmoothing={0.45}
-              mipmapBlur
-              radius={0.85}
+          {renderSettings.bloom && (
+            <SceneEffects
+              multisampling={renderSettings.multisampling}
+              smaa={renderSettings.smaa}
+              isXRayActive={isXRayActive}
             />
-          </EffectComposer>
+          )}
         </Suspense>
       </Canvas>
 

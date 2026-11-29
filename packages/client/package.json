@@ -10,7 +10,10 @@
     "clean": "rm -rf dist",
     "lint": "eslint src/",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "preperf": "node perf/ensure-shared.mjs",
+    "perf": "vite --config perf/vite.perf.config.mts",
+    "perf:measure": "node perf/run-perf.mjs"
   },
   "dependencies": {
     "@react-oauth/google": "^0.13.4",

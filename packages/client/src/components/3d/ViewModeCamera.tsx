@@ -6,6 +6,7 @@ import { useArchitectureStore } from '../../stores/architectureStore';
 import { useWorkspaceStore } from '../../stores/workspaceStore';
 import { useRoadmapStore } from '../../stores/roadmapStore';
 import { useXRayStore } from '../../stores/xrayStore';
+import { wakeScene } from './sceneWake';
 import type { StationKey } from '../journey/stations';
 import type { DockSide } from '../journey/sheetPrefs';
 
@@ -19,6 +20,13 @@ interface CameraTarget {
 
 let flyTarget: CameraTarget | null = null;
 let flyProgress = 1;
+
+/** Every flight starts here, so every flight wakes the scene (it renders on demand). */
+function beginFlight(target: CameraTarget) {
+  flyTarget = target;
+  flyProgress = 0;
+  wakeScene('camera-flight');
+}
 
 // ─── Public fly-to functions ──────────────────────────────────────────
 
@@ -35,11 +43,10 @@ export function flyToElement(elementPosition: { x: number; y: number; z: number 
   }
 
   const target = new THREE.Vector3(resolved.x, resolved.y, resolved.z);
-  flyTarget = {
+  beginFlight({
     position: target.clone().add(new THREE.Vector3(5, 4, 5)),
     lookAt: target,
-  };
-  flyProgress = 0;
+  });
 }
 
 // Activity-View pyramid camera — front aufsicht (BPMN-style)
@@ -55,11 +62,10 @@ export function flyToProcessPyramid(
   const depthEstimate = (rows - 1) * 3.5;
   const dist = Math.max(20, widthEstimate * 0.9 + depthEstimate * 1.5 + 8);
 
-  flyTarget = {
+  beginFlight({
     position: new THREE.Vector3(apexPosition.x, apexPosition.y + 4, apexPosition.z + dist),
     lookAt: new THREE.Vector3(apexPosition.x, apexPosition.y - 2, apexPosition.z),
-  };
-  flyProgress = 0;
+  });
 }
 
 export function flyDeeperIntoPyramid(_activityId: string, _activityCount: number) {
@@ -67,19 +73,17 @@ export function flyDeeperIntoPyramid(_activityId: string, _activityCount: number
 }
 
 export function flyBackToWorkspace() {
-  flyTarget = {
+  beginFlight({
     position: new THREE.Vector3(20, 15, 20),
     lookAt: new THREE.Vector3(0, 4, 0),
-  };
-  flyProgress = 0;
+  });
 }
 
 export function flyToWorkspace(offsetX: number) {
-  flyTarget = {
+  beginFlight({
     position: new THREE.Vector3(offsetX + 20, 15, 20),
     lookAt: new THREE.Vector3(offsetX, 4, 0),
-  };
-  flyProgress = 0;
+  });
 }
 
 export function fitToScreen(elements: { id?: string; position3D: { x: number; y: number; z: number } }[]) {
@@ -98,11 +102,10 @@ export function fitToScreen(elements: { id?: string; position3D: { x: number; y:
   }
 
   const distance = Math.max(maxDist * 1.5, 15);
-  flyTarget = {
+  beginFlight({
     position: center.clone().add(new THREE.Vector3(distance * 0.6, distance * 0.5, distance * 0.6)),
     lookAt: center,
-  };
-  flyProgress = 0;
+  });
 }
 
 export function fitAllWorkspaces(workspaces: { offsetX: number }[]) {
@@ -118,11 +121,10 @@ export function fitAllWorkspaces(workspaces: { offsetX: number }[]) {
   const span = maxX - minX + 30;
   const distance = Math.max(span * 0.7, 40);
 
-  flyTarget = {
+  beginFlight({
     position: new THREE.Vector3(centerX, distance * 0.5, distance * 0.6),
     lookAt: new THREE.Vector3(centerX, 4, 0),
-  };
-  flyProgress = 0;
+  });
 }
 
 // ─── Station framing (ADR-0005 / THE-482) ─────────────────────────────
@@ -215,8 +217,7 @@ export function flyToStation(
     lookAt.add(pan);
   }
 
-  flyTarget = { position, lookAt, instant: opts.instant };
-  flyProgress = 0;
+  beginFlight({ position, lookAt, instant: opts.instant });
 }
 
 /** Test-only introspection of the module-level fly target. */
@@ -235,6 +236,8 @@ export default function ViewModeCamera() {
   // Fly-to animation
   useFrame((_, delta) => {
     if (!flyTarget) return;
+    // A flight may outlast the idle window. Keep the scene awake until it lands.
+    wakeScene('camera-flight');
 
     // Instant tempo (THE-494): apply in one frame, no lerp.
     if (flyTarget.instant) {

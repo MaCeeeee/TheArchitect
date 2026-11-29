@@ -9,6 +9,7 @@ import RiskTopology from './RiskTopology';
 import CostGravity from './CostGravity';
 import SimulationTopology from './SimulationTopology';
 import ScenarioLayers from './ScenarioLayers';
+import { wakeScene } from './sceneWake';
 
 /**
  * TransformationXRay is the main orchestrator for X-Ray mode.
@@ -34,6 +35,7 @@ export default function TransformationXRay() {
     let progress = 0;
 
     const animate = () => {
+      wakeScene('xray-camera');
       progress += 0.02;
       if (progress >= 1) {
         camera.position.copy(targetPos);
