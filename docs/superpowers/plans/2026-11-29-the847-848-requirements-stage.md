@@ -330,3 +330,29 @@ Verhalten der Ansicht:
 | 848: Einzelparagraph-Weg erhalten | 8, 9 | `opens modal when flag off`; Knopf im Panel |
 | 848: Toolbar navigiert | 9 | `MainLayout.requirements.test` |
 | 848: Zähler neben Bestandskacheln | 5, 9 | `summary …`, `RequirementStageCounter.test` |
+
+---
+
+## Ergebnis der Umsetzung (29.11.2026, subagent-driven)
+
+Commits `19ca6fe..d402f12` auf `claude/lucid-pasteur-0q2iid`. Jede Task mit Review; Abschluss-Review über den ganzen Branch + eine Korrekturrunde (F1–F9), Re-Review sauber. Tests: Client 789/789; Server nur die 11 vorbestehenden Fehler (13 Suiten); `tsc` und `npm run build` grün. Lint repo-weit kaputt (kein `eslint.config.*`, vorbestehend). Browser-Sichtprüfung (Task 9 Step 5) **nicht** durchgeführt — braucht MongoDB/Neo4j/Redis.
+
+### Controller-Entscheidungen
+- **R1** Ersetzen nur für Ketten-Anforderungen mit `createdAt < derivedAt` und `_id` außerhalb der bereits bestätigten Ids; Client bestätigt > 20 in Paketen ≤ 20.
+- **R2** Flag-aus-Tabellen byte-gleich (später durch F5 um `requirements_derived: 0` ergänzt).
+- **R3** `requirements_derived` in die `$in`-Listen von `roadmap.routes.ts` / `standards.routes.ts`.
+- **R4** `clauseOutcomes` in der Generate-Antwort und `$unset supersededAt` nur bei aktivem Flag (Spec schlägt Plan-Text „immer“).
+- **R5** Stepper-Test mit Flag an; Flag beim Projektwechsel zurücksetzen, dann neu laden.
+- **R6** Rate-Limit-Wartezeit > 120 s → Batch stoppt sofort; sonst abbrechbare Wartezeit.
+- **F1–F9** (Abschluss-Review): Titelkonflikt zwischen Abschnitten → 409 + Suffix „(§ n)“; letzte Entscheidung bleibt bei Neu-Ableitung erhalten, „No obligation“ ersetzt aktive Anforderungen, „Reject all“ stellt vorherige Entscheidung wieder her; „No obligation“ bei unlesbaren Klauseln gesperrt; Hinweis „Truncated“ ab 12.000 Zeichen; Flag-aus-Stepper kennt `requirements_derived`; Modal-Bestätigen legt keinen Pipeline-Zustand mehr an; Kostentext; „Derive all“ während Einzel-Ableitung gesperrt; Typprüfung `complianceMappingAPI.confirm` zurückgenommen.
+
+### Vor dem Einschalten in Prod (Folge-Tickets)
+1. Zeitüberschreitung: Client-Timeout 120 s reicht für große Abschnitte nicht (≥ 1 LLM-Aufruf je Klausel) — längeres Timeout, Klausel-Deckel je Aufruf oder Server-Job.
+2. Rückverfolgung (`traceability.service.ts` forward/backward) und Modell-Projektion (`requirementProjection.service.ts`) ignorieren `supersededAt`.
+3. Batch-Ergebnisse leben nur im Komponenten-State — in den Store (Schlüssel Projekt|Norm|Abschnitt), Warnung beim Verlassen.
+4. Projektweiter Zähler lädt je Norm sequenziell den Volltext (N+1) und doppelt — parallel/zählend.
+5. Pre-Flight BSH: vorhandene Ketten-Anforderungen prüfen, Vorher/Nachher-Zahlen aller Kacheln; Rollback-Runbook (Image-Rollback hinter dieses Release nach Einschalten nicht unterstützt; Notfall-Skript `requirements_derived → uploaded`); Flag in VPS-Compose/Env.
+6. Browser-Sichtprüfung mit Flag an/aus, sobald ein Stack verfügbar ist.
+
+### Kleinere offene Punkte (gesammelt)
+Import-Zyklus `activeRequirement.ts` ↔ `compliance-pipeline.service.ts`; `no_obligation`-Ersetzen nicht atomar mit Statuswechsel; Statistik nach „Reject all“-Wiederherstellung zeigt den verworfenen Lauf; `recordConfirm` nicht atomar; `includeSuperseded` ungeprüft aus der Query; Availability-Loader ohne Projekt-Guard; `runBatch`-Abbruch-Guard wirkungslos (verirrtes `loadSections`); `retryAfter` nicht als Zahl validiert; axios-429-Interceptor retryt zusätzlich; ungenutzte Icon-Importe im Modal; dünne Tests (ChainCandidateReview, Icons im Stepper-Test, Roadmap-`$in`); 404-Antworten ohne `success:false`; `normId` beim Schreiben nicht normalisiert; Audit des Ersetzens ohne `supersededBy`.
