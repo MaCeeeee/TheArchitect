@@ -38,6 +38,7 @@ import {
   type StakeholderCandidate,
   type SystemRequirement,
   type Deadline,
+  type ClauseOutcome,
 } from '@thearchitect/shared';
 
 export type AskFn = (system: string, user: string) => Promise<string>;
@@ -72,6 +73,8 @@ export interface ChainStats {
 export interface ChainDerivation {
   items: ChainItem[];
   stats: ChainStats;
+  /** Genau ein Eintrag je Eingabe-Klausel, in Eingabe-Reihenfolge. */
+  clauseOutcomes: ClauseOutcome[];
 }
 
 export async function deriveChain(
@@ -79,6 +82,7 @@ export async function deriveChain(
   ctx: { ask: AskFn },
 ): Promise<ChainDerivation> {
   const items: ChainItem[] = [];
+  const clauseOutcomes: ClauseOutcome[] = [];
   const stats: ChainStats = {
     clauses: clauses.length,
     unreadableExtractions: 0,
@@ -96,12 +100,16 @@ export async function deriveChain(
     const candidates = parseStakeholderCandidates(raw);
     if (candidates === null) {
       stats.unreadableExtractions += 1;
+      clauseOutcomes.push({ contentId: clause.contentId, path: clause.path, outcome: 'unreadable' });
       continue;
     }
     if (candidates.length === 0) {
       stats.clausesWithoutRequirement += 1;
+      clauseOutcomes.push({ contentId: clause.contentId, path: clause.path, outcome: 'no_requirement' });
       continue;
     }
+
+    clauseOutcomes.push({ contentId: clause.contentId, path: clause.path, outcome: 'requirements' });
 
     // Frist einmal je Klausel — sie ist eine Eigenschaft des Rechtstexts,
     // nicht der einzelnen Transformation.
@@ -124,5 +132,5 @@ export async function deriveChain(
     }
   }
 
-  return { items, stats };
+  return { items, stats, clauseOutcomes };
 }

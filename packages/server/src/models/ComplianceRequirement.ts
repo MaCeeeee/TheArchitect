@@ -51,6 +51,8 @@ export interface IComplianceRequirement extends Document {
    * gleiche Semantik wie am ComplianceMapping (THE-368).
    */
   regulationVersionMismatch?: boolean;
+  /** THE-847: gesetzt, wenn das Requirement durch eine neuere Ableitung ersetzt wurde. */
+  supersededAt?: Date;
   /** ADR-0008 Phase 1 — nur bei createdBy='chain'; Abwesenheit = Alt-Pfad. */
   chain?: {
     clauseContentId: string;
@@ -135,6 +137,7 @@ const complianceRequirementSchema = new Schema<IComplianceRequirement>(
     },
     // THE-565: Klausel-Drift-Marker (contentId-Diff), Muster THE-368.
     regulationVersionMismatch: { type: Boolean },
+    supersededAt: { type: Date },
     // ADR-0008 Phase 1: Rueckverweise der ISO-Kette. ADDITIV, default
     // undefined — ein Bestands-Dokument ohne `chain` ist der Legacy-Zustand
     // (Muster gates/THE-557: Abwesenheit ist Information).

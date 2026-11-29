@@ -21,6 +21,7 @@ import { useRoadmapStore } from '../../stores/roadmapStore';
 import { flyToStation } from '../3d/ViewModeCamera';
 import { DEFAULT_STATION, isStationKey, STATIONS, type StationKey } from './stations';
 import { decideTempo, markStationSeen } from './stationTempo';
+import { LogoutButton } from '../security/LogoutButton';
 
 export default function JourneyShell() {
   const { projectId, station: stationParam } = useParams<{ projectId: string; station: string }>();
@@ -189,6 +190,7 @@ export default function JourneyShell() {
         <Link to={`/project/${projectId}`} className="text-[var(--text-tertiary)] underline-offset-2 hover:text-white hover:underline">
           Back to classic UI
         </Link>
+        <LogoutButton variant="link" />
       </header>
 
       {/* Empty world: point at the classic on-ramp (Genesis arrives in Slice 5) */}

@@ -165,6 +165,60 @@ describe('apply-compliance-facts (reine Teile)', () => {
     }
   });
 
+  describe('Self-Model: Ausführer und Lückenregister (THE-843)', () => {
+    const load = () => {
+      const p = path.join(__dirname, '..', 'compliance', 'facts-catalog.self.v1.json');
+      const catalog = parseCatalog(JSON.parse(fs.readFileSync(p, 'utf8')));
+      const profiles = [...catalog.entries()].filter((e): e is [string, ComplianceFactsV1] => !('error' in e[1]));
+      const byId = new Map(profiles.map(([id, f]) => [id.replace(/^4193802f-/, ''), f]));
+      return { profiles, byId };
+    };
+
+    it('Backups liefert der Hoster (PO-Auskunft 29.11.: Hostinger-Backups aktiv)', () => {
+      expect(load().byId.get('tech-vps')!.does).toContain('backup');
+    });
+
+    it('app-server implementiert die Kontolöschung (Art. 17) und unterscheidet sich damit von app-client', () => {
+      const { byId } = load();
+      const server = byId.get('app-server')!;
+      expect(server.cap).toEqual(['delete_by_subject']);
+      expect(serializeFacts(server) + JSON.stringify(server.cap)).not.toBe(
+        serializeFacts(byId.get('app-client')!) + JSON.stringify(byId.get('app-client')!.cap),
+      );
+    });
+
+    /**
+     * Lückenregister: Diese Fähigkeiten hat TheArchitect heute NICHT (PO-Auskunft
+     * 29.11.2026). Wer eine Lücke schließt, ergänzt den Ausführer im Katalog —
+     * dann wird dieser Test rot und zwingt dazu, das Register und das Ticket
+     * mitzuziehen. So bleibt eine Lücke nie still bestehen und nie still geschlossen.
+     */
+    const OPEN_GAPS: Array<{ label: string; does?: string; cap?: string; ticket: string }> = [
+      { label: 'does ropa', does: 'ropa', ticket: 'THE-855 (kein VVT)' },
+      { label: 'does incident_response', does: 'incident_response', ticket: 'THE-856 (kein Datenpannen-Ablauf)' },
+      { label: 'does breach_notify', does: 'breach_notify', ticket: 'THE-856 (kein Datenpannen-Ablauf)' },
+      { label: 'does dsr', does: 'dsr', ticket: 'THE-857 (keine Auskunft/kein Export)' },
+      { label: 'cap export_by_subject', cap: 'export_by_subject', ticket: 'THE-857 (keine Auskunft/kein Export)' },
+      { label: 'does encrypt_rest', does: 'encrypt_rest', ticket: 'THE-858 (Verschlüsselung ruhender Daten unvollständig)' },
+    ];
+
+    it.each(OPEN_GAPS)('offene Lücke $label → $ticket: kein Element trägt sie', gap => {
+      const carriers = load()
+        .profiles.filter(([, f]) =>
+          gap.does ? (f.does as string[]).includes(gap.does) : (f.cap ?? []).includes(gap.cap as never),
+        )
+        .map(([id]) => id);
+      expect(carriers).toEqual([]);
+    });
+
+    it('solange VVT und Datenpannen-Ablauf fehlen, greifen Art. 30 und Art. 33 nirgends', () => {
+      for (const [, f] of load().profiles) {
+        expect(PREDICATES_V1['gdpr.art30'](f).match).toBe(false);
+        expect(PREDICATES_V1['gdpr.art33'](f).match).toBe(false);
+      }
+    });
+  });
+
   it('planFor: create/update/unchanged/invalid decisions', () => {
     expect(planFor('e1', mongo, {}).action).toBe('create');
     expect(planFor('e1', mongo, mergeComplianceIntoMetadata({}, caddy)).action).toBe('update');

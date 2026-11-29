@@ -160,6 +160,7 @@ describe('Requirements Routes (UC-REQGEN-001 / THE-304)', () => {
           paragraphNumber: '§ 6',
           language: 'de',
           jurisdiction: 'DE',
+          engine: 'reqgen', // ADR-0008: chain is the default engine; this suite tests the reqgen path
         });
 
       expect(res.status).toBe(200);
@@ -184,7 +185,7 @@ describe('Requirements Routes (UC-REQGEN-001 / THE-304)', () => {
       );
       const res = await request(app)
         .post(`/api/projects/${PROJECT_ID}/requirements/generate`)
-        .send({ text: 'a'.repeat(50) });
+        .send({ text: 'a'.repeat(50), engine: 'reqgen' });
       expect(res.status).toBe(502);
       expect(res.body.error).toMatch(/Anthropic/);
     });
@@ -194,7 +195,7 @@ describe('Requirements Routes (UC-REQGEN-001 / THE-304)', () => {
       generateRequirementsMock.mockRejectedValue(new Error('boom'));
       const res = await request(app)
         .post(`/api/projects/${PROJECT_ID}/requirements/generate`)
-        .send({ text: 'a'.repeat(50) });
+        .send({ text: 'a'.repeat(50), engine: 'reqgen' });
       expect(res.status).toBe(500);
     });
 
@@ -203,7 +204,7 @@ describe('Requirements Routes (UC-REQGEN-001 / THE-304)', () => {
       generateRequirementsMock.mockResolvedValue({ candidates: [] });
       const res = await request(app)
         .post(`/api/projects/${PROJECT_ID}/requirements/generate`)
-        .send({ text: 'a'.repeat(50) });
+        .send({ text: 'a'.repeat(50), engine: 'reqgen' });
       expect(res.status).toBe(200);
       expect(generateRequirementsMock.mock.calls[0][0].candidateElements).toEqual([]);
     });

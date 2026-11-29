@@ -52,6 +52,9 @@ import {
   tracedResolveGovernedRegulations,
 } from '../services/governedRetrieval.service';
 import { log } from '../config/logger';
+import { isPipelineReqStageEnabled } from '../config/featureFlags';
+import { ACTIVE_REQUIREMENT_FILTER } from '../services/activeRequirement';
+import { recordPreview, recordConfirm } from '../services/sectionDerivation.service';
 
 const router = Router();
 router.use(authenticate);
@@ -381,6 +384,7 @@ router.post(
     let text = parsed.data.text;
     let source = parsed.data.source;
     let paragraphNumber = parsed.data.paragraphNumber;
+    let truncated = false;
     if (!text && parsed.data.normId && parsed.data.sectionEId) {
       const norm = await getPipelineNorm(projectId, parsed.data.normId);
       const section = norm?.sections.find(s => s.id === parsed.data.sectionEId);
@@ -409,6 +413,7 @@ router.post(
         }
       }
       text = section.content.slice(0, 12_000);
+      truncated = section.content.length > 12_000;
       source = norm.name;
       paragraphNumber = section.number || section.title;
     }
@@ -447,6 +452,22 @@ router.post(
       }
       try {
         const result = await chainPreview({ text, source, paragraphNumber, regulationKey });
+        // THE-847: Ableitungslauf festhalten — darf die Antwort nie brechen.
+        if (isPipelineReqStageEnabled() && parsed.data.normId && parsed.data.sectionEId) {
+          try {
+            await recordPreview({
+              projectId,
+              normId: parsed.data.normId,
+              sectionEId: parsed.data.sectionEId,
+              userId: String(req.user?._id),
+              stats: result.stats,
+              clauseOutcomes: result.clauseOutcomes,
+              truncated,
+            });
+          } catch (err) {
+            log.warn({ err, projectId }, '[requirements.generate] recordPreview failed');
+          }
+        }
         return res.json({
           success: true,
           data: {
@@ -461,6 +482,8 @@ router.post(
             requirements: result.candidates,
             // Die Quoten sind Teil der Antwort, nicht des Logs (THE-561 AC 1+2).
             chainStats: result.stats,
+            // THE-847: nur mit Flag — Flag aus bleibt die Antwort unverändert.
+            ...(isPipelineReqStageEnabled() && { clauseOutcomes: result.clauseOutcomes }),
           },
         });
       } catch (err) {
@@ -555,6 +578,28 @@ router.post(
       }
       regulationObjectId = derivePipelineAnchorId(normId!);
       normSourceIsCorpus = norm.source === 'corpus';
+
+      // THE-847 F1: Der Upsert-Schlüssel (Projekt, Norm-Anker, Titel) gilt je Norm,
+      // nicht je Abschnitt. Hält ein ANDERER Abschnitt den Titel schon, würde dessen
+      // Dokument übernommen (Kette, Text, Tore) → 409, nichts wird geschrieben.
+      const sectionEId = parsed.data.sectionEId;
+      if (isPipelineReqStageEnabled() && sectionEId) {
+        const clashes = await ComplianceRequirement.find({
+          projectId: projectObjectId,
+          regulationId: regulationObjectId,
+          title: { $in: parsed.data.requirements.map(r => r.title) },
+          sectionEId: { $ne: sectionEId },
+        })
+          .select('title')
+          .lean();
+        if (clashes.length > 0) {
+          return res.status(409).json({
+            success: false,
+            error: 'title_conflict',
+            titles: [...new Set(clashes.map(d => d.title))],
+          });
+        }
+      }
     }
 
     // THE-423 (Task 7, DD-1 Option A — mint at CONFIRM): join sectionEId → the
@@ -670,6 +715,9 @@ router.post(
               createdBy: 'human' as const,
               ...gatesOnInsert,
             },
+            // THE-847: Eine erneut bestätigte Ketten-Anforderung ist wieder aktiv.
+            ...(isPipelineReqStageEnabled() &&
+              chainRefsByTitle.has(r.title) && { $unset: { supersededAt: '' } }),
           },
           upsert: true,
         },
@@ -700,6 +748,21 @@ router.post(
       regulationId: regulationObjectId,
       title: { $in: parsed.data.requirements.map(r => r.title) },
     }).lean();
+
+    // THE-847: Abschnitt als bestätigt festhalten, ersetzte Ableitungen markieren.
+    if (isPipelineReqStageEnabled() && normId && parsed.data.sectionEId && req.user) {
+      try {
+        await recordConfirm({
+          projectId,
+          normId,
+          sectionEId: parsed.data.sectionEId,
+          userId: req.user._id.toString(),
+          requirementIds: persisted.map(d => String(d._id)),
+        });
+      } catch (err) {
+        log.warn({ err, projectId }, '[requirements.confirm] recordConfirm failed');
+      }
+    }
 
     res.json({ success: true, data: persisted });
   },
@@ -816,6 +879,7 @@ router.get(
     const filter: Record<string, unknown> = {
       projectId: new mongoose.Types.ObjectId(projectId),
     };
+    if (req.query.includeSuperseded !== 'true') Object.assign(filter, ACTIVE_REQUIREMENT_FILTER);
     if (status) filter.status = status;
     if (priority) filter.priority = priority;
     if (regulationId && mongoose.isValidObjectId(regulationId)) {
@@ -856,6 +920,7 @@ router.get(
     const items = await ComplianceRequirement.find({
       projectId: new mongoose.Types.ObjectId(projectId),
       linkedElementIds: elementId,
+      ...ACTIVE_REQUIREMENT_FILTER,
     })
       .sort({ priority: 1, status: 1, createdAt: -1 })
       .lean();

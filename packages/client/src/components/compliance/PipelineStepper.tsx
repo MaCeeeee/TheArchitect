@@ -1,49 +1,23 @@
 import { useNavigate, useParams } from 'react-router-dom';
-import { Check, Upload, GitBranch, FileCheck, Map, TrendingUp, ClipboardCheck, Wrench } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { useComplianceStore } from '../../stores/complianceStore';
-
-const PIPELINE_STAGES = [
-  { id: 'uploaded', label: 'Upload', icon: Upload, section: 'standards' },
-  { id: 'mapped', label: 'Map', icon: GitBranch, section: 'matrix' },
-  { id: 'remediate', label: 'Remediate', icon: Wrench, section: 'remediate' },
-  { id: 'policies_generated', label: 'Gen. Policies', icon: FileCheck, section: 'policies' },
-  { id: 'roadmap_ready', label: 'Roadmap', icon: Map, section: 'roadmap' },
-  { id: 'tracking', label: 'Track', icon: TrendingUp, section: 'progress' },
-  { id: 'audit_ready', label: 'Audit', icon: ClipboardCheck, section: 'audit' },
-] as const;
-
-const STAGE_ORDER: Record<string, number> = {
-  uploaded: 0,
-  mapped: 1,
-  remediate: 1, // shares 'mapped' backend stage — UI-only gateway
-  policies_generated: 3,
-  roadmap_ready: 4,
-  tracking: 5,
-  audit_ready: 6,
-};
+import { getPipelineStages } from './pipelineStages';
 
 export default function PipelineStepper() {
   const navigate = useNavigate();
   const { projectId, section } = useParams<{ projectId: string; section?: string }>();
   const pipelineStates = useComplianceStore((s) => s.pipelineStates);
+  const requirementStageEnabled = useComplianceStore((s) => s.requirementStageEnabled);
+  const { stages, stageOrder, sectionToStageIdx } = getPipelineStages(requirementStageEnabled);
 
   // Determine the highest stage reached across all standards
   let maxStageIdx = -1;
   for (const ps of pipelineStates) {
-    const idx = STAGE_ORDER[ps.stage] ?? -1;
+    const idx = stageOrder[ps.stage] ?? -1;
     if (idx > maxStageIdx) maxStageIdx = idx;
   }
 
   // Map current section to active stage index
-  const sectionToStageIdx: Record<string, number> = {
-    standards: 0, pipeline: 0,
-    matrix: 1,
-    remediate: 2,
-    policies: 3,
-    roadmap: 4, elements: 4,
-    progress: 5,
-    audit: 6,
-  };
   const activeStageIdx = section ? (sectionToStageIdx[section] ?? -1) : -1;
 
   // The effective completed index is the max of pipeline data and the active section
@@ -52,7 +26,7 @@ export default function PipelineStepper() {
 
   return (
     <div className="flex items-center gap-0 px-4 py-3 bg-[var(--surface-raised)]/50 border border-[var(--border-subtle)] rounded-lg mb-6">
-      {PIPELINE_STAGES.map((stage, idx) => {
+      {stages.map((stage, idx) => {
         const isCompleted = idx <= effectiveMaxIdx;
         const isCurrent = idx === activeStageIdx;
         const isClickable = idx <= effectiveMaxIdx + 1; // can click completed + next
@@ -101,7 +75,7 @@ export default function PipelineStepper() {
             </button>
 
             {/* Connector line */}
-            {idx < PIPELINE_STAGES.length - 1 && (
+            {idx < stages.length - 1 && (
               <div className="flex-1 mx-1">
                 <div
                   className={`h-0.5 w-full ${

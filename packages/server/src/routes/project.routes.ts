@@ -107,7 +107,7 @@ router.get(
 
       // Determine pipeline phase from CompliancePipelineState
       const STAGE_ORDER: Record<string, number> = {
-        uploaded: 0, mapped: 1, policies_generated: 2, roadmap_ready: 3, tracking: 4,
+        uploaded: 0, requirements_derived: 0, mapped: 1, policies_generated: 2, roadmap_ready: 3, tracking: 4,
       };
       const pipelineStates = await CompliancePipelineState.find({ projectId });
       const maxStage = pipelineStates.reduce((max, ps) => {

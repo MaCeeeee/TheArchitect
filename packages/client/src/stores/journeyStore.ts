@@ -76,7 +76,7 @@ export const useJourneyStore = create<JourneyState>((set) => ({
 
     // Phase 3 (E): Opportunities & Solutions — ≥1 standard mapped
     const STAGE_ORDER: Record<string, number> = {
-      uploaded: 0, mapped: 1, policies_generated: 2, roadmap_ready: 3, tracking: 4,
+      uploaded: 0, requirements_derived: 0, mapped: 1, policies_generated: 2, roadmap_ready: 3, tracking: 4,
     };
     const maxStage = pipelineStates.reduce((max, ps) => {
       const idx = STAGE_ORDER[ps.stage] ?? -1;

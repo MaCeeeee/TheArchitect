@@ -297,25 +297,27 @@ describe('4. Tier 2 Cost Computation', () => {
 
 describe('5. Tier 0 Cost Estimates', () => {
   test('5.1 Known types return BASE_COSTS values', () => {
-    const cost = getTier0CostEstimate('ApplicationComponent', 'current');
+    const cost = getTier0CostEstimate('application_component', 'current');
     expect(cost).toBeGreaterThan(0);
   });
 
-  test('5.2 Unknown type falls back to default', () => {
+  test('5.2 Unknown type falls back to zero', () => {
+    // BASE_COSTS_BY_TYPE keys are snake_case ElementTypes; an unknown type has no
+    // Tier-0 base cost (cost-engine.service.ts: `BASE_COSTS_BY_TYPE[type] || 0`).
     const cost = getTier0CostEstimate('UnknownType123', 'current');
-    expect(cost).toBe(10000); // default
+    expect(cost).toBe(0);
   });
 
   test('5.3 Status multiplier: target costs more than current (investment)', () => {
-    const current = getTier0CostEstimate('ApplicationComponent', 'current');
-    const target = getTier0CostEstimate('ApplicationComponent', 'target');
+    const current = getTier0CostEstimate('application_component', 'current');
+    const target = getTier0CostEstimate('application_component', 'target');
     // Target costs more (1.8x multiplier — represents future-state investment)
     expect(target).toBeGreaterThanOrEqual(current);
   });
 
   test('5.4 Status multiplier: transitional costs more', () => {
-    const current = getTier0CostEstimate('ApplicationComponent', 'current');
-    const transitional = getTier0CostEstimate('ApplicationComponent', 'transitional');
+    const current = getTier0CostEstimate('application_component', 'current');
+    const transitional = getTier0CostEstimate('application_component', 'transitional');
     expect(transitional).toBeGreaterThanOrEqual(current);
   });
 });

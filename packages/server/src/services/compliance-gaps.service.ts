@@ -23,6 +23,7 @@ import { ComplianceRequirement } from '../models/ComplianceRequirement';
 import { StakeholderRequirement } from '../models/StakeholderRequirement';
 import { Regulation } from '../models/Regulation';
 import { getPipelineNorm } from './norm.service';
+import { ACTIVE_REQUIREMENT_FILTER } from './activeRequirement';
 import { recordContextTrace } from './contextTrace.service';
 import { computeVersionHash } from '../utils/regulationVersion';
 
@@ -102,6 +103,7 @@ export async function computeComplianceGaps(
 ): Promise<ComplianceGapsResult> {
   const query: Record<string, unknown> = {
     projectId: new mongoose.Types.ObjectId(projectId),
+    ...ACTIVE_REQUIREMENT_FILTER,
   };
   if (filters.regulationId) {
     if (mongoose.isValidObjectId(filters.regulationId)) {

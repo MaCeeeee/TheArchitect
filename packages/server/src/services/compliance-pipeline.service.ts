@@ -10,6 +10,8 @@ import {
   computeNormMappingStats,
   derivePipelineAnchorId,
 } from './norm.service';
+import { isPipelineReqStageEnabled } from '../config/featureFlags';
+import { toPipelineRef } from './activeRequirement';
 
 /**
  * Get or create pipeline state for a norm (THE-390 P2).
@@ -19,15 +21,25 @@ import {
  * Pseudo-ObjectId (unique-Index bleibt intakt) und tragen den echten Schlüssel in
  * `normId`; der Anker stirbt in P4 mit dem Index-Flip (ADR-0004 E4).
  */
-export async function getOrCreatePipelineState(
+/** Vorhandener Pipeline-State einer Norm (normalisierter Schlüssel) oder null; legt nichts an. */
+export async function findPipelineState(
   projectId: string,
-  normRef: string
-): Promise<ICompliancePipelineState> {
-  const isCorpus = normRef.startsWith('corpus:');
-  const query = isCorpus
+  rawNormRef: string
+): Promise<ICompliancePipelineState | null> {
+  const normRef = toPipelineRef(rawNormRef);
+  const query = normRef.startsWith('corpus:')
     ? { projectId, normId: normRef }
     : { projectId, standardId: normRef };
-  let state = await CompliancePipelineState.findOne(query);
+  return CompliancePipelineState.findOne(query);
+}
+
+export async function getOrCreatePipelineState(
+  projectId: string,
+  rawNormRef: string
+): Promise<ICompliancePipelineState> {
+  const normRef = toPipelineRef(rawNormRef);
+  const isCorpus = normRef.startsWith('corpus:');
+  let state = await findPipelineState(projectId, normRef);
   if (!state) {
     state = await CompliancePipelineState.create({
       projectId,
@@ -105,13 +117,24 @@ export async function refreshPolicyStats(
  * Recompute pipeline stage based on actual data — not sequential.
  * Always advances forward, never goes back.
  */
-function recomputeStage(state: ICompliancePipelineState) {
+export function recomputeStage(
+  state: ICompliancePipelineState,
+  opts: { hasChainRequirements?: boolean } = {}
+) {
   const STAGE_RANK: Record<string, number> = {
-    uploaded: 0, mapped: 1, policies_generated: 2, roadmap_ready: 3, tracking: 4, audit_ready: 5,
+    uploaded: 0, requirements_derived: 1, mapped: 2, policies_generated: 3,
+    roadmap_ready: 4, tracking: 5, audit_ready: 6,
   };
   const currentRank = STAGE_RANK[state.stage] ?? 0;
 
   let newStage = state.stage;
+
+  // Active, confirmed chain requirements → at least 'requirements_derived' (flag-gated)
+  if (opts.hasChainRequirements && isPipelineReqStageEnabled()) {
+    if (STAGE_RANK['requirements_derived'] > (STAGE_RANK[newStage] ?? 0)) {
+      newStage = 'requirements_derived';
+    }
+  }
 
   // Has non-gap mappings → at least 'mapped'
   if ((state.mappingStats.compliant + state.mappingStats.partial) > 0) {

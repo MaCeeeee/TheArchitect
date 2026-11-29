@@ -43,7 +43,7 @@ router.post(
 
       // Advance pipeline states to 'roadmap_ready'
       await CompliancePipelineState.updateMany(
-        { projectId, stage: { $in: ['uploaded', 'mapped', 'policies_generated'] } },
+        { projectId, stage: { $in: ['uploaded', 'requirements_derived', 'mapped', 'policies_generated'] } },
         { $set: { roadmapId: roadmap.id, stage: 'roadmap_ready' } },
       );
 

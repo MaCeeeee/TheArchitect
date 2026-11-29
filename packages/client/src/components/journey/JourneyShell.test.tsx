@@ -103,6 +103,11 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('JourneyShell (ADR-0005)', () => {
+  test('THE-860: the shell chrome offers "Sign out"', () => {
+    renderShell('/v2/project/p1');
+    expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument();
+  });
+
   test('AC-5: /v2/project/p1 resolves to the model station', () => {
     renderShell('/v2/project/p1');
     expect(flyToStation).toHaveBeenCalledWith('model', expect.any(Array), expect.any(Object));

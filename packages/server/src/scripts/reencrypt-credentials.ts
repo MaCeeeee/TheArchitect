@@ -34,6 +34,7 @@ import 'dotenv/config';
 import crypto from 'crypto';
 import mongoose from 'mongoose';
 import { validateCredentialKey, NULL_KEY } from '../models/credentialKey';
+import { isSealedMfaSecret } from '../models/mfaSecret';
 
 interface Blob {
   _id: unknown;
@@ -68,6 +69,32 @@ export interface ReencryptPlan {
   readable: number;
   unreadable: number;
   empty: number;
+}
+
+export interface MfaReencryptPlan {
+  total: number;
+  /** versiegelt und mit dem Quell-Schlüssel lesbar → wird umgeschlüsselt */
+  readable: number;
+  /** versiegelt, aber mit dem Quell-Schlüssel NICHT lesbar → bleibt unangetastet */
+  unreadable: number;
+  /** noch Klartext-Altbestand → erst `npm run mfa:seal`, nicht hier */
+  plaintext: number;
+}
+
+/**
+ * THE-858: MFA-Secrets hängen am selben Schlüssel wie die Connector-Zugangsdaten.
+ * Wer rotiert, ohne sie mitzunehmen, sperrt jeden MFA-Nutzer aus. REIN.
+ */
+export function planMfaReencryption(users: Array<{ mfaSecret?: string }>, fromKey: string): MfaReencryptPlan {
+  const plan: MfaReencryptPlan = { total: 0, readable: 0, unreadable: 0, plaintext: 0 };
+  for (const u of users) {
+    if (!u.mfaSecret) continue;
+    plan.total += 1;
+    if (!isSealedMfaSecret(u.mfaSecret)) plan.plaintext += 1;
+    else if (decryptWith(u.mfaSecret, fromKey)?.totp) plan.readable += 1;
+    else plan.unreadable += 1;
+  }
+  return plan;
 }
 
 /** Was ein Lauf täte — ohne zu schreiben. REIN. */
@@ -138,11 +165,31 @@ async function main(): Promise<void> {
     );
   }
 
+  // THE-858: MFA-Secrets liegen unter demselben Schlüssel.
+  const users = mongoose.connection.collection('users');
+  const mfaDocs = (await users
+    .find({ mfaSecret: { $exists: true, $ne: null } }, { projection: { mfaSecret: 1 } })
+    .toArray()) as unknown as Array<{ _id: unknown; mfaSecret?: string }>;
+  const mfaPlan = planMfaReencryption(mfaDocs, fromKey);
+  console.log(
+    `[reencrypt] ${mfaPlan.total} MFA-Secret(s): ${mfaPlan.readable} lesbar · ${mfaPlan.unreadable} NICHT lesbar · ${mfaPlan.plaintext} noch im Klartext (→ npm run mfa:seal)`,
+  );
+
   if (!apply) {
     console.log('[reencrypt] TROCKENLAUF — nichts geschrieben. Mit --apply ausführen, wenn die Zahlen stimmen.');
     await mongoose.disconnect();
     return;
   }
+
+  let mfaWritten = 0;
+  for (const u of mfaDocs) {
+    if (!u.mfaSecret || !isSealedMfaSecret(u.mfaSecret)) continue;
+    const plain = decryptWith(u.mfaSecret, fromKey);
+    if (!plain?.totp) continue; // nicht lesbar → nicht anfassen
+    await users.updateOne({ _id: u._id as never }, { $set: { mfaSecret: encryptWith({ totp: plain.totp }, toKey) } });
+    mfaWritten += 1;
+  }
+  console.log(`[reencrypt] ${mfaWritten} MFA-Secret(s) umgeschlüsselt.`);
 
   let written = 0;
   for (const d of docs) {

@@ -101,6 +101,20 @@ describe('deriveChain — Quoten nie still', () => {
     expect(r.items).toHaveLength(1); // die zweite Klausel lief durch
   });
 
+  it('deriveChain reports one outcome per clause', async () => {
+    const c1 = clause({ contentId: 'c1f19b2c4d5e6f70', path: 'Abs. 1' });
+    const c2 = clause({ contentId: 'c2f19b2c4d5e6f71', path: 'Abs. 2' });
+    const c3 = clause({ contentId: 'c3f19b2c4d5e6f72' });
+    const answers = [extraction(candidate()), '{"candidates":[]}', 'GARBAGE not json'];
+    let call = 0;
+    const ask = async (system: string): Promise<string> =>
+      system === STAKEHOLDER_REQ_SYSTEM ? answers[call++] : sysReqAnswer();
+    const d = await deriveChain([c1, c2, c3], { ask });
+    expect(d.clauseOutcomes.map((o) => o.outcome)).toEqual(['requirements', 'no_requirement', 'unreadable']);
+    expect(d.clauseOutcomes.map((o) => o.contentId)).toEqual([c1.contentId, c2.contentId, c3.contentId]);
+    expect(d.clauseOutcomes.map((o) => o.path)).toEqual(['Abs. 1', 'Abs. 2', c3.path]);
+  });
+
   it('an implementation-bound SysReq is KEPT with the flag and counted — never silently dropped', async () => {
     const r = await deriveChain([clause()], {
       ask: stubAsk(extraction(candidate()), sysReqAnswer('Das Unternehmen betreibt Kubernetes für Meldungen.')),

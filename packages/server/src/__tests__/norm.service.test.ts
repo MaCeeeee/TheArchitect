@@ -245,18 +245,18 @@ describe('norm.service facade (THE-390 P1)', () => {
   });
 
   describe('P4b — dedupe, browse, unreferenced corpus norms', () => {
-    it('dedupes sections sharing a regulationKey (live-paste duplicates)', async () => {
-      // Zwei App-DB-Fallback-Regs mit demselben Key existieren nicht direkt im
-      // Korpus-Testmodell (unique key+version) — der Dedupe greift aber auch,
-      // wenn mehrere Mappings denselben Paragraphen referenzieren.
-      await seedCorpus('lksg:live-paste', 'Pasted text');
-      await corpusMapping(projectId, 'lksg:live-paste', 'el-1');
-      await corpusMapping(projectId, 'lksg:live-paste', 'el-2'); // gleicher §, zweites Element
+    it('dedupes sections sharing a regulationKey (several mappings on the same paragraph)', async () => {
+      // Mehrere Mappings referenzieren denselben Paragraphen → genau eine Section.
+      // Kanonischer Korpus-Key: Live-Paste-Keys werden seit THE-419 bewusst nicht
+      // im Korpus aufgelöst (regulationResolver.getRegulationsForProject).
+      await seedCorpus('lksg:par-6', 'Pasted text');
+      await corpusMapping(projectId, 'lksg:par-6', 'el-1');
+      await corpusMapping(projectId, 'lksg:par-6', 'el-2'); // gleicher §, zweites Element
 
       const norms = await listNorms(projectId.toString());
       const lksg = norms.find(n => n.identity.workId === 'corpus:lksg');
       expect(lksg).toBeDefined();
-      expect(lksg!.sections.filter(s => s.eId === 'lksg:live-paste')).toHaveLength(1);
+      expect(lksg!.sections.filter(s => s.eId === 'lksg:par-6')).toHaveLength(1);
     });
 
     it('lists available (unreferenced) corpus laws for browse', async () => {

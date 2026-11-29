@@ -9,6 +9,7 @@
     "clean": "rm -rf dist",
     "lint": "eslint src/",
     "test": "jest",
+    "test:integration": "jest -c jest.integration.config.ts",
     "gate": "jest --config jest.gate.config.ts",
     "eval:mapping": "ts-node src/evals/runMappingEval.ts",
     "eval:consistency": "ts-node src/evals/runConsistencyEval.ts",
@@ -57,13 +58,15 @@
     "reqtrace:objects": "ts-node src/scripts/reqtrace-objects.ts",
     "reqtrace:capability": "ts-node src/scripts/reqtrace-capability-eval.ts",
     "credentials:reencrypt": "ts-node src/scripts/reencrypt-credentials.ts",
+    "mfa:seal": "ts-node src/scripts/seal-mfa-secrets.ts",
     "reqtrace:object-catalog": "ts-node src/scripts/reqtrace-object-catalog.ts",
     "reqtrace:article": "ts-node src/scripts/reqtrace-article-eval.ts",
     "the551:layers": "ts-node src/scripts/the551-layer-derivability.ts",
     "actions:classify": "ts-node src/scripts/classify-obligations.ts",
     "relations:parser-eval": "ts-node src/scripts/interprets-parser-eval.ts",
     "backfill:provenance": "ts-node src/scripts/backfill-provenance.ts",
-    "migrate:severity": "ts-node src/scripts/migrate-severity-enforcement.ts"
+    "migrate:severity": "ts-node src/scripts/migrate-severity-enforcement.ts",
+    "migrate:pipeline-norm-index": "ts-node src/scripts/migrate-pipeline-norm-index.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.78.0",
