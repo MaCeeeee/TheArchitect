@@ -23,6 +23,8 @@ export interface ChainCandidateReviewProps {
   onRemove: (localId: string) => void;
   onToggleSelect: (localId: string) => void;
   onToggleSelectAll: () => void;
+  /** Empty result with unreadable clauses is not a valid "no obligation" result (A4). */
+  warnUnreadable?: boolean;
 }
 
 export function ChainCandidateReview({
@@ -34,11 +36,13 @@ export function ChainCandidateReview({
   onRemove: removeOne,
   onToggleSelect: toggleSelect,
   onToggleSelectAll: toggleSelectAll,
+  warnUnreadable = false,
 }: ChainCandidateReviewProps) {
   const mustCount = preview.filter((r) => r.priority === 'must').length;
   const shouldCount = preview.filter((r) => r.priority === 'should').length;
   const mayCount = preview.filter((r) => r.priority === 'may').length;
   const selectedCount = preview.filter((r) => r._selected).length;
+  const unreadableCount = chainStats ? chainStats.unreadableExtractions + chainStats.unreadableSysReqs : 0;
 
   return (
     <div className="rounded border border-[#7c3aed]/30 bg-[#7c3aed]/5 p-3 space-y-3">
@@ -82,7 +86,11 @@ export function ChainCandidateReview({
         </div>
       )}
 
-      {preview.length === 0 ? (
+      {preview.length === 0 && warnUnreadable && unreadableCount > 0 ? (
+        <div className="text-[11px] text-amber-300 py-2">
+          {unreadableCount} clause(s) could not be read — re-derive
+        </div>
+      ) : preview.length === 0 ? (
         <div className="text-[11px] text-[var(--text-secondary)] italic py-2">
           No actionable requirement detected in this paragraph. That's a valid result — not every text contains concrete obligations.
         </div>

@@ -58,4 +58,19 @@ describe('ChainCandidateReview', () => {
     fireEvent.click(screen.getByRole('checkbox'));
     expect(props.onToggleSelect).toHaveBeenCalledWith('L1');
   });
+
+  test('empty result with unreadable clauses asks to re-derive when warnUnreadable is set (F3)', () => {
+    renderReview({
+      candidates: [],
+      chainStats: { ...stats, unreadableExtractions: 1, unreadableSysReqs: 2 },
+      warnUnreadable: true,
+    });
+    expect(screen.getByText('3 clause(s) could not be read — re-derive')).toBeInTheDocument();
+    expect(screen.queryByText(/That's a valid result/)).not.toBeInTheDocument();
+  });
+
+  test('without warnUnreadable the empty text is unchanged (modal path)', () => {
+    renderReview({ candidates: [], chainStats: { ...stats, unreadableExtractions: 1 } });
+    expect(screen.getByText(/That's a valid result/)).toBeInTheDocument();
+  });
 });

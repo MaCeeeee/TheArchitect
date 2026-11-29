@@ -244,7 +244,7 @@ describe('RequirementsStagePanel', () => {
     renderPanel();
     await screen.findAllByText('Not derived');
     fireEvent.click(screen.getByRole('button', { name: /Derive all open sections/ }));
-    expect(await screen.findByText(/at least 205, typically 410/)).toBeInTheDocument();
+    expect(await screen.findByText(/at least 205 AI calls \(typically ~410\)/)).toBeInTheDocument();
     const start = screen.getByRole('button', { name: 'Start' });
     expect(start).toBeDisabled();
     fireEvent.click(screen.getByLabelText(/more than 200 clauses/));
@@ -326,5 +326,111 @@ describe('RequirementsStagePanel fix round 1', () => {
     resolveGen({ data: { data: { requirements: [], chainStats: stats } } });
     await new Promise((r) => setTimeout(r, 20));
     expect(requirementsAPI.generate).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('RequirementsStagePanel final fix wave', () => {
+  function mockDerive(requirements: unknown[], chainStats = stats) {
+    vi.mocked(requirementsAPI.generate).mockResolvedValue({
+      data: { success: true, data: { engine: 'chain', regulation: {}, requirements, chainStats } },
+    } as never);
+    vi.mocked(normsAPI.getSection).mockResolvedValue({
+      data: { success: true, data: { eId: 's1', heading: 'h', number: '1', text: 'A'.repeat(100) } },
+    } as never);
+  }
+
+  test('F1: title_conflict renames exactly the clashing titles and retries the chunk once', async () => {
+    mockDerive([candidate(1), candidate(2)]);
+    vi.mocked(requirementsAPI.confirm)
+      .mockRejectedValueOnce(httpErr(409, { error: 'title_conflict', titles: ['Requirement number 2'] }))
+      .mockResolvedValue({ data: { data: [] } } as never);
+    renderPanel();
+    await screen.findByText('Not derived');
+    fireEvent.click(screen.getAllByRole('button', { name: 'Derive' })[0]);
+    fireEvent.click(await screen.findByRole('button', { name: /Confirm selected/ }));
+    await waitFor(() => expect(requirementsAPI.confirm).toHaveBeenCalledTimes(2));
+    const retry = vi.mocked(requirementsAPI.confirm).mock.calls[1][1].requirements.map((r) => r.title);
+    expect(retry).toEqual(['Requirement number 1', 'Requirement number 2 (§ Art. s1)']);
+    await waitFor(() => expect(toast).toHaveBeenCalledWith('Renamed 1 title(s) to avoid a clash with another section'));
+    expect(toast.success).toHaveBeenCalled();
+  });
+
+  test('F1: renamed titles stay within 200 characters and the section title is used without a number', async () => {
+    vi.mocked(requirementStageAPI.sections).mockResolvedValue({
+      data: { success: true, data: [{ ...sec('s1', 3), number: '' }] },
+    } as never);
+    const long = { ...candidate(1), title: 'L'.repeat(200) };
+    mockDerive([long]);
+    vi.mocked(requirementsAPI.confirm)
+      .mockRejectedValueOnce(httpErr(409, { error: 'title_conflict', titles: [long.title] }))
+      .mockResolvedValue({ data: { data: [] } } as never);
+    renderPanel();
+    await screen.findByText('Not derived');
+    fireEvent.click(screen.getByRole('button', { name: 'Derive' }));
+    fireEvent.click(await screen.findByRole('button', { name: /Confirm selected/ }));
+    await waitFor(() => expect(requirementsAPI.confirm).toHaveBeenCalledTimes(2));
+    const title = vi.mocked(requirementsAPI.confirm).mock.calls[1][1].requirements[0].title;
+    expect(title).toHaveLength(200);
+    expect(title.endsWith(' (§ Title s1)')).toBe(true);
+  });
+
+  test('F1: a second title_conflict is not retried again', async () => {
+    mockDerive([candidate(1)]);
+    vi.mocked(requirementsAPI.confirm).mockRejectedValue(
+      httpErr(409, { error: 'title_conflict', titles: ['Requirement number 1'] }),
+    );
+    renderPanel();
+    await screen.findByText('Not derived');
+    fireEvent.click(screen.getAllByRole('button', { name: 'Derive' })[0]);
+    fireEvent.click(await screen.findByRole('button', { name: /Confirm selected/ }));
+    await waitFor(() => expect(toast.error).toHaveBeenCalled());
+    expect(requirementsAPI.confirm).toHaveBeenCalledTimes(2);
+  });
+
+  test('F2: an open proposal shows the earlier decision', async () => {
+    const s = sec('s1', 3, 'preview_open');
+    s.derivation!.lastDecision = { status: 'confirmed', at: '2026-11-01T00:00:00Z' };
+    vi.mocked(requirementStageAPI.sections).mockResolvedValue({ data: { success: true, data: [s] } } as never);
+    renderPanel();
+    expect(await screen.findByText('Proposal open · previously Confirmed')).toBeInTheDocument();
+  });
+
+  test('F3: unreadable clauses without candidates ask to re-derive and hide No obligation', async () => {
+    mockDerive([], { ...stats, unreadableExtractions: 1, unreadableSysReqs: 1 });
+    renderPanel();
+    await screen.findByText('Not derived');
+    fireEvent.click(screen.getAllByRole('button', { name: 'Derive' })[0]);
+    expect(await screen.findByText('2 clause(s) could not be read — re-derive')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'No obligation' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Reject all' })).toBeInTheDocument();
+  });
+
+  test('F3: a readable empty result still offers No obligation', async () => {
+    mockDerive([]);
+    renderPanel();
+    await screen.findByText('Not derived');
+    fireEvent.click(screen.getAllByRole('button', { name: 'Derive' })[0]);
+    expect(await screen.findByRole('button', { name: 'No obligation' })).toBeInTheDocument();
+  });
+
+  test('F4: a truncated derivation shows the warning badge', async () => {
+    const s = sec('s1', 3, 'preview_open');
+    s.derivation!.truncated = true;
+    vi.mocked(requirementStageAPI.sections).mockResolvedValue({ data: { success: true, data: [s, sec('s2', 1, 'confirmed')] } } as never);
+    renderPanel();
+    expect(await screen.findAllByText('Truncated — only the first 12,000 characters were derived')).toHaveLength(1);
+  });
+
+  test('F8: Derive all is disabled while a single derive runs', async () => {
+    let resolveGen: (v: unknown) => void = () => undefined;
+    vi.mocked(requirementsAPI.generate).mockReturnValue(new Promise((r) => { resolveGen = r; }) as never);
+    renderPanel();
+    await screen.findByText('Not derived');
+    const deriveAll = screen.getByRole('button', { name: /Derive all open sections/ });
+    expect(deriveAll).toBeEnabled();
+    fireEvent.click(screen.getAllByRole('button', { name: 'Derive' })[0]);
+    await waitFor(() => expect(deriveAll).toBeDisabled());
+    resolveGen({ data: { data: { requirements: [], chainStats: stats } } });
+    await waitFor(() => expect(deriveAll).toBeEnabled());
   });
 });

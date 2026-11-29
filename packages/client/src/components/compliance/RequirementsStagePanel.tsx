@@ -112,6 +112,22 @@ export async function runDerivationBatch(args: {
   return { completed, failed };
 }
 
+/** Titles another section of the same standard already holds (409 title_conflict). */
+function conflictingTitles(err: unknown): Set<string> | null {
+  const e = err as { response?: { status?: number; data?: { error?: string; titles?: unknown } } };
+  if (e.response?.status !== 409 || e.response.data?.error !== 'title_conflict') return null;
+  const titles = e.response.data.titles;
+  return new Set(Array.isArray(titles) ? titles.filter((t): t is string => typeof t === 'string') : []);
+}
+
+const MAX_TITLE_LENGTH = 200;
+
+/** Appends ` (§ <label>)` and keeps the title within the server limit. */
+function withSectionSuffix(title: string, label: string): string {
+  const suffix = ` (§ ${label})`;
+  return (title.slice(0, Math.max(0, MAX_TITLE_LENGTH - suffix.length)) + suffix).slice(0, MAX_TITLE_LENGTH);
+}
+
 // ─── Presentation helpers ───────────────────────────────────────────────────
 
 function StatusBadge({ section }: { section: StageSectionView }) {
@@ -120,6 +136,9 @@ function StatusBadge({ section }: { section: StageSectionView }) {
   let cls = 'bg-[#334155] text-[#94a3b8]';
   if (d?.status === 'preview_open') {
     label = 'Proposal open';
+    if (d.lastDecision) {
+      label += ` · previously ${d.lastDecision.status === 'confirmed' ? 'Confirmed' : 'No obligation'}`;
+    }
     cls = 'bg-amber-500/20 text-amber-300';
   } else if (d?.status === 'confirmed') {
     label = `Confirmed (${d.requirementCount})`;
@@ -338,6 +357,8 @@ export default function RequirementsStagePanel() {
     await loadSections();
   }, [projectId, loadPipelineStatus, loadSections]);
 
+  const reviewSection = sections.find((s) => s.eId === reviewEId) ?? null;
+
   const handleConfirm = useCallback(async () => {
     if (!projectId || !reviewEId) return;
     const chosen = candidates.filter((r) => r._selected);
@@ -367,13 +388,27 @@ export default function RequirementsStagePanel() {
       }));
       // The server accepts 1..20 per call and keeps earlier chunks active (R1).
       // Confirmed chunks leave the review so a retry cannot send them twice.
+      const sectionLabel = reviewSection ? reviewSection.number || reviewSection.title : reviewEId;
       for (let i = 0; i < payload.length; i += CONFIRM_CHUNK_SIZE) {
-        await requirementsAPI.confirm(projectId, {
-          normId,
-          sectionEId: reviewEId,
-          sourceParagraph,
-          requirements: payload.slice(i, i + CONFIRM_CHUNK_SIZE),
-        });
+        const chunk = payload.slice(i, i + CONFIRM_CHUNK_SIZE);
+        const send = (requirements: typeof chunk) =>
+          requirementsAPI.confirm(projectId, { normId, sectionEId: reviewEId, sourceParagraph, requirements });
+        try {
+          await send(chunk);
+        } catch (err) {
+          // Another section holds one of these titles: rename exactly those, retry once.
+          const clashes = conflictingTitles(err);
+          if (!clashes || clashes.size === 0) throw err;
+          let renamed = 0;
+          const retry = chunk.map((r) => {
+            if (!clashes.has(r.title)) return r;
+            renamed += 1;
+            return { ...r, title: withSectionSuffix(r.title, sectionLabel) };
+          });
+          if (renamed === 0) throw err;
+          await send(retry);
+          toast(`Renamed ${renamed} title(s) to avoid a clash with another section`);
+        }
         const sentIds = new Set(chosen.slice(i, i + CONFIRM_CHUNK_SIZE).map((r) => r._localId));
         confirmedCount += sentIds.size;
         setCandidates((prev) => prev.filter((r) => !sentIds.has(r._localId)));
@@ -388,7 +423,7 @@ export default function RequirementsStagePanel() {
     } finally {
       setSaving(false);
     }
-  }, [projectId, reviewEId, candidates, normId, afterDecision, loadSections]);
+  }, [projectId, reviewEId, reviewSection, candidates, normId, afterDecision, loadSections]);
 
   const handleDecide = useCallback(
     async (decision: 'no_obligation' | 'all_rejected') => {
@@ -407,9 +442,12 @@ export default function RequirementsStagePanel() {
     [projectId, reviewEId, normId, afterDecision],
   );
 
-  const reviewSection = sections.find((s) => s.eId === reviewEId) ?? null;
   const reviewResult = reviewEId ? results[resultKey(reviewEId)] : undefined;
   const selectedCount = candidates.filter((r) => r._selected).length;
+  // "No obligation" needs every clause read (A4); the server refuses it otherwise.
+  const unreadableCount = reviewResult?.chainStats
+    ? reviewResult.chainStats.unreadableExtractions + reviewResult.chainStats.unreadableSysReqs
+    : 0;
   const batchRunning = progress !== null;
   const openCount = sections.filter((s) => s.derivation === null).length;
 
@@ -445,7 +483,7 @@ export default function RequirementsStagePanel() {
           </button>
           <button
             onClick={startBatchDialog}
-            disabled={batchRunning || loading || sections.length === 0}
+            disabled={busyEId !== null || batchRunning || loading || sections.length === 0}
             className="flex items-center gap-1.5 rounded bg-[#7c3aed] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#6d28d9] disabled:opacity-50"
           >
             <Play size={14} /> Derive all open sections
@@ -491,7 +529,14 @@ export default function RequirementsStagePanel() {
                   <td className="py-2 pr-3">
                     <span className="text-[#94a3b8]">{s.number}</span> {s.title}
                   </td>
-                  <td className="py-2 pr-3"><StatusBadge section={s} /></td>
+                  <td className="py-2 pr-3">
+                    <StatusBadge section={s} />
+                    {s.derivation?.truncated && (
+                      <span className="ml-2 rounded bg-amber-500/20 px-2 py-0.5 text-[11px] font-medium text-amber-300">
+                        Truncated — only the first 12,000 characters were derived
+                      </span>
+                    )}
+                  </td>
                   <td className="py-2 pr-3">{s.clauseCount}</td>
                   <td className="py-2 text-right space-x-2">
                     {cached && s.derivation?.status === 'preview_open' && (
@@ -531,6 +576,7 @@ export default function RequirementsStagePanel() {
             onRemove={removeOne}
             onToggleSelect={toggleSelect}
             onToggleSelectAll={toggleSelectAll}
+            warnUnreadable
           />
           <div className="flex flex-wrap gap-2">
             <button
@@ -540,13 +586,15 @@ export default function RequirementsStagePanel() {
             >
               <Check size={14} /> Confirm selected ({selectedCount})
             </button>
-            <button
-              onClick={() => void handleDecide('no_obligation')}
-              disabled={saving}
-              className="rounded border border-[#334155] px-3 py-1.5 text-xs hover:bg-[#1e293b] disabled:opacity-50"
-            >
-              No obligation
-            </button>
+            {unreadableCount === 0 && (
+              <button
+                onClick={() => void handleDecide('no_obligation')}
+                disabled={saving}
+                className="rounded border border-[#334155] px-3 py-1.5 text-xs hover:bg-[#1e293b] disabled:opacity-50"
+              >
+                No obligation
+              </button>
+            )}
             <button
               onClick={() => void handleDecide('all_rejected')}
               disabled={saving}
@@ -564,7 +612,7 @@ export default function RequirementsStagePanel() {
             <h3 className="font-semibold">Derive all open sections</h3>
             <p>
               {batchTargets.length} section{batchTargets.length === 1 ? '' : 's'}, {batchClauses} clauses.
-              Estimated AI calls: at least {batchEstimate.min}, typically {batchEstimate.typical}.
+              Estimated: at least {batchEstimate.min} AI calls (typically ~{batchEstimate.typical}).
             </p>
             {batchDialog.openProposals.length > 0 && (
               <label className="flex items-start gap-2 text-xs">

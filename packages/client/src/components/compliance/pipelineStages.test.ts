@@ -13,8 +13,9 @@ describe('getPipelineStages (THE-848)', () => {
       ['tracking', 'Track', 'progress'],
       ['audit_ready', 'Audit', 'audit'],
     ]);
+    // F5: after a rollback a stored 'requirements_derived' sits on Upload (index 0).
     expect(stageOrder).toEqual({
-      uploaded: 0, mapped: 1, remediate: 1, policies_generated: 3,
+      uploaded: 0, requirements_derived: 0, mapped: 1, remediate: 1, policies_generated: 3,
       roadmap_ready: 4, tracking: 5, audit_ready: 6,
     });
     expect(sectionToStageIdx).toEqual({

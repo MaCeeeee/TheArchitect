@@ -58,7 +58,8 @@ export function getPipelineStages(reqStageEnabled: boolean): {
   if (!reqStageEnabled) {
     return {
       stages: BASE_STAGES,
-      stageOrder: { ...BASE_STAGE_ORDER },
+      // A 'requirements_derived' state stored while the flag was on sits on Upload (rollback).
+      stageOrder: { ...BASE_STAGE_ORDER, requirements_derived: 0 },
       sectionToStageIdx: { ...BASE_SECTION_TO_STAGE_IDX },
     };
   }

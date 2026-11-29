@@ -518,7 +518,7 @@ export const complianceMappingAPI = {
 
   // Persist user-confirmed mappings (REQ-ICM-003.3 Confirm step)
   confirm: (projectId: string, body: {
-    regulationId?: string;
+    regulationId: string;
     mappings: Array<{
       elementId: string;
       elementType: string;
