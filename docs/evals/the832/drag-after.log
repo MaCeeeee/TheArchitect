@@ -1,0 +1,276 @@
+
+> @thearchitect/client@0.1.0 perf:measure
+> node perf/run-perf.mjs drag
+
+{
+  "probe": "steps",
+  "result": {
+    "query": "default",
+    "element": "e65-0",
+    "devtoolsHook": true,
+    "stepMs": 1,
+    "steps": 20,
+    "putsDuringGesture": 0,
+    "putsTotal": 1,
+    "lastPut": {
+      "position3D": {
+        "x": 4,
+        "y": -4,
+        "z": -5.5
+      }
+    },
+    "renderedDragged": 15,
+    "renderedOthers": 0,
+    "shownAtLastMove": {
+      "x": 4,
+      "y": -4,
+      "z": -5.5
+    },
+    "storedAfterRelease": {
+      "x": 4,
+      "y": -4,
+      "z": -5.5
+    },
+    "historyDelta": 1,
+    "isDraggingAfter": false,
+    "controlsEnabledAfter": true,
+    "cameraMoved": 0,
+    "pageErrors": []
+  }
+}
+{
+  "probe": "steps",
+  "result": {
+    "query": "n=8",
+    "element": "e61-1",
+    "devtoolsHook": true,
+    "stepMs": 1.8,
+    "steps": 20,
+    "putsDuringGesture": 0,
+    "putsTotal": 1,
+    "lastPut": {
+      "position3D": {
+        "x": 1.5,
+        "y": -4,
+        "z": -8.5
+      }
+    },
+    "renderedDragged": 18,
+    "renderedOthers": 0,
+    "shownAtLastMove": {
+      "x": 1.5,
+      "y": -4,
+      "z": -8.5
+    },
+    "storedAfterRelease": {
+      "x": 1.5,
+      "y": -4,
+      "z": -8.5
+    },
+    "historyDelta": 1,
+    "isDraggingAfter": false,
+    "controlsEnabledAfter": true,
+    "cameraMoved": 0,
+    "pageErrors": []
+  }
+}
+{
+  "probe": "click",
+  "result": {
+    "clicks": 5,
+    "puts": 0,
+    "historyDelta": 0,
+    "isDraggingAfter": false
+  }
+}
+{
+  "probe": "failure",
+  "result": [
+    {
+      "answer": 500,
+      "puts": 1,
+      "backAtStart": true,
+      "toast": true,
+      "historyDelta": 0
+    },
+    {
+      "answer": "abort",
+      "puts": 1,
+      "backAtStart": true,
+      "toast": true,
+      "historyDelta": 0
+    },
+    {
+      "answer": 200,
+      "puts": 1,
+      "toast": false
+    }
+  ]
+}
+{
+  "probe": "flat",
+  "result": [
+    {
+      "distance": 20,
+      "element": "e23-0",
+      "start": {
+        "x": 9,
+        "y": 8,
+        "z": -3
+      },
+      "maxEventMove": 0.5,
+      "end": {
+        "x": 18.5,
+        "y": 8,
+        "z": 8.5
+      },
+      "endDistanceFromStart": 14.9,
+      "puts": 1
+    },
+    {
+      "distance": 45,
+      "element": "e23-0",
+      "start": {
+        "x": 9,
+        "y": 8,
+        "z": -3
+      },
+      "maxEventMove": 0,
+      "end": {
+        "x": -11.5,
+        "y": 8,
+        "z": 17.5
+      },
+      "endDistanceFromStart": 29,
+      "puts": 1
+    },
+    {
+      "distance": 53.5,
+      "element": "e23-0",
+      "start": {
+        "x": 9,
+        "y": 8,
+        "z": -3
+      },
+      "maxEventMove": 0.71,
+      "end": {
+        "x": -13,
+        "y": 8,
+        "z": 19
+      },
+      "endDistanceFromStart": 31.1,
+      "puts": 1
+    },
+    {
+      "distance": 60,
+      "element": "e23-0",
+      "start": {
+        "x": 9,
+        "y": 8,
+        "z": -3
+      },
+      "maxEventMove": 0.71,
+      "end": {
+        "x": -13,
+        "y": 8,
+        "z": 19
+      },
+      "endDistanceFromStart": 31.1,
+      "puts": 1
+    },
+    {
+      "distance": 120,
+      "element": "e23-0",
+      "start": {
+        "x": 9,
+        "y": 8,
+        "z": -3
+      },
+      "maxEventMove": 0.71,
+      "end": {
+        "x": -13,
+        "y": 8,
+        "z": 19
+      },
+      "endDistanceFromStart": 31.1,
+      "puts": 1
+    }
+  ]
+}
+{
+  "probe": "stuck",
+  "result": [
+    {
+      "condition": "awake",
+      "delayMs": 0,
+      "clicks": 10,
+      "elementsMoved": 0,
+      "isDraggingAfter": 0,
+      "controlsOffAfter": 0,
+      "puts": 0
+    },
+    {
+      "condition": "awake",
+      "delayMs": 1,
+      "clicks": 10,
+      "elementsMoved": 0,
+      "isDraggingAfter": 0,
+      "controlsOffAfter": 0,
+      "puts": 0
+    },
+    {
+      "condition": "awake",
+      "delayMs": 2,
+      "clicks": 10,
+      "elementsMoved": 0,
+      "isDraggingAfter": 0,
+      "controlsOffAfter": 0,
+      "puts": 0
+    },
+    {
+      "condition": "awake",
+      "delayMs": 4,
+      "clicks": 10,
+      "elementsMoved": 0,
+      "isDraggingAfter": 0,
+      "controlsOffAfter": 0,
+      "puts": 0
+    },
+    {
+      "condition": "rest",
+      "delayMs": 0,
+      "clicks": 10,
+      "elementsMoved": 0,
+      "isDraggingAfter": 0,
+      "controlsOffAfter": 0,
+      "puts": 0
+    },
+    {
+      "condition": "rest",
+      "delayMs": 1,
+      "clicks": 10,
+      "elementsMoved": 0,
+      "isDraggingAfter": 0,
+      "controlsOffAfter": 0,
+      "puts": 0
+    },
+    {
+      "condition": "rest",
+      "delayMs": 2,
+      "clicks": 10,
+      "elementsMoved": 0,
+      "isDraggingAfter": 0,
+      "controlsOffAfter": 0,
+      "puts": 0
+    },
+    {
+      "condition": "rest",
+      "delayMs": 4,
+      "clicks": 10,
+      "elementsMoved": 0,
+      "isDraggingAfter": 0,
+      "controlsOffAfter": 0,
+      "puts": 0
+    }
+  ]
+}

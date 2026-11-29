@@ -3,12 +3,14 @@
 // a display with this pixel ratio), dpr / msaa / bloom / aa (render overrides).
 import { useState } from 'react';
 import { MemoryRouter } from 'react-router-dom';
+import { Toaster } from 'react-hot-toast';
 import Scene from '../components/3d/Scene';
 import { resolveRenderSettings, type RenderSettings } from '../components/3d/renderSettings';
 import { useArchitectureStore } from '../stores/architectureStore';
 import { buildFixture, type PerfModel } from './perfFixture';
 import model from './model.json';
 import * as measure from './measure';
+import * as drag from './dragProbe';
 
 function readParams() {
   const q = new URLSearchParams(window.location.search);
@@ -47,7 +49,7 @@ async function whenReady(): Promise<void> {
   await new Promise((r) => setTimeout(r, 500));
 }
 
-export const perfApi = { ...measure, settings, ready: whenReady() };
+export const perfApi = { ...measure, drag, settings, ready: whenReady() };
 
 export default function PerfApp() {
   const [result, setResult] = useState('');
@@ -65,6 +67,8 @@ export default function PerfApp() {
       <div style={{ width: '100vw', height: '100vh' }}>
         <Scene renderOverrides={params.overrides} />
       </div>
+      {/* The drag probes read the "Position not saved" toast (THE-837). */}
+      <Toaster position="top-center" />
       <div
         style={{
           position: 'fixed', right: 8, bottom: 8, zIndex: 100, maxWidth: 360, maxHeight: '60vh', overflow: 'auto',
