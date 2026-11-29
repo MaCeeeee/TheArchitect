@@ -47,6 +47,7 @@ import ragRoutes from './routes/rag.routes';
 import regulationsRoutes from './routes/regulations.routes';
 import complianceRoutes from './routes/compliance.routes';
 import requirementsRoutes from './routes/requirements.routes';
+import requirementStageRoutes from './routes/requirementStage.routes';
 import registerRoutes from './routes/register.routes';
 import opsRegisterRoutes from './routes/opsRegister.routes';
 import aiGeneratorRoutes from './routes/aiGenerator.routes';
@@ -210,6 +211,7 @@ async function main() {
   app.use('/api/projects', regulationsRoutes); // UC-ICM-001: /api/projects/:projectId/regulations/*
   app.use('/api/projects', complianceRoutes);  // UC-ICM-002: /api/projects/:projectId/compliance/mappings/*
   app.use('/api/projects', requirementsRoutes); // UC-REQGEN-001: /api/projects/:projectId/requirements/*
+  app.use('/api/projects', requirementStageRoutes); // THE-847: /api/projects/:projectId/requirement-stage/*
   app.use('/api/projects', registerRoutes); // UC-PROBMGMT-001 (THE-445): /api/projects/:projectId/register/*
   app.use('/api/ops', opsRegisterRoutes); // UC-PROBMGMT-001 (THE-476): platform-wide /api/ops/register/*
   app.use('/api', aiGeneratorRoutes);  // /api/projects/:projectId/processes/:processId/generate-activities (SSE)

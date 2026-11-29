@@ -201,7 +201,7 @@ router.post(
       const filter: Record<string, unknown> = { projectId: pid(req) };
       if (standardId) filter.standardId = standardId;
       await CompliancePipelineState.updateMany(
-        { ...filter, stage: { $in: ['uploaded', 'mapped', 'policies_generated', 'roadmap_ready'] } },
+        { ...filter, stage: { $in: ['uploaded', 'requirements_derived', 'mapped', 'policies_generated', 'roadmap_ready'] } },
         { $set: { lastSnapshotAt: new Date(), stage: 'tracking' } },
       );
 

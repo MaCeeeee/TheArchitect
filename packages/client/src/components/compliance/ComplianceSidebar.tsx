@@ -1,10 +1,11 @@
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   ShieldAlert, FileText, Grid3X3, FileCheck, Sparkles, TrendingUp, ClipboardCheck, LayoutDashboard,
-  Shield, CheckCircle, History, Map, Wrench, Eye, EyeOff, BadgeCheck, Workflow, Compass, Target,
+  Shield, CheckCircle, History, Map, Wrench, Eye, EyeOff, BadgeCheck, Workflow, Compass, Target, ListChecks,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useUIStore } from '../../stores/uiStore';
+import { useComplianceStore } from '../../stores/complianceStore';
 
 // ─── Conformance IA (ADR-0003) ──────────────────────────────────────────────
 // One "Conformance" section, split by SUBJECT (what is being assessed):
@@ -25,6 +26,7 @@ export const SECTIONS: Section[] = [
   { id: 'pipeline', label: 'Pipeline', icon: ShieldAlert, group: 'cover' },
   { id: 'portfolio', label: 'Portfolio', icon: LayoutDashboard, group: 'cover' },
   { id: 'standards', label: 'Standards', icon: FileText, group: 'cover' },
+  { id: 'requirements', label: 'Requirements', icon: ListChecks, group: 'cover' },
   { id: 'matrix', label: 'Matrix', icon: Grid3X3, group: 'cover' },
   { id: 'remediate', label: 'Remediate', icon: Wrench, group: 'cover' },
   { id: 'policies', label: 'Gen. Policies', icon: FileCheck, group: 'cover' },
@@ -69,6 +71,7 @@ export default function ComplianceSidebar() {
   const active = section || 'hub';
   const showPolicyBoard = useUIStore((s) => s.showPolicyBoard);
   const togglePolicyBoard = useUIStore((s) => s.togglePolicyBoard);
+  const requirementStageEnabled = useComplianceStore((s) => s.requirementStageEnabled);
 
   return (
     <nav className="w-56 shrink-0 border-r border-[var(--border-subtle)] bg-[var(--surface-raised)] p-4 space-y-5 overflow-y-auto">
@@ -103,7 +106,7 @@ export default function ComplianceSidebar() {
                 </span>
               </p>
               <div className="space-y-0.5">
-                {SECTIONS.filter((s) => s.group === group.key).map((s) => (
+                {SECTIONS.filter((s) => s.group === group.key && (s.id !== 'requirements' || requirementStageEnabled)).map((s) => (
                   <div key={s.id} className="flex items-center">
                     <button
                       onClick={() => navigate(`/project/${projectId}/compliance/${s.id}`)}

@@ -4,6 +4,7 @@ import { ArrowLeft } from 'lucide-react';
 import ComplianceSidebar, { SECTIONS, GROUPS, SUBJECTS } from './ComplianceSidebar';
 import ConformanceHub from './ConformanceHub';
 import PipelineStepper from './PipelineStepper';
+import { RequirementStageCounter } from './RequirementStageCounter';
 import AssessWorkflow from './AssessWorkflow';
 import { useComplianceStore } from '../../stores/complianceStore';
 import { CompliancePipelineWizard } from '../copilot/CompliancePipelineWizard';
@@ -23,6 +24,7 @@ import LegalApplicabilityCheck from './LegalApplicabilityCheck';
 import AuditBundleButton from './AuditBundleButton';
 import SharedMeasuresPanel from './SharedMeasuresPanel';
 import ClauseCoveragePanel from './ClauseCoveragePanel';
+import RequirementsStagePanel from './RequirementsStagePanel';
 // Governance components
 import ComplianceDashboard from '../governance/ComplianceDashboard';
 import ApprovalWorkflow from '../governance/ApprovalWorkflow';
@@ -32,7 +34,7 @@ import CertificationQueue from '../governance/CertificationQueue';
 
 // Sections that belong to the compliance pipeline (show stepper)
 const PIPELINE_SECTIONS = new Set([
-  'pipeline', 'portfolio', 'standards', 'matrix', 'remediate', 'policies', 'roadmap', 'elements', 'progress', 'audit',
+  'pipeline', 'portfolio', 'standards', 'requirements', 'matrix', 'remediate', 'policies', 'roadmap', 'elements', 'progress', 'audit',
 ]);
 
 // AC-5 (ADR-0003): every view states subject + norm explicitly in its header.
@@ -76,6 +78,12 @@ export default function CompliancePage() {
   const [matrixSectionIds, setMatrixSectionIds] = useState<string[]>([]);
   const [matrixAutoSuggest, setMatrixAutoSuggest] = useState(false);
   const pipelineStates = useComplianceStore((s) => s.pipelineStates);
+  const requirementStageEnabled = useComplianceStore((s) => s.requirementStageEnabled);
+  const loadRequirementStageAvailability = useComplianceStore((s) => s.loadRequirementStageAvailability);
+
+  useEffect(() => {
+    if (projectId) void loadRequirementStageAvailability(projectId);
+  }, [projectId, loadRequirementStageAvailability]);
 
   // Auto-select first standard when navigating directly to matrix without prior selection.
   // THE-390 P4b: prefer the canonical normId — for corpus norms `standardId` is
@@ -96,7 +104,8 @@ export default function CompliancePage() {
     return <Navigate to="/dashboard" replace />;
   }
 
-  const showStepper = PIPELINE_SECTIONS.has(activeSection);
+  const showStepper =
+    PIPELINE_SECTIONS.has(activeSection) && (activeSection !== 'requirements' || requirementStageEnabled);
 
   return (
     <div className="flex h-full bg-[var(--surface-base)]">
@@ -116,6 +125,11 @@ export default function CompliancePage() {
 
           {/* Pipeline Stepper — visible on compliance pipeline sections */}
           {showStepper && <PipelineStepper />}
+          {showStepper && requirementStageEnabled && activeSection !== 'requirements' && (
+            <div className="mb-6 -mt-2">
+              <RequirementStageCounter projectId={projectId} variant="compact" />
+            </div>
+          )}
 
           {/* Conformance Hub — entry router (ADR-0003) */}
           {activeSection === 'hub' && <ConformanceHub />}
@@ -158,6 +172,8 @@ export default function CompliancePage() {
               <RegulationsPanel />
             </>
           )}
+
+          {activeSection === 'requirements' && requirementStageEnabled && <RequirementsStagePanel />}
 
           {activeSection === 'matrix' && matrixStandardId && (
             <ComplianceMatrix

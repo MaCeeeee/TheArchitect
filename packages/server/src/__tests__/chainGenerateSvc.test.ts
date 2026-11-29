@@ -56,6 +56,12 @@ describe('chainPreview — Kandidaten fürs Modal, Quoten in der Antwort', () =>
     expect(c.chain.systemRequirement.implementationFree).toBe(true);
   });
 
+  it('chainPreview passes clauseOutcomes through', async () => {
+    const result = await chainPreview({ ...args, ask: stubAsk(extraction(candidate())) });
+    expect(result.clauseOutcomes.length).toBe(result.stats.clauses);
+    expect(result.clauseOutcomes[0].outcome).toBe('requirements');
+  });
+
   it('a prohibition becomes priority must with kind constraint', async () => {
     const r = await chainPreview({
       ...args,

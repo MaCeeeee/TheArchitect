@@ -70,6 +70,7 @@ export default function Toolbar({ onOpenBPMNImport, onOpenN8nImport, onOpenCSVIm
     toggleMissionControl,
   } = useUIStore();
   const navigate = useNavigate();
+  const requirementStageEnabled = useComplianceStore((s) => s.requirementStageEnabled);
   const isProjectView = useMatch('/project/:projectId');
   const projectName = useArchitectureStore((s) => s.projectName);
 
@@ -366,7 +367,11 @@ export default function Toolbar({ onOpenBPMNImport, onOpenN8nImport, onOpenCSVIm
         {onOpenRequirementsGenerator && (
           <button
             onClick={onOpenRequirementsGenerator}
-            title="Generate Requirements — actionable ComplianceRequirements from a regulation paragraph (UC-REQGEN-001)"
+            title={
+              requirementStageEnabled
+                ? 'Requirements — derive the ISO requirement chain in the conformance pipeline'
+                : 'Generate Requirements — actionable ComplianceRequirements from a regulation paragraph (UC-REQGEN-001)'
+            }
             className="flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold transition text-[var(--text-secondary)] hover:bg-[#1a1a2a] hover:text-white border border-transparent"
           >
             <Sparkles size={14} className="text-[#7c3aed]" />

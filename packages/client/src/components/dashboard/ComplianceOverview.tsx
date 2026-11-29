@@ -8,6 +8,7 @@ interface Props {
 
 const STAGE_LABELS: Record<string, string> = {
   uploaded: 'Uploaded',
+  requirements_derived: 'Requirements',
   mapped: 'Mapped',
   policies_generated: 'Policies',
   roadmap_ready: 'Roadmap',
@@ -17,6 +18,7 @@ const STAGE_LABELS: Record<string, string> = {
 
 const STAGE_COLORS: Record<string, string> = {
   uploaded: 'text-gray-400 bg-gray-400/10',
+  requirements_derived: 'text-gray-400 bg-gray-400/10',
   mapped: 'text-blue-400 bg-blue-400/10',
   policies_generated: 'text-amber-400 bg-amber-400/10',
   roadmap_ready: 'text-green-400 bg-green-400/10',
@@ -49,7 +51,7 @@ export default function ComplianceOverview({ compliance }: Props) {
       }
     }
 
-    const STAGE_ORDER = ['uploaded', 'mapped', 'policies_generated', 'roadmap_ready', 'tracking', 'audit_ready'];
+    const STAGE_ORDER = ['uploaded', 'requirements_derived', 'mapped', 'policies_generated', 'roadmap_ready', 'tracking', 'audit_ready'];
 
     const result: AggregatedStandard[] = [];
     for (const [name, data] of map.entries()) {
