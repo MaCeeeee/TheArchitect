@@ -434,3 +434,39 @@ describe('RequirementsStagePanel final fix wave', () => {
     await waitFor(() => expect(deriveAll).toBeEnabled());
   });
 });
+
+describe('RequirementsStagePanel navigation (nav-graph: no dead end)', () => {
+  function renderWithMatrix() {
+    return render(
+      <MemoryRouter initialEntries={['/project/p1/compliance/requirements']}>
+        <Routes>
+          <Route path="/project/:projectId/compliance/requirements" element={<RequirementsStagePanel />} />
+          <Route path="/project/:projectId/compliance/matrix" element={<div>MATRIX VIEW</div>} />
+          <Route path="/project/:projectId/compliance/standards" element={<div>STANDARDS VIEW</div>} />
+        </Routes>
+      </MemoryRouter>,
+    );
+  }
+
+  beforeEach(() => {
+    vi.mocked(requirementStageAPI.sections).mockResolvedValue({ data: { data: [sec('a', 1, 'confirmed', 1)] } } as never);
+  });
+
+  test('next button leads to the Map stage (matrix)', async () => {
+    renderWithMatrix();
+    fireEvent.click(await screen.findByRole('button', { name: /Next: Map to elements/ }));
+    expect(await screen.findByText('MATRIX VIEW')).toBeInTheDocument();
+  });
+
+  test('empty state leads back to Standards', async () => {
+    const saved = storeMock.pipelineStates;
+    storeMock.pipelineStates = [];
+    try {
+      renderWithMatrix();
+      fireEvent.click(await screen.findByRole('button', { name: 'Go to Standards' }));
+      expect(await screen.findByText('STANDARDS VIEW')).toBeInTheDocument();
+    } finally {
+      storeMock.pipelineStates = saved;
+    }
+  });
+});

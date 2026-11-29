@@ -5,9 +5,9 @@
  * "no obligation" / "reject all".
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { Loader2, Play, Square, ClipboardPaste, Check } from 'lucide-react';
+import { Loader2, Play, Square, ClipboardPaste, Check, ArrowRight } from 'lucide-react';
 import { toNormWorkId } from '@thearchitect/shared';
 import type { StageSectionView } from '@thearchitect/shared';
 import {
@@ -166,6 +166,7 @@ interface BatchDialogState {
 
 export default function RequirementsStagePanel() {
   const { projectId } = useParams<{ projectId: string }>();
+  const navigate = useNavigate();
   const pipelineStates = useComplianceStore((s) => s.pipelineStates);
   const loadPipelineStatus = useComplianceStore((s) => s.loadPipelineStatus);
   const portfolioOverview = useComplianceStore((s) => s.portfolioOverview);
@@ -455,6 +456,14 @@ export default function RequirementsStagePanel() {
     return (
       <div className="py-12 text-center text-sm text-[#94a3b8]">
         No standard in the pipeline yet. Add one in the Standards section first.
+        <div>
+          <button
+            onClick={() => navigate(`/project/${projectId}/compliance/standards`)}
+            className="mt-3 text-xs text-[#7c3aed] hover:underline"
+          >
+            Go to Standards
+          </button>
+        </div>
       </div>
     );
   }
@@ -648,6 +657,16 @@ export default function RequirementsStagePanel() {
           </div>
         </div>
       )}
+
+      <div className="flex justify-end border-t border-[#334155] pt-3">
+        <button
+          onClick={() => navigate(`/project/${projectId}/compliance/matrix`)}
+          disabled={busyEId !== null || batchRunning || saving}
+          className="flex items-center gap-1.5 rounded border border-[#334155] px-3 py-1.5 text-xs hover:bg-[#1e293b] disabled:opacity-50"
+        >
+          Next: Map to elements <ArrowRight size={14} />
+        </button>
+      </div>
 
       <RequirementsGeneratorModal isOpen={pasteOpen} onClose={() => setPasteOpen(false)} />
     </div>
