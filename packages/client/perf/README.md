@@ -63,7 +63,7 @@ Open `http://localhost:3077/perf.html`. Press **Measure**, or call `await __perf
 ## Drag probes (THE-813 / THE-832)
 
 ```bash
-npm --prefix packages/client run perf:measure -- drag            # all probes, about 10 minutes
+npm --prefix packages/client run perf:measure -- drag            # all probes, about 4 minutes
 npm --prefix packages/client run perf:measure -- drag --probe steps --query "n=8"
 ```
 
@@ -73,7 +73,7 @@ Real (trusted) Playwright mouse, no server: the probe sets the project id `perf`
 |---|---|
 | `steps` | one gesture of 20 moves: `stepMs` (pointermove until React has finished, minus the frame drawn in between), PUTs during and after the gesture, NodeObject3D renders of other elements (React DevTools hook), stored vs. shown position, undo steps, camera moved |
 | `click` | 5 clicks without a move: PUTs and undo steps |
-| `failure` | the server answers 500 / does not answer / answers 200: element back at the start, toast "Position not saved", undo steps |
+| `failure` | the server answers 500 / the request fails with a network error (`route.abort`; the 30 s timeout itself is not exercised) / answers 200: element back at the start, toast "Position not saved", undo steps |
 | `flat` | flattest camera (polar π/2.1) at D 20–120: largest move of one event after grabbing at the mesh edge, end position after a sweep past the horizon |
 | `stuck` | 80 clicks with 0/1/2/4 ms between press and release, awake and at rest, then 5 moves without a button: elements moved, `isDragging`, controls off |
 

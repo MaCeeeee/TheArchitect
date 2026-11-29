@@ -164,7 +164,7 @@ export default function Toolbar({ onOpenBPMNImport, onOpenN8nImport, onOpenCSVIm
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
 
       // With Shift held most browsers report 'Z', so compare case-insensitively (THE-836 redo).
-      const isZ = e.key.toLowerCase() === 'z';
+      const isZ = e.key?.toLowerCase() === 'z';
       if ((e.ctrlKey || e.metaKey) && isZ && !e.shiftKey) {
         e.preventDefault();
         undo();

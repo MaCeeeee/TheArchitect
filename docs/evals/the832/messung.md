@@ -9,6 +9,8 @@
 
 ## Vorher
 
+> **Zum Ausgangswert des Ziehschritts:** Diese Probe zieht die Zeit gezeichneter Bilder ab (Plan, Bibliotheks-Fakt 4). Ihr Vorher-Wert bei 600 Elementen ist deshalb 31,7 ms, nicht die 43 ms bzw. 47,5 ms aus THE-503 und dem Re-Pre-Flight von THE-832 — jene Spanne enthielt das ganze Bild. Verglichen wird hier dieselbe Spanne vorher und nachher.
+
 | Probe | Vorher (gemessen) | Probelauf 79d5d92 |
 |---|---|---|
 | `steps` 75 / 600: `stepMs` | 6,3 / 31,7 ms | 6,4 / 31 ms |
@@ -20,7 +22,7 @@
 | `failure` 500 / Abbruch: zurück am Start, Meldung, Rückgängig-Schritte | nein, nein, 1 / nein, nein, 1 | nein, nein, 1 |
 | `failure` 200: Meldung | nein | nein |
 | `flat`: `maxEventMove` bei D 20 / 45 / 53,5 / 60 / 120 | 2,5 / 16,26 / 53,03 / 173,95 / 9,55 | 2,5 / 16,3 / 53,0 / 174,0 / 9,6 |
-| `flat`: `end` (Start (9; 8; −3)) | (20,5; 10,5) / (40; 28,5) / (46,5; 34,5) / (−26,5; −39,5) / (8; −5) | bis (46,5; 8; 34,5), außerhalb der Ebene |
+| `flat`: `end` (Start (9; 8; −3)) | (20,5; 10,5) / (40; 28,5) / (46,5; 34,5) / (−26,5; −39,5) / (8; −5) | bis (46,5; 34,5), außerhalb der Ebene |
 | `stuck`: Klicks, nach denen sich ein Element bewegt | 58 von 80 | 70 von 80 |
 | `stuck`: danach `isDragging` / Kamera aus | 36 / 36 | 41 / 41 |
 
@@ -76,7 +78,7 @@ JSON-Auszug (vollständig in `drag-before.log`):
 | `steps`: `cameraMoved` | 0 | 0 / 0 | 0 / 0 | 0 |
 | `click`: `PUT`s / Rückgängig-Schritte nach 5 Klicks | 0 / 0 (THE-833, THE-836) | 0 / 5 | 0 / 0 | 0 / 0 |
 | `failure` 500: zurück am Start, Meldung, Rückgängig-Schritte | true, true, 0 (THE-837) | nein, nein, 1 (10 `PUT`s) | ja, ja, 0 (1 `PUT`) | ja, ja, 0 |
-| `failure` Abbruch (keine Antwort): dito | true, true, 0 (THE-837) | nein, nein, 1 (10 `PUT`s) | ja, ja, 0 (1 `PUT`) | ja, ja, 0 |
+| `failure` Netzwerkfehler (`route.abort`; der 30-s-Timeout selbst ist nicht geprüft): dito | true, true, 0 (THE-837) | nein, nein, 1 (10 `PUT`s) | ja, ja, 0 (1 `PUT`) | ja, ja, 0 |
 | `failure` 200: Meldung | false | nein | nein (1 `PUT`) | nein |
 | `flat`: `maxEventMove` bei D 20 / 45 / 53,5 / 60 / 120 | ≤ 2,5 (THE-814) | 2,5 / 16,26 / 53,03 / 173,95 / 9,55 | 0,5 / 0 / 0,71 / 0,71 / 0,71 | 0,5 / 0 / 0,71 / 0,71 / 0,71 |
 | `flat`: `end` (Start (9; 8; −3)) | im Zaun ±20 (THE-815/816) | (20,5; 10,5) / (40; 28,5) / (46,5; 34,5) / (−26,5; −39,5) / (8; −5) | (18,5; 8,5) / (−11,5; 17,5) / (−13; 19) / (−13; 19) / (−13; 19) | höchstens (18,5; 19) |

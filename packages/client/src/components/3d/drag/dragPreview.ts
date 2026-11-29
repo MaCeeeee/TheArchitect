@@ -1,7 +1,7 @@
 // The preview position of the element that is being dragged (THE-835).
 //
 // During a gesture the position lives here, not in the architecture store: a store write
-// per pointer move re-rendered every element (47.5 ms per step at 600 elements).
+// per pointer move re-rendered every element (47.5 ms per step at 600 elements, frame included; 31.7 ms without the frame, see docs/evals/the832/messung.md).
 // livePosition() is the one answer to "where is this element right now?". Everything that
 // draws an element's position (node, label, selection ring, connections, halos, connection
 // preview) reads it through livePosition or useLivePosition.
