@@ -160,12 +160,18 @@ const CONNECTED_PRODUCT_TYPES = ['device', 'equipment'] as const;
 const TECH_TYPES = ['node', 'system_software', 'technology_service', 'technology_interface', 'artifact', 'communication_network', 'path'] as const;
 
 export const SIGNAL_DEFS: readonly SignalDef[] = [
+  // THE-842 (Option A'): personal-data und pii-classified sind DISJUNKTE Belegarten —
+  // Name/Beschreibung hier, Sensitivity-Markierung dort. Vorher prüfte personal-data
+  // zusätzlich `sensitivities: ['PII']`; dann feuerten bei jeder Markierung beide
+  // Signale und noisy-OR zählte dieselbe Evidenz doppelt (DSGVO 0,75 → 0,93).
+  // Gemessen mit `src/scripts/signal-overlap.ts`; Wächter-Test in
+  // regulationApplicability.test.ts. Regeln, die personenbezogene Daten als Beleg
+  // nutzen, führen deshalb BEIDE Signale (DSGVO, ISO 27001).
   {
     id: 'personal-data',
     label: 'Personal data processing',
     description: 'Elements whose name/description indicates personal data (PII) — customers, users, employees, contact or account data.',
     elementPatterns: PII_PATTERNS,
-    sensitivities: ['PII'],
   },
   {
     id: 'pii-classified',
@@ -367,6 +373,9 @@ export const APPLICABILITY_RULES: readonly ApplicabilityRule[] = [
     contributions: [
       { signalId: 'security-baseline', weight: 0.4, rationale: 'Security components / a substantial technology layer — an ISMS baseline structures exactly these controls.' },
       { signalId: 'personal-data', weight: 0.2, rationale: 'Personal data processing strengthens the case for certified security management (GDPR Art. 32).' },
+      // THE-842: Gegenstück zu personal-data für markierte Elemente. Gewicht 1:1
+      // übernommen (nicht gegen Gold kalibriert — Kandidat für THE-604).
+      { signalId: 'pii-classified', weight: 0.2, rationale: 'Elements explicitly classified as PII strengthen the case for certified security management (GDPR Art. 32).' },
       { signalId: 'critical-sector', weight: 0.2, rationale: 'In NIS2/DORA-exposed sectors, ISO 27001 is the de-facto evidence baseline.' },
     ],
     baselineNote: 'Not a law — a voluntary standard that serves as evidence towards GDPR Art. 32, NIS2 and DORA duties.',

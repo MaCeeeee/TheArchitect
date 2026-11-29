@@ -182,6 +182,57 @@ describe('signal extraction', () => {
   });
 });
 
+describe('THE-842: personal-data and pii-classified are disjoint evidence (Option A\')', () => {
+  const marked = el({ name: 'Order Ledger', type: 'data_object', description: 'stores order positions', sensitivity: 'PII' });
+  const named = el({ name: 'Customer Master', type: 'data_object', description: 'stores order positions' });
+  const both = el({ name: 'Customer Master', type: 'data_object', description: 'stores order positions', sensitivity: 'PII' });
+  const detectedIds = (e: ElementFact) => evaluateSignals(facts([e])).filter(s => s.detected).map(s => s.id);
+
+  it('structural guard: personal-data reads names/descriptions only, pii-classified reads the sensitivity only', () => {
+    const pd = SIGNAL_DEFS.find(d => d.id === 'personal-data')!;
+    const pii = SIGNAL_DEFS.find(d => d.id === 'pii-classified')!;
+    expect(pd.sensitivities).toBeUndefined();
+    expect(pii.elementPatterns).toBeUndefined();
+  });
+
+  it('structural guard: no two signals of the same rule read the same sensitivity bucket', () => {
+    const defById = new Map(SIGNAL_DEFS.map(d => [d.id, d]));
+    for (const rule of APPLICABILITY_RULES) {
+      const seen = new Map<string, string>();
+      for (const c of rule.contributions) {
+        for (const s of defById.get(c.signalId)?.sensitivities ?? []) {
+          expect({ rule: rule.ruleId, bucket: s, first: seen.get(s) ?? null }).toEqual({ rule: rule.ruleId, bucket: s, first: null });
+          seen.set(s, c.signalId);
+        }
+      }
+    }
+  });
+
+  it('positive control: PII-marked element without a name pattern → only pii-classified; GDPR 0.75 applicable, ISO 27001 0.2 possible', () => {
+    expect(detectedIds(marked)).toContain('pii-classified');
+    expect(detectedIds(marked)).not.toContain('personal-data');
+    const gdpr = assessmentFor('dsgvo', facts([marked]));
+    expect(gdpr.score).toBe(0.75);
+    expect(gdpr.verdict).toBe('applicable');
+    const iso = assessmentFor('iso27001', facts([marked]));
+    expect(iso.score).toBe(0.2);
+    expect(iso.verdict).toBe('possible');
+  });
+
+  it('negative control: name pattern without marking → unchanged (GDPR 0.7 likely, ISO 27001 0.2 possible)', () => {
+    expect(detectedIds(named)).toContain('personal-data');
+    expect(detectedIds(named)).not.toContain('pii-classified');
+    expect(assessmentFor('dsgvo', facts([named])).score).toBe(0.7);
+    expect(assessmentFor('iso27001', facts([named])).score).toBe(0.2);
+  });
+
+  it('two independent kinds of evidence still reinforce each other (name + marking)', () => {
+    expect(detectedIds(both)).toEqual(expect.arrayContaining(['personal-data', 'pii-classified']));
+    expect(assessmentFor('dsgvo', facts([both])).score).toBe(0.93);
+    expect(assessmentFor('iso27001', facts([both])).score).toBe(0.36);
+  });
+});
+
 describe('rule assessment (architecture → laws)', () => {
   it('PII-heavy architecture → GDPR applicable', () => {
     const a = assessmentFor(
