@@ -174,6 +174,33 @@ describe('projectRequirementsToModel()', () => {
     expect(driverRows.map((r) => r.source).sort()).toEqual(['lksg', 'nis2']);
   });
 
+  // THE-862: ersetzte Anforderungen (supersededAt) werden nicht ins Modell projiziert.
+  it('skips superseded requirements', async () => {
+    mockEdgeCounts();
+    const reg = await Regulation.create(mkRegulation(PROJECT_ID, 'nis2'));
+    await ComplianceRequirement.create([
+      mkRequirement(PROJECT_ID, reg._id as mongoose.Types.ObjectId, { title: 'Active Requirement' }),
+      mkRequirement(PROJECT_ID, reg._id as mongoose.Types.ObjectId, { title: 'Replaced Requirement', supersededAt: new Date() }),
+    ]);
+
+    const summary = await projectRequirementsToModel({ projectId: PROJECT_ID });
+    expect(summary.elementIds).toHaveLength(1);
+    const rows = (runCypherMock.mock.calls[1][1] as { rows: Array<{ name: string }> }).rows;
+    expect(rows.map((r) => r.name)).toEqual(['Active Requirement']);
+  });
+
+  it('skips a superseded requirement even when its id is requested explicitly', async () => {
+    mockEdgeCounts();
+    const reg = await Regulation.create(mkRegulation(PROJECT_ID, 'nis2'));
+    const [replaced] = await ComplianceRequirement.create([
+      mkRequirement(PROJECT_ID, reg._id as mongoose.Types.ObjectId, { title: 'Replaced Requirement', supersededAt: new Date() }),
+    ]);
+
+    const summary = await projectRequirementsToModel({ projectId: PROJECT_ID, requirementIds: [String(replaced._id)] });
+    expect(summary.elementIds).toHaveLength(0);
+    expect(runCypherMock).not.toHaveBeenCalled();
+  });
+
   it('filters by requirementIds when provided', async () => {
     mockEdgeCounts();
     const reg = await Regulation.create(mkRegulation(PROJECT_ID, 'lksg'));

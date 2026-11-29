@@ -15,6 +15,8 @@
  *
  * Legacy-Requirements (REQGEN, ohne `chain`) erscheinen GETRENNT
  * (`withoutClauseAnchor`) — nie rückwirkend interpretiert (ADR-0008).
+ * Ersetzte Anforderungen (`supersededAt`, Neu-Ableitung THE-847) bleiben in
+ * beide Richtungen außen vor (THE-862) — sonst zählt eine Klausel doppelt.
  * REIN LESEND — die einzige Schreib-Operation des Tickets ist der
  * explizite chainDrift-Pass.
  */
@@ -22,6 +24,7 @@ import mongoose from 'mongoose';
 import type { Deadline, RequirementGates } from '@thearchitect/shared';
 import { ComplianceRequirement } from '../models/ComplianceRequirement';
 import { StakeholderRequirement } from '../models/StakeholderRequirement';
+import { ACTIVE_REQUIREMENT_FILTER } from './activeRequirement';
 
 export interface ForwardClause {
   contentId: string;
@@ -45,7 +48,7 @@ export interface ForwardTraceResult {
 export async function forwardTrace(
   projectId: mongoose.Types.ObjectId | string,
 ): Promise<ForwardTraceResult> {
-  const reqs = await ComplianceRequirement.find({ projectId }).lean();
+  const reqs = await ComplianceRequirement.find({ projectId, ...ACTIVE_REQUIREMENT_FILTER }).lean();
 
   const legacy = reqs.filter((r) => !r.chain);
   const chained = reqs.filter((r) => r.chain);
@@ -122,7 +125,11 @@ export async function backwardTrace(
   projectId: mongoose.Types.ObjectId | string,
   elementId: string,
 ): Promise<BackwardTraceResult> {
-  const reqs = await ComplianceRequirement.find({ projectId, linkedElementIds: elementId }).lean();
+  const reqs = await ComplianceRequirement.find({
+    projectId,
+    linkedElementIds: elementId,
+    ...ACTIVE_REQUIREMENT_FILTER,
+  }).lean();
 
   const strIds = reqs.filter((r) => r.chain).flatMap((r) => r.chain!.stakeholderRequirementIds);
   const strs = await StakeholderRequirement.find({ _id: { $in: strIds } })

@@ -29,6 +29,7 @@ import { MOTIVATION_SUB_Y } from '@thearchitect/shared';
 import { ComplianceRequirement } from '../models/ComplianceRequirement';
 import { Regulation } from '../models/Regulation';
 import { log } from '../config/logger';
+import { ACTIVE_REQUIREMENT_FILTER } from './activeRequirement';
 import mongoose from 'mongoose';
 
 // ─── Obligation classification (requirement vs constraint) ──────────
@@ -74,7 +75,8 @@ export async function projectRequirementsToModel(args: {
 }): Promise<ProjectionSummary> {
   const projectObjectId = new mongoose.Types.ObjectId(args.projectId);
 
-  const filter: Record<string, unknown> = { projectId: projectObjectId };
+  // THE-862: ersetzte Anforderungen (Neu-Ableitung) nie projizieren — auch nicht per Id.
+  const filter: Record<string, unknown> = { projectId: projectObjectId, ...ACTIVE_REQUIREMENT_FILTER };
   if (args.requirementIds && args.requirementIds.length > 0) {
     filter._id = { $in: args.requirementIds.map((id) => new mongoose.Types.ObjectId(id)) };
   }
