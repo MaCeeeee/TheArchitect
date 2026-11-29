@@ -21,7 +21,9 @@ export function audit(options: AuditOptions) {
           projectId: req.params.id || req.params.projectId,
           action: options.action,
           entityType: options.entityType,
-          entityId: options.getEntityId?.(req) || req.params.eid || req.params.cid || '',
+          // Element routes name their parameter :elementId (THE-834); without it update_element
+          // and delete_element were written with an empty entityId.
+          entityId: options.getEntityId?.(req) || req.params.elementId || req.params.eid || req.params.cid || '',
           before: options.getBefore?.(req) || {},
           after: options.getAfter?.(req, body) || {},
           ip: req.ip || req.socket.remoteAddress || '',
