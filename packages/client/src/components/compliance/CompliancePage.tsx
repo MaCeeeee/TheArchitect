@@ -4,6 +4,7 @@ import { ArrowLeft } from 'lucide-react';
 import ComplianceSidebar, { SECTIONS, GROUPS, SUBJECTS } from './ComplianceSidebar';
 import ConformanceHub from './ConformanceHub';
 import PipelineStepper from './PipelineStepper';
+import { RequirementStageCounter } from './RequirementStageCounter';
 import AssessWorkflow from './AssessWorkflow';
 import { useComplianceStore } from '../../stores/complianceStore';
 import { CompliancePipelineWizard } from '../copilot/CompliancePipelineWizard';
@@ -124,6 +125,11 @@ export default function CompliancePage() {
 
           {/* Pipeline Stepper — visible on compliance pipeline sections */}
           {showStepper && <PipelineStepper />}
+          {showStepper && requirementStageEnabled && activeSection !== 'requirements' && (
+            <div className="mb-6 -mt-2">
+              <RequirementStageCounter projectId={projectId} variant="compact" />
+            </div>
+          )}
 
           {/* Conformance Hub — entry router (ADR-0003) */}
           {activeSection === 'hub' && <ConformanceHub />}

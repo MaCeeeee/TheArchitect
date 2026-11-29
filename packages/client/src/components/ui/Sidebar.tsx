@@ -32,6 +32,7 @@ import AICopilot from '../copilot/AICopilot';
 import RoadmapPanel from '../analytics/RoadmapPanel';
 import CriticalHotspotsWidget from './CriticalHotspotsWidget';
 import PhaseBar from './PhaseBar';
+import { RequirementStageCounter } from '../compliance/RequirementStageCounter';
 import PhaseTransition from './PhaseTransition';
 import { getVisibleTabs } from '../../utils/phaseVisibility';
 import { ARCHITECTURE_LAYERS, LAYER_Y } from '@thearchitect/shared/src/constants/togaf.constants';
@@ -562,6 +563,7 @@ function CompliancePanel() {
                 <p className="text-xs text-[var(--text-tertiary)]">No compliance data yet. Upload a standard to begin.</p>
               </div>
             )}
+            {projectId && <RequirementStageCounter projectId={projectId} variant="compact" />}
             {projectId && (
               <button
                 onClick={() => navigate(`/project/${projectId}/compliance/pipeline`)}

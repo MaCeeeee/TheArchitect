@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Outlet } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Outlet, useNavigate } from 'react-router-dom';
 import Toolbar from './Toolbar';
 import Sidebar from './Sidebar';
 import BreadcrumbBar from './BreadcrumbBar';
@@ -17,6 +17,7 @@ import LiveMappingModal from '../compliance/LiveMappingModal';
 import RequirementsGeneratorModal from '../compliance/RequirementsGeneratorModal';
 import { useUIStore } from '../../stores/uiStore';
 import { useArchitectureStore } from '../../stores/architectureStore';
+import { useComplianceStore } from '../../stores/complianceStore';
 
 export default function MainLayout() {
   const isSidebarOpen = useUIStore((s) => s.isSidebarOpen);
@@ -33,6 +34,15 @@ export default function MainLayout() {
   const [showPatternLibrary, setShowPatternLibrary] = useState(false);
   const [showLiveMapping, setShowLiveMapping] = useState(false);
   const [showRequirementsGenerator, setShowRequirementsGenerator] = useState(false);
+  const navigate = useNavigate();
+  const requirementStageEnabled = useComplianceStore((s) => s.requirementStageEnabled);
+
+  // The flag is global in the store, not per project: reset it before loading
+  // the new project's value so project A's flag never shows for project B.
+  useEffect(() => {
+    useComplianceStore.setState({ requirementStageEnabled: false });
+    if (projectId) void useComplianceStore.getState().loadRequirementStageAvailability(projectId);
+  }, [projectId]);
 
   return (
     <div className="flex h-screen w-screen overflow-hidden bg-[var(--surface-base)]">
@@ -50,7 +60,14 @@ export default function MainLayout() {
           onOpenRedundancyPanel={projectId ? () => setShowRedundancyPanel(true) : undefined}
           onOpenPatternLibrary={() => setShowPatternLibrary(true)}
           onOpenLiveMapping={projectId ? () => setShowLiveMapping(true) : undefined}
-          onOpenRequirementsGenerator={projectId ? () => setShowRequirementsGenerator(true) : undefined}
+          onOpenRequirementsGenerator={
+            projectId
+              ? () =>
+                  requirementStageEnabled
+                    ? navigate(`/project/${projectId}/compliance/requirements`)
+                    : setShowRequirementsGenerator(true)
+              : undefined
+          }
         />
         <BreadcrumbBar />
         <main className="flex-1 relative overflow-hidden">

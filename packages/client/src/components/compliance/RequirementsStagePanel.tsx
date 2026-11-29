@@ -20,6 +20,7 @@ import {
 import { useComplianceStore } from '../../stores/complianceStore';
 import { useArchitectureStore } from '../../stores/architectureStore';
 import { ChainCandidateReview } from './ChainCandidateReview';
+import { RequirementStageCounter } from './RequirementStageCounter';
 import type { EditableRequirement } from './requirementCandidateUi';
 import RequirementsGeneratorModal from './RequirementsGeneratorModal';
 
@@ -451,6 +452,8 @@ export default function RequirementsStagePanel() {
           </button>
         </div>
       </div>
+
+      {projectId && normId && <RequirementStageCounter projectId={projectId} normId={normId} variant="full" />}
 
       {batchRunning && progress && (
         <div className="flex items-center gap-3 rounded border border-[#334155] bg-[#1e293b] px-3 py-2 text-xs">
