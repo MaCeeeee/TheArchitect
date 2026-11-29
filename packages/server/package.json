@@ -57,6 +57,7 @@
     "reqtrace:objects": "ts-node src/scripts/reqtrace-objects.ts",
     "reqtrace:capability": "ts-node src/scripts/reqtrace-capability-eval.ts",
     "credentials:reencrypt": "ts-node src/scripts/reencrypt-credentials.ts",
+    "mfa:seal": "ts-node src/scripts/seal-mfa-secrets.ts",
     "reqtrace:object-catalog": "ts-node src/scripts/reqtrace-object-catalog.ts",
     "reqtrace:article": "ts-node src/scripts/reqtrace-article-eval.ts",
     "the551:layers": "ts-node src/scripts/the551-layer-derivability.ts",

@@ -13,6 +13,7 @@ import {
   verifyMfaPendingToken,
   verifyRefreshToken,
 } from '../middleware/auth.middleware';
+import { sealMfaSecret, openMfaSecret } from '../models/mfaSecret';
 import { rateLimit } from '../middleware/rateLimit.middleware';
 // Security-Audit H12 (Review): MFA verwalten nur aus einer interaktiven
 // Sitzung — ein API-Key darf das zweite Faktor-Geheimnis nie ersetzen.
@@ -321,7 +322,8 @@ router.post('/mfa/verify', authLimiter, async (req: Request, res: Response) => {
       return res.status(401).json({ error: 'User not found' });
     }
 
-    const isValid = isTotpCodeValid(code, user.mfaSecret);
+    // THE-858: versiegelt abgelegt; unlesbar → wirft → 500 ohne Tokens.
+    const isValid = isTotpCodeValid(code, openMfaSecret(user.mfaSecret));
     if (!isValid) {
       await createAuditEntry({
         userId: user._id.toString(),
@@ -373,8 +375,10 @@ router.post('/mfa/setup', authenticate, requireInteractiveAuth, async (req: Requ
     const otpauth = generateURI({ issuer: 'TheArchitect EA', label: user.email, secret });
     const qrCode = await QRCode.toDataURL(otpauth);
 
-    // Store secret temporarily (not enabled until confirmed)
-    user.mfaSecret = secret;
+    // Store secret temporarily (not enabled until confirmed) — sealed at rest
+    // (THE-858). The plaintext leaves the server exactly once: in this
+    // response, for the authenticator app.
+    user.mfaSecret = sealMfaSecret(secret);
     await user.save();
 
     res.json({ secret, qrCode, otpauth });
@@ -393,7 +397,7 @@ router.post('/mfa/confirm', authenticate, requireInteractiveAuth, async (req: Re
       return res.status(400).json({ error: 'MFA setup not initiated' });
     }
 
-    const isValid = isTotpCodeValid(code, user.mfaSecret);
+    const isValid = isTotpCodeValid(code, openMfaSecret(user.mfaSecret));
     if (!isValid) {
       return res.status(400).json({ error: 'Invalid verification code' });
     }
