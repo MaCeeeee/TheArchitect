@@ -23,6 +23,7 @@ import LegalApplicabilityCheck from './LegalApplicabilityCheck';
 import AuditBundleButton from './AuditBundleButton';
 import SharedMeasuresPanel from './SharedMeasuresPanel';
 import ClauseCoveragePanel from './ClauseCoveragePanel';
+import RequirementsStagePanel from './RequirementsStagePanel';
 // Governance components
 import ComplianceDashboard from '../governance/ComplianceDashboard';
 import ApprovalWorkflow from '../governance/ApprovalWorkflow';
@@ -32,7 +33,7 @@ import CertificationQueue from '../governance/CertificationQueue';
 
 // Sections that belong to the compliance pipeline (show stepper)
 const PIPELINE_SECTIONS = new Set([
-  'pipeline', 'portfolio', 'standards', 'matrix', 'remediate', 'policies', 'roadmap', 'elements', 'progress', 'audit',
+  'pipeline', 'portfolio', 'standards', 'requirements', 'matrix', 'remediate', 'policies', 'roadmap', 'elements', 'progress', 'audit',
 ]);
 
 // AC-5 (ADR-0003): every view states subject + norm explicitly in its header.
@@ -76,6 +77,11 @@ export default function CompliancePage() {
   const [matrixSectionIds, setMatrixSectionIds] = useState<string[]>([]);
   const [matrixAutoSuggest, setMatrixAutoSuggest] = useState(false);
   const pipelineStates = useComplianceStore((s) => s.pipelineStates);
+  const loadRequirementStageAvailability = useComplianceStore((s) => s.loadRequirementStageAvailability);
+
+  useEffect(() => {
+    if (projectId) void loadRequirementStageAvailability(projectId);
+  }, [projectId, loadRequirementStageAvailability]);
 
   // Auto-select first standard when navigating directly to matrix without prior selection.
   // THE-390 P4b: prefer the canonical normId — for corpus norms `standardId` is
@@ -158,6 +164,8 @@ export default function CompliancePage() {
               <RegulationsPanel />
             </>
           )}
+
+          {activeSection === 'requirements' && <RequirementsStagePanel />}
 
           {activeSection === 'matrix' && matrixStandardId && (
             <ComplianceMatrix

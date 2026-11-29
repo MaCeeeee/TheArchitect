@@ -742,7 +742,8 @@ export const requirementsAPI = {
 
   // Confirm: persist user-curated requirements (createdBy=human, explainability preserved)
   confirm: (projectId: string, body: {
-    regulationId: string;
+    /** Optional since THE-848: the stage view confirms by normId + sectionEId. */
+    regulationId?: string;
     /** THE-570: Korpus-Anker — ohne ihn findet der Klausel-Drift die Anforderung nicht. */
     normId?: string;
     sectionEId?: string;

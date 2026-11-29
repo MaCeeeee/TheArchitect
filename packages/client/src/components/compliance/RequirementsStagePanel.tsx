@@ -1,0 +1,571 @@
+/**
+ * RequirementsStagePanel — the "Requirements" pipeline view (THE-848).
+ * The architect derives the ISO requirement chain per section of a standard
+ * (single or batch), reviews and confirms candidates, or marks a section
+ * "no obligation" / "reject all".
+ */
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useParams } from 'react-router-dom';
+import toast from 'react-hot-toast';
+import { Loader2, Play, Square, ClipboardPaste, Check } from 'lucide-react';
+import { toNormWorkId } from '@thearchitect/shared';
+import type { StageSectionView } from '@thearchitect/shared';
+import {
+  requirementStageAPI,
+  requirementsAPI,
+  normsAPI,
+  type ChainStats,
+  type RequirementCandidate,
+} from '../../services/api';
+import { useComplianceStore } from '../../stores/complianceStore';
+import { useArchitectureStore } from '../../stores/architectureStore';
+import { ChainCandidateReview } from './ChainCandidateReview';
+import type { EditableRequirement } from './requirementCandidateUi';
+import RequirementsGeneratorModal from './RequirementsGeneratorModal';
+
+/** Above this many clauses a batch needs an explicit second confirmation. */
+export const REQUIREMENT_BATCH_CLAUSE_CAP = 200;
+/** The server accepts 1..20 requirements per confirm call. */
+const CONFIRM_CHUNK_SIZE = 20;
+const DEFAULT_RETRY_AFTER_SECONDS = 60;
+
+export function estimateAiCalls(clauseCount: number): { min: number; typical: number } {
+  return { min: clauseCount, typical: clauseCount * 2 };
+}
+
+interface HttpErrorLike {
+  response?: { status?: number; data?: { error?: string; retryAfter?: number } };
+  message?: string;
+}
+
+function httpStatus(err: unknown): number | undefined {
+  return (err as HttpErrorLike).response?.status;
+}
+
+function errorMessage(err: unknown): string {
+  const e = err as HttpErrorLike;
+  return e.response?.data?.error || (err instanceof Error ? err.message : 'Unknown error');
+}
+
+const realSleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+export async function runDerivationBatch(args: {
+  sections: StageSectionView[];
+  derive: (eId: string) => Promise<void>;
+  signal: AbortSignal;
+  onProgress: (done: number, total: number, eId: string, error?: string) => void;
+  sleep?: (ms: number) => Promise<void>;
+}): Promise<{
+  completed: string[];
+  failed: Array<{ eId: string; error: string }>;
+  stoppedBy?: 'abort' | 'rate_limit';
+}> {
+  const { sections, derive, signal, onProgress } = args;
+  const sleep = args.sleep ?? realSleep;
+  const completed: string[] = [];
+  const failed: Array<{ eId: string; error: string }> = [];
+  const total = sections.length;
+  let done = 0;
+
+  for (const section of sections) {
+    if (signal.aborted) return { completed, failed, stoppedBy: 'abort' };
+    const { eId } = section;
+    try {
+      try {
+        await derive(eId);
+      } catch (err) {
+        if (httpStatus(err) !== 429) throw err;
+        const retryAfter = (err as HttpErrorLike).response?.data?.retryAfter ?? DEFAULT_RETRY_AFTER_SECONDS;
+        await sleep(retryAfter * 1000);
+        if (signal.aborted) return { completed, failed, stoppedBy: 'abort' };
+        await derive(eId);
+      }
+      completed.push(eId);
+      done += 1;
+      onProgress(done, total, eId);
+    } catch (err) {
+      if (httpStatus(err) === 429) return { completed, failed, stoppedBy: 'rate_limit' };
+      const error = errorMessage(err);
+      failed.push({ eId, error });
+      done += 1;
+      onProgress(done, total, eId, error);
+    }
+  }
+  return { completed, failed };
+}
+
+// ─── Presentation helpers ───────────────────────────────────────────────────
+
+function StatusBadge({ section }: { section: StageSectionView }) {
+  const d = section.derivation;
+  let label = 'Not derived';
+  let cls = 'bg-[#334155] text-[#94a3b8]';
+  if (d?.status === 'preview_open') {
+    label = 'Proposal open';
+    cls = 'bg-amber-500/20 text-amber-300';
+  } else if (d?.status === 'confirmed') {
+    label = `Confirmed (${d.requirementCount})`;
+    cls = 'bg-emerald-500/20 text-emerald-300';
+  } else if (d?.status === 'no_obligation_confirmed') {
+    label = 'No obligation';
+    cls = 'bg-sky-500/20 text-sky-300';
+  } else if (d?.status === 'all_rejected') {
+    label = 'All rejected';
+    cls = 'bg-rose-500/20 text-rose-300';
+  }
+  return <span className={`rounded px-2 py-0.5 text-[11px] font-medium ${cls}`}>{label}</span>;
+}
+
+interface DerivedResult {
+  requirements: RequirementCandidate[];
+  chainStats: ChainStats | null;
+  durationMs: number;
+}
+
+interface BatchDialogState {
+  targets: StageSectionView[];
+  openProposals: StageSectionView[];
+}
+
+export default function RequirementsStagePanel() {
+  const { projectId } = useParams<{ projectId: string }>();
+  const pipelineStates = useComplianceStore((s) => s.pipelineStates);
+  const loadPipelineStatus = useComplianceStore((s) => s.loadPipelineStatus);
+  const portfolioOverview = useComplianceStore((s) => s.portfolioOverview);
+  const loadPortfolio = useComplianceStore((s) => s.loadPortfolio);
+  const elements = useArchitectureStore((s) => s.elements);
+
+  const norms = useMemo(
+    () =>
+      pipelineStates.map((ps) => ({
+        normId: ps.normId ?? toNormWorkId(ps.standardId),
+        name:
+          portfolioOverview?.portfolio.find((p) => p.standardId === ps.standardId)?.standardName ??
+          (ps.normId ?? ps.standardId).replace(/^(corpus|upload):/, '').toUpperCase(),
+      })),
+    [pipelineStates, portfolioOverview],
+  );
+
+  // Display names come from the portfolio; load it once if it is not there yet.
+  useEffect(() => {
+    if (projectId && !portfolioOverview) void loadPortfolio(projectId);
+  }, [projectId, portfolioOverview, loadPortfolio]);
+  const [normId, setNormId] = useState<string>('');
+  const [sections, setSections] = useState<StageSectionView[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [busyEId, setBusyEId] = useState<string | null>(null);
+  const [results, setResults] = useState<Record<string, DerivedResult>>({});
+  const [reviewEId, setReviewEId] = useState<string | null>(null);
+  const [candidates, setCandidates] = useState<EditableRequirement[]>([]);
+  const [saving, setSaving] = useState(false);
+  const [batchDialog, setBatchDialog] = useState<BatchDialogState | null>(null);
+  const [includeOpenProposals, setIncludeOpenProposals] = useState(false);
+  const [capAccepted, setCapAccepted] = useState(false);
+  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
+  const [batchSummary, setBatchSummary] = useState<string | null>(null);
+  const [pasteOpen, setPasteOpen] = useState(false);
+  const abortRef = useRef<AbortController | null>(null);
+
+  // Default selection: first standard from the pipeline.
+  useEffect(() => {
+    if (!normId && norms.length > 0) setNormId(norms[0].normId);
+  }, [norms, normId]);
+
+  const loadSections = useCallback(async () => {
+    if (!projectId || !normId) return;
+    setLoading(true);
+    try {
+      const res = await requirementStageAPI.sections(projectId, normId);
+      setSections(res.data.data ?? []);
+    } catch (err) {
+      toast.error(`Could not load sections: ${errorMessage(err)}`);
+      setSections([]);
+    } finally {
+      setLoading(false);
+    }
+  }, [projectId, normId]);
+
+  useEffect(() => {
+    setResults({});
+    setReviewEId(null);
+    setCandidates([]);
+    void loadSections();
+  }, [loadSections]);
+
+  const deriveSection = useCallback(
+    async (eId: string): Promise<DerivedResult> => {
+      if (!projectId) throw new Error('No project context');
+      const t0 = performance.now();
+      const res = await requirementsAPI.generate(projectId, { normId, sectionEId: eId });
+      const data = res.data?.data;
+      const result: DerivedResult = {
+        requirements: data?.requirements ?? [],
+        chainStats: data?.chainStats ?? null,
+        durationMs: Math.round(performance.now() - t0),
+      };
+      setResults((prev) => ({ ...prev, [eId]: result }));
+      return result;
+    },
+    [projectId, normId],
+  );
+
+  const openReview = useCallback((eId: string, result: DerivedResult) => {
+    setReviewEId(eId);
+    setCandidates(
+      result.requirements.map((r, i) => ({ ...r, _localId: `${eId}-${Date.now()}-${i}`, _selected: true })),
+    );
+  }, []);
+
+  const handleDerive = useCallback(
+    async (eId: string) => {
+      setBusyEId(eId);
+      try {
+        const result = await deriveSection(eId);
+        openReview(eId, result);
+        if (result.requirements.length === 0) toast('No actionable requirements identified', { icon: 'ℹ️' });
+        await loadSections();
+      } catch (err) {
+        const status = httpStatus(err);
+        if (status === 429) {
+          const wait = (err as HttpErrorLike).response?.data?.retryAfter ?? DEFAULT_RETRY_AFTER_SECONDS;
+          toast.error(`Too many requests. Try again in ${wait} seconds.`);
+        } else {
+          toast.error(`Derivation failed: ${errorMessage(err)}`);
+        }
+      } finally {
+        setBusyEId(null);
+      }
+    },
+    [deriveSection, openReview, loadSections],
+  );
+
+  // ─── Batch ────────────────────────────────────────────────────────────────
+
+  const startBatchDialog = useCallback(() => {
+    setIncludeOpenProposals(false);
+    setCapAccepted(false);
+    setBatchDialog({
+      targets: sections.filter((s) => s.derivation === null),
+      openProposals: sections.filter((s) => s.derivation?.status === 'preview_open'),
+    });
+  }, [sections]);
+
+  const batchTargets = useMemo(
+    () => (batchDialog ? [...batchDialog.targets, ...(includeOpenProposals ? batchDialog.openProposals : [])] : []),
+    [batchDialog, includeOpenProposals],
+  );
+  const batchClauses = batchTargets.reduce((sum, s) => sum + s.clauseCount, 0);
+  const batchEstimate = estimateAiCalls(batchClauses);
+  const overCap = batchClauses > REQUIREMENT_BATCH_CLAUSE_CAP;
+
+  const runBatch = useCallback(async () => {
+    if (!batchDialog) return;
+    const targets = batchTargets;
+    const controller = new AbortController();
+    abortRef.current = controller;
+    setBatchDialog(null);
+    setBatchSummary(null);
+    setProgress({ done: 0, total: targets.length });
+    const outcome = await runDerivationBatch({
+      sections: targets,
+      derive: async (eId) => {
+        await deriveSection(eId);
+      },
+      signal: controller.signal,
+      onProgress: (done, total) => setProgress({ done, total }),
+    });
+    abortRef.current = null;
+    setProgress(null);
+    const parts = [`${outcome.completed.length} derived`];
+    if (outcome.failed.length > 0) parts.push(`${outcome.failed.length} failed`);
+    if (outcome.stoppedBy === 'rate_limit') parts.push('stopped: rate limit reached, try again later');
+    if (outcome.stoppedBy === 'abort') parts.push('cancelled');
+    setBatchSummary(parts.join(' · '));
+    await loadSections();
+  }, [batchDialog, batchTargets, deriveSection, loadSections]);
+
+  // ─── Review handlers ──────────────────────────────────────────────────────
+
+  const updateField = useCallback(
+    <K extends keyof EditableRequirement>(localId: string, field: K, value: EditableRequirement[K]) => {
+      setCandidates((prev) => prev.map((r) => (r._localId === localId ? { ...r, [field]: value } : r)));
+    },
+    [],
+  );
+  const removeOne = useCallback((localId: string) => {
+    setCandidates((prev) => prev.filter((r) => r._localId !== localId));
+  }, []);
+  const toggleSelect = useCallback((localId: string) => {
+    setCandidates((prev) => prev.map((r) => (r._localId === localId ? { ...r, _selected: !r._selected } : r)));
+  }, []);
+  const toggleSelectAll = useCallback(() => {
+    setCandidates((prev) => {
+      const allSelected = prev.every((r) => r._selected);
+      return prev.map((r) => ({ ...r, _selected: !allSelected }));
+    });
+  }, []);
+  const elementById = useCallback((id: string) => elements.find((el) => el.id === id), [elements]);
+
+  const afterDecision = useCallback(async () => {
+    setReviewEId(null);
+    setCandidates([]);
+    if (projectId) await loadPipelineStatus(projectId);
+    await loadSections();
+  }, [projectId, loadPipelineStatus, loadSections]);
+
+  const handleConfirm = useCallback(async () => {
+    if (!projectId || !reviewEId) return;
+    const chosen = candidates.filter((r) => r._selected);
+    if (chosen.length === 0) {
+      toast.error('Select at least one requirement');
+      return;
+    }
+    for (const r of chosen) {
+      if (r.title.trim().length < 5) return void toast.error(`Title too short: "${r.title}"`);
+      if (r.description.trim().length < 5) return void toast.error(`Description too short for "${r.title}"`);
+    }
+    setSaving(true);
+    try {
+      const sec = await normsAPI.getSection(projectId, normId, reviewEId);
+      const sourceParagraph = sec.data.data.text.slice(0, 5000);
+      const payload = chosen.map((r) => ({
+        title: r.title.trim(),
+        description: r.description.trim(),
+        priority: r.priority,
+        linkedElementIds: r.linkedElementIds,
+        extractionConfidence: r.extractionConfidence,
+        extractionRationale: r.extractionRationale,
+        mappingConfidence: r.mappingConfidence,
+        mappingRationale: r.mappingRationale,
+        ...(r.chain ? { chain: r.chain } : {}),
+      }));
+      // The server accepts 1..20 per call and keeps earlier chunks active (R1).
+      for (let i = 0; i < payload.length; i += CONFIRM_CHUNK_SIZE) {
+        await requirementsAPI.confirm(projectId, {
+          normId,
+          sectionEId: reviewEId,
+          sourceParagraph,
+          requirements: payload.slice(i, i + CONFIRM_CHUNK_SIZE),
+        });
+      }
+      toast.success(`${chosen.length} requirement${chosen.length === 1 ? '' : 's'} confirmed`);
+      await afterDecision();
+    } catch (err) {
+      toast.error(`Confirm failed: ${errorMessage(err)}`);
+    } finally {
+      setSaving(false);
+    }
+  }, [projectId, reviewEId, candidates, normId, afterDecision]);
+
+  const handleDecide = useCallback(
+    async (decision: 'no_obligation' | 'all_rejected') => {
+      if (!projectId || !reviewEId) return;
+      setSaving(true);
+      try {
+        await requirementStageAPI.decide(projectId, { normId, sectionEId: reviewEId, decision });
+        toast.success(decision === 'no_obligation' ? 'Marked as no obligation' : 'All candidates rejected');
+        await afterDecision();
+      } catch (err) {
+        toast.error(`Decision failed: ${errorMessage(err)}`);
+      } finally {
+        setSaving(false);
+      }
+    },
+    [projectId, reviewEId, normId, afterDecision],
+  );
+
+  const reviewSection = sections.find((s) => s.eId === reviewEId) ?? null;
+  const reviewResult = reviewEId ? results[reviewEId] : undefined;
+  const selectedCount = candidates.filter((r) => r._selected).length;
+  const batchRunning = progress !== null;
+  const openCount = sections.filter((s) => s.derivation === null).length;
+
+  if (norms.length === 0) {
+    return (
+      <div className="py-12 text-center text-sm text-[#94a3b8]">
+        No standard in the pipeline yet. Add one in the Standards section first.
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4 text-[#e2e8f0]">
+      <div className="flex flex-wrap items-center gap-3">
+        <label className="text-xs text-[#94a3b8]" htmlFor="req-stage-norm">Standard</label>
+        <select
+          id="req-stage-norm"
+          value={normId}
+          onChange={(e) => setNormId(e.target.value)}
+          className="rounded border border-[#334155] bg-[#0f172a] px-2 py-1 text-sm"
+        >
+          {norms.map((n) => (
+            <option key={n.normId} value={n.normId}>{n.name}</option>
+          ))}
+        </select>
+        <div className="ml-auto flex gap-2">
+          <button
+            onClick={() => setPasteOpen(true)}
+            className="flex items-center gap-1.5 rounded border border-[#334155] px-3 py-1.5 text-xs hover:bg-[#1e293b]"
+          >
+            <ClipboardPaste size={14} /> Paste a single paragraph
+          </button>
+          <button
+            onClick={startBatchDialog}
+            disabled={batchRunning || loading || sections.length === 0}
+            className="flex items-center gap-1.5 rounded bg-[#7c3aed] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#6d28d9] disabled:opacity-50"
+          >
+            <Play size={14} /> Derive all open sections
+          </button>
+        </div>
+      </div>
+
+      {batchRunning && progress && (
+        <div className="flex items-center gap-3 rounded border border-[#334155] bg-[#1e293b] px-3 py-2 text-xs">
+          <Loader2 size={14} className="animate-spin" />
+          <span>Deriving {progress.done} / {progress.total}</span>
+          <button
+            onClick={() => abortRef.current?.abort()}
+            className="ml-auto flex items-center gap-1 rounded border border-[#334155] px-2 py-1 hover:bg-[#0f172a]"
+          >
+            <Square size={12} /> Cancel
+          </button>
+        </div>
+      )}
+      {batchSummary && (
+        <div className="rounded border border-[#334155] bg-[#1e293b] px-3 py-2 text-xs">{batchSummary}</div>
+      )}
+
+      {loading ? (
+        <div className="flex items-center gap-2 text-sm text-[#94a3b8]"><Loader2 size={14} className="animate-spin" /> Loading sections...</div>
+      ) : (
+        <table className="w-full text-left text-sm">
+          <thead className="text-[11px] uppercase tracking-wider text-[#94a3b8]">
+            <tr>
+              <th className="py-2 pr-3">Section</th>
+              <th className="py-2 pr-3">Status</th>
+              <th className="py-2 pr-3">Clauses</th>
+              <th className="py-2 text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {sections.map((s) => {
+              const cached = results[s.eId];
+              return (
+                <tr key={s.eId} className="border-t border-[#334155]">
+                  <td className="py-2 pr-3">
+                    <span className="text-[#94a3b8]">{s.number}</span> {s.title}
+                  </td>
+                  <td className="py-2 pr-3"><StatusBadge section={s} /></td>
+                  <td className="py-2 pr-3">{s.clauseCount}</td>
+                  <td className="py-2 text-right space-x-2">
+                    {cached && s.derivation?.status === 'preview_open' && (
+                      <button
+                        onClick={() => openReview(s.eId, cached)}
+                        className="rounded border border-[#334155] px-2 py-1 text-xs hover:bg-[#1e293b]"
+                      >
+                        Review
+                      </button>
+                    )}
+                    <button
+                      onClick={() => void handleDerive(s.eId)}
+                      disabled={busyEId !== null || batchRunning}
+                      className="rounded bg-[#7c3aed]/20 px-2 py-1 text-xs text-[#a78bfa] hover:bg-[#7c3aed]/30 disabled:opacity-50"
+                    >
+                      {busyEId === s.eId ? 'Deriving...' : 'Derive'}
+                    </button>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      )}
+
+      {reviewSection && reviewResult && (
+        <section className="space-y-3 rounded border border-[#334155] bg-[#0f172a] p-4">
+          <h3 className="text-sm font-semibold">
+            Review: {reviewSection.number} {reviewSection.title}
+          </h3>
+          <ChainCandidateReview
+            candidates={candidates}
+            chainStats={reviewResult.chainStats}
+            durationMs={reviewResult.durationMs}
+            elementById={elementById}
+            onUpdateField={updateField}
+            onRemove={removeOne}
+            onToggleSelect={toggleSelect}
+            onToggleSelectAll={toggleSelectAll}
+          />
+          <div className="flex flex-wrap gap-2">
+            <button
+              onClick={() => void handleConfirm()}
+              disabled={saving || selectedCount === 0}
+              className="flex items-center gap-1.5 rounded bg-[#7c3aed] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#6d28d9] disabled:opacity-50"
+            >
+              <Check size={14} /> Confirm selected ({selectedCount})
+            </button>
+            <button
+              onClick={() => void handleDecide('no_obligation')}
+              disabled={saving}
+              className="rounded border border-[#334155] px-3 py-1.5 text-xs hover:bg-[#1e293b] disabled:opacity-50"
+            >
+              No obligation
+            </button>
+            <button
+              onClick={() => void handleDecide('all_rejected')}
+              disabled={saving}
+              className="rounded border border-[#334155] px-3 py-1.5 text-xs hover:bg-[#1e293b] disabled:opacity-50"
+            >
+              Reject all
+            </button>
+          </div>
+        </section>
+      )}
+
+      {batchDialog && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60" role="dialog" aria-label="Derive all open sections">
+          <div className="w-full max-w-md space-y-3 rounded border border-[#334155] bg-[#0f172a] p-5 text-sm">
+            <h3 className="font-semibold">Derive all open sections</h3>
+            <p>
+              {batchTargets.length} section{batchTargets.length === 1 ? '' : 's'}, {batchClauses} clauses.
+              Estimated AI calls: at least {batchEstimate.min}, typically {batchEstimate.typical}.
+            </p>
+            {batchDialog.openProposals.length > 0 && (
+              <label className="flex items-start gap-2 text-xs">
+                <input
+                  type="checkbox"
+                  checked={includeOpenProposals}
+                  onChange={(e) => setIncludeOpenProposals(e.target.checked)}
+                />
+                Also re-derive {batchDialog.openProposals.length} section{batchDialog.openProposals.length === 1 ? '' : 's'} with an open proposal (replaces the proposal)
+              </label>
+            )}
+            {overCap && (
+              <label className="flex items-start gap-2 rounded border border-amber-500/40 bg-amber-500/10 p-2 text-xs text-amber-200">
+                <input type="checkbox" checked={capAccepted} onChange={(e) => setCapAccepted(e.target.checked)} />
+                This batch has more than {REQUIREMENT_BATCH_CLAUSE_CAP} clauses. I confirm the higher AI usage.
+              </label>
+            )}
+            <div className="flex justify-end gap-2">
+              <button onClick={() => setBatchDialog(null)} className="rounded border border-[#334155] px-3 py-1.5 text-xs hover:bg-[#1e293b]">
+                Close
+              </button>
+              <button
+                onClick={() => void runBatch()}
+                disabled={batchTargets.length === 0 || (overCap && !capAccepted)}
+                className="rounded bg-[#7c3aed] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#6d28d9] disabled:opacity-50"
+              >
+                Start
+              </button>
+            </div>
+            {openCount === 0 && batchDialog.targets.length === 0 && (
+              <p className="text-xs text-[#94a3b8]">All sections have been derived already.</p>
+            )}
+          </div>
+        </div>
+      )}
+
+      <RequirementsGeneratorModal isOpen={pasteOpen} onClose={() => setPasteOpen(false)} />
+    </div>
+  );
+}
