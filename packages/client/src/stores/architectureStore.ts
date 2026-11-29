@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import toast from 'react-hot-toast';
 import { architectureAPI } from '../services/api';
 import { ARCHITECTURE_LAYERS, LAYER_Y, resolveElementY } from '@thearchitect/shared/src/constants/togaf.constants';
 import type { ArchitectureLayer, TOGAFDomain } from '@thearchitect/shared/src/types/architecture.types';
@@ -97,6 +98,13 @@ interface HistoryEntry {
   connections: Connection[];
 }
 
+const snapshot = (elements: ArchitectureElement[], connections: Connection[]): HistoryEntry => ({
+  elements: JSON.parse(JSON.stringify(elements)),
+  connections: JSON.parse(JSON.stringify(connections)),
+});
+
+const samePosition = (a: Position3D, b: Position3D) => a.x === b.x && a.y === b.y && a.z === b.z;
+
 interface ArchitectureState {
   projectId: string | null;
   projectName: string | null;
@@ -122,6 +130,12 @@ interface ArchitectureState {
   addElement: (element: ArchitectureElement) => void;
   addFromServer: (elements: ArchitectureElement[], connections: Connection[]) => void;
   updateElement: (id: string, changes: Partial<ArchitectureElement>) => void;
+  /**
+   * Moves an element as one undo step and saves the position (THE-832): one PUT.
+   * On failure the element goes back to `from`, the undo step is dropped and a toast says so.
+   * Resolves true when saved (or when there is no project to save to).
+   */
+  moveElement: (id: string, from: Position3D, to: Position3D) => Promise<boolean>;
   removeElement: (id: string) => void;
   selectElement: (id: string | null) => void;
   toggleSelectElement: (id: string) => void;
@@ -169,12 +183,11 @@ export const useArchitectureStore = create<ArchitectureState>((set, get) => ({
   canUndo: false,
   canRedo: false,
 
+  // history[0..historyIndex] are the states before the last changes; history[historyIndex + 1]
+  // (only after an undo) is the state undo left, history[historyIndex + 2] the one redo returns to.
   pushHistory: () => {
     const { elements, connections, history, historyIndex } = get();
-    const entry: HistoryEntry = {
-      elements: JSON.parse(JSON.stringify(elements)),
-      connections: JSON.parse(JSON.stringify(connections)),
-    };
+    const entry = snapshot(elements, connections);
     const newHistory = history.slice(0, historyIndex + 1);
     newHistory.push(entry);
     if (newHistory.length > MAX_HISTORY) newHistory.shift();
@@ -187,28 +200,31 @@ export const useArchitectureStore = create<ArchitectureState>((set, get) => ({
   },
 
   undo: () => {
-    const { historyIndex, history } = get();
-    if (historyIndex <= 0) return;
-    const prev = history[historyIndex - 1];
+    const { historyIndex, history, elements, connections } = get();
+    if (historyIndex < 0) return;
+    // At the newest step the present state is not in the list yet. Keep it, so redo can return.
+    const list = historyIndex === history.length - 1 ? [...history, snapshot(elements, connections)] : history;
+    const prev = list[historyIndex];
     set({
       elements: JSON.parse(JSON.stringify(prev.elements)),
       connections: JSON.parse(JSON.stringify(prev.connections)),
+      history: list,
       historyIndex: historyIndex - 1,
-      canUndo: historyIndex - 1 > 0,
+      canUndo: historyIndex - 1 >= 0,
       canRedo: true,
     });
   },
 
   redo: () => {
     const { historyIndex, history } = get();
-    if (historyIndex >= history.length - 1) return;
-    const next = history[historyIndex + 1];
+    const next = history[historyIndex + 2];
+    if (!next) return;
     set({
       elements: JSON.parse(JSON.stringify(next.elements)),
       connections: JSON.parse(JSON.stringify(next.connections)),
       historyIndex: historyIndex + 1,
       canUndo: true,
-      canRedo: historyIndex + 1 < history.length - 1,
+      canRedo: historyIndex + 3 <= history.length - 1,
     });
   },
 
@@ -253,6 +269,36 @@ export const useArchitectureStore = create<ArchitectureState>((set, get) => ({
       void import('./xrayStore').then(({ useXRayStore }) => {
         if (useXRayStore.getState().isActive) useXRayStore.getState().recompute();
       });
+    }
+  },
+  moveElement: async (id, from, to) => {
+    if (!get().elements.some((el) => el.id === id) || samePosition(from, to)) return true;
+    get().pushHistory();
+    const step = get().history[get().historyIndex];
+    const place = (p: Position3D) =>
+      set((state) => ({
+        elements: state.elements.map((el) => (el.id === id ? { ...el, position3D: { ...p } } : el)),
+      }));
+    place(to);
+    const projectId = get().projectId;
+    if (!projectId) return true;
+    try {
+      await architectureAPI.updateElement(projectId, id, { position3D: to });
+      return true;
+    } catch (err) {
+      if (import.meta.env.DEV) console.error('Failed to save position:', err);
+      // Back to the start, unless the element was changed again in the meantime.
+      const now = get().elements.find((el) => el.id === id);
+      if (now && samePosition(now.position3D, to)) place(from);
+      set((state) => {
+        const i = state.history.indexOf(step);
+        if (i < 0) return {};
+        const history = state.history.filter((_, k) => k !== i);
+        const historyIndex = state.historyIndex >= i ? state.historyIndex - 1 : state.historyIndex;
+        return { history, historyIndex, canUndo: historyIndex >= 0, canRedo: historyIndex + 2 <= history.length - 1 };
+      });
+      toast.error('Position not saved', { id: 'position-not-saved' });
+      return false;
     }
   },
   removeElement: (id) => {
