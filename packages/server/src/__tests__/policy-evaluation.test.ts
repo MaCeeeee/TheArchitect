@@ -4,7 +4,7 @@ import mongoose from 'mongoose';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 import { Policy, IPolicy } from '../models/Policy';
 import { PolicyViolation } from '../models/PolicyViolation';
-import { evaluateRule, elementMatchesScope, getFieldValue } from '../services/compliance.service';
+import { evaluateRule, evaluateRuleDetailed, elementMatchesScope, getFieldValue } from '../services/compliance.service';
 import { SEED_POLICIES } from '../data/seed-policies';
 
 // ─── Mock Neo4j + WebSocket (not available in test env) ───
@@ -366,6 +366,46 @@ describe('UC-GOV-001: Rule Evaluation Engine', () => {
       expect(evaluateRule('AB', 'regex', '^.{3,}$')).toBe(false);
       expect(evaluateRule('order-service', 'regex', '^[a-z-]+$')).toBe(true);
     });
+
+    // ── Härtung: Regex und Operatoren (fail-closed, kein ReDoS) ──────────
+    it('regex: an invalid pattern is non-compliant with an explicit error, never a throw', () => {
+      expect(() => evaluateRule('abc', 'regex', '([a-z]')).not.toThrow();
+      expect(evaluateRule('abc', 'regex', '([a-z]')).toBe(false);
+      const r = evaluateRuleDetailed('abc', 'regex', '([a-z]');
+      expect(r.compliant).toBe(false);
+      expect(r.error).toMatch(/invalid regex/i);
+    });
+
+    it('regex: a catastrophic pattern evaluates in linear time (no ReDoS)', () => {
+      const started = Date.now();
+      expect(evaluateRule('a'.repeat(26) + '!', 'regex', '^(a+)+$')).toBe(false); // nativ: Sekunden, exponentiell
+      expect(Date.now() - started).toBeLessThan(500);
+    });
+
+    it('regex: unsupported backtracking syntax (lookahead) is an evaluation error', () => {
+      const r = evaluateRuleDetailed('abc', 'regex', '(?=a)abc');
+      expect(r.compliant).toBe(false);
+      expect(r.error).toMatch(/invalid regex/i);
+    });
+
+    it('regex: a non-string pattern is an evaluation error', () => {
+      const r = evaluateRuleDetailed('abc', 'regex', 42);
+      expect(r).toEqual({ compliant: false, error: expect.stringMatching(/pattern must be a string/i) });
+    });
+
+    it('unknown operator fails closed with an explicit error', () => {
+      expect(evaluateRule('x', 'matches_somehow', 'x')).toBe(false);
+      expect(evaluateRuleDetailed('x', 'matches_somehow', 'x')).toEqual({
+        compliant: false,
+        error: expect.stringMatching(/unknown operator "matches_somehow"/i),
+      });
+    });
+
+    it('valid rules carry no error', () => {
+      expect(evaluateRuleDetailed('API Gateway', 'regex', '^.{3,}$')).toEqual({ compliant: true });
+      expect(evaluateRuleDetailed('AB', 'regex', '^.{3,}$')).toEqual({ compliant: false });
+      expect(evaluateRuleDetailed(3, 'gte', 2)).toEqual({ compliant: true });
+    });
   });
 
   describe('getFieldValue', () => {
@@ -460,6 +500,36 @@ describe('UC-GOV-001: evaluateElementPolicies', () => {
     expect(violations[0].policyId.toString()).toBe(policy._id.toString());
     expect(violations[0].message).toBe('Must not be critical risk');
     expect(violations[0].field).toBe('riskLevel');
+  });
+
+  it('a stored broken regex rule yields a visible evaluation-error violation and does not abort the other rules', async () => {
+    const policy = await Policy.create(createPolicyDoc({
+      name: 'Legacy Naming',
+      scope: { domains: [], elementTypes: [], layers: ['application'] },
+      rules: [
+        { field: 'name', operator: 'regex', value: '^.{3,}$', message: 'Name pattern' },
+        { field: 'riskLevel', operator: 'not_equals', value: 'critical', message: 'Must not be critical risk' },
+      ],
+    }));
+    // Altbestand: das Muster kam vor der Validierung in die DB.
+    await Policy.collection.updateOne({ _id: policy._id }, { $set: { 'rules.0.value': '([a-z]' } });
+
+    const elementId = 'elem-broken-regex';
+    mockRunCypher.mockResolvedValueOnce([
+      fakeNeo4jRecord({
+        id: elementId, name: 'Bad Element', type: 'application', layer: 'application', domain: 'IT',
+        maturity: { toNumber: () => 2 }, riskLevel: 'critical', status: 'current', description: 'd', metadata: null,
+      }),
+    ]);
+
+    await evaluateElementPolicies(PROJECT_ID.toString(), elementId, 'create');
+
+    const violations = await PolicyViolation.find({ elementId, status: 'open' }).sort({ field: 1 });
+    expect(violations).toHaveLength(2);
+    const broken = violations.find((v) => v.field === 'name')!;
+    expect(broken.message).toMatch(/could not be evaluated/i);
+    expect(broken.message).toMatch(/invalid regex/i);
+    expect(violations.find((v) => v.field === 'riskLevel')!.message).toBe('Must not be critical risk');
   });
 
   it('does NOT create violation when element is compliant', async () => {
