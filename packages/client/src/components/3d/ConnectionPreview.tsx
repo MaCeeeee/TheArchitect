@@ -7,6 +7,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useUIStore } from '../../stores/uiStore';
 import { useArchitectureStore } from '../../stores/architectureStore';
+import { livePosition } from './drag/dragPreview';
 
 const DASH_SIZE = 0.3;
 const GAP_SIZE = 0.15;
@@ -49,15 +50,12 @@ export default function ConnectionPreview() {
 
     lineRef.current.visible = true;
 
-    // Source position
-    const srcPos = new THREE.Vector3(
-      sourceEl.position3D.x,
-      sourceEl.position3D.y,
-      sourceEl.position3D.z
-    );
+    // Source position (the preview while the source is dragged, THE-835)
+    const live = livePosition(sourceEl);
+    const srcPos = new THREE.Vector3(live.x, live.y, live.z);
 
     // Raycast pointer to a horizontal plane at source Y
-    planeRef.current.set(new THREE.Vector3(0, 1, 0), -sourceEl.position3D.y);
+    planeRef.current.set(new THREE.Vector3(0, 1, 0), -live.y);
     raycaster.setFromCamera(pointer, camera);
     raycaster.ray.intersectPlane(planeRef.current, intersectPoint.current);
 

@@ -11,11 +11,12 @@
  *
  * Toggle via useComplianceStore.showComplianceGlow.
  */
-import { useEffect, useMemo, useRef } from 'react';
+import { memo, useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useComplianceStore } from '../../stores/complianceStore';
 import { useArchitectureStore } from '../../stores/architectureStore';
+import { livePosition, useDragPreview } from './drag/dragPreview';
 
 // ─── Coverage-Score Computation ────────────────────────────────
 // We rank each element into 4 tiers based on:
@@ -46,7 +47,8 @@ interface HaloProps {
   baseScale: number;
 }
 
-function PulsingHalo({ position, color, pulseSpeedHz, baseScale }: HaloProps) {
+// memo: during a drag only the dragged element's halo gets new props (THE-835).
+const PulsingHalo = memo(function PulsingHalo({ position, color, pulseSpeedHz, baseScale }: HaloProps) {
   const ref = useRef<THREE.Mesh>(null);
   const startTime = useRef<number>(performance.now());
 
@@ -73,7 +75,7 @@ function PulsingHalo({ position, color, pulseSpeedHz, baseScale }: HaloProps) {
       />
     </mesh>
   );
-}
+});
 
 // ─── Main Component ─────────────────────────────────────────────
 export function ComplianceGlow() {
@@ -115,6 +117,17 @@ export function ComplianceGlow() {
       .filter((h): h is NonNullable<typeof h> => h !== null);
   }, [showComplianceGlow, elements, mappingsByElement]);
 
+  // Halos follow a dragged element (THE-835). Subscribed only while the glow is on; only the
+  // dragged element's halo gets a new position, the others keep theirs.
+  const previewId = useDragPreview((s) => (showComplianceGlow ? s.elementId : null));
+  const previewPosition = useDragPreview((s) => (showComplianceGlow ? s.position : null));
+  const positionOf = (h: { id: string; position: [number, number, number] }): [number, number, number] => {
+    if (h.id !== previewId) return h.position;
+    const [x, y, z] = h.position;
+    const p = livePosition({ id: h.id, position3D: { x, y, z } }, { elementId: previewId, position: previewPosition });
+    return [p.x, p.y, p.z];
+  };
+
   if (!showComplianceGlow || halos.length === 0) return null;
 
   return (
@@ -122,7 +135,7 @@ export function ComplianceGlow() {
       {halos.map((h) => (
         <PulsingHalo
           key={h.id}
-          position={h.position}
+          position={positionOf(h)}
           color={h.color}
           pulseSpeedHz={h.pulseSpeedHz}
           baseScale={h.baseScale}

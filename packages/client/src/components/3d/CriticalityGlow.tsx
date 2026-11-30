@@ -1,8 +1,9 @@
-import { useMemo, useRef } from 'react';
+import { memo, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useCriticalityStore } from '../../stores/criticalityStore';
 import { useArchitectureStore } from '../../stores/architectureStore';
+import { livePosition, useDragPreview } from './drag/dragPreview';
 
 // Thresholds match the max-blend score model.
 const TIER_CRITICAL = 60;
@@ -23,7 +24,8 @@ interface HaloProps {
   baseScale: number;
 }
 
-function PulsingHalo({ position, color, pulseSpeedHz, baseScale }: HaloProps) {
+// memo: during a drag only the dragged element's halo gets new props (THE-835).
+const PulsingHalo = memo(function PulsingHalo({ position, color, pulseSpeedHz, baseScale }: HaloProps) {
   const ref = useRef<THREE.Mesh>(null);
   const startTime = useRef<number>(performance.now());
 
@@ -50,7 +52,7 @@ function PulsingHalo({ position, color, pulseSpeedHz, baseScale }: HaloProps) {
       />
     </mesh>
   );
-}
+});
 
 export function CriticalityGlow() {
   const scores = useCriticalityStore((s) => s.scores);
@@ -78,6 +80,17 @@ export function CriticalityGlow() {
       .filter((h): h is NonNullable<typeof h> => h !== null);
   }, [scores, elements, showGlow]);
 
+  // Halos follow a dragged element (THE-835). Subscribed only while the glow is on; only the
+  // dragged element's halo gets a new position, the others keep theirs.
+  const previewId = useDragPreview((s) => (showGlow ? s.elementId : null));
+  const previewPosition = useDragPreview((s) => (showGlow ? s.position : null));
+  const positionOf = (h: { id: string; position: [number, number, number] }): [number, number, number] => {
+    if (h.id !== previewId) return h.position;
+    const [x, y, z] = h.position;
+    const p = livePosition({ id: h.id, position3D: { x, y, z } }, { elementId: previewId, position: previewPosition });
+    return [p.x, p.y, p.z];
+  };
+
   if (halos.length === 0) return null;
 
   return (
@@ -85,7 +98,7 @@ export function CriticalityGlow() {
       {halos.map((h) => (
         <PulsingHalo
           key={h.id}
-          position={h.position}
+          position={positionOf(h)}
           color={h.color}
           pulseSpeedHz={h.pulseSpeedHz}
           baseScale={h.baseScale}

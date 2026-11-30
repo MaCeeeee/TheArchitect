@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { Trash2, Copy, Link, Eye, Edit3, GitBranch, Boxes } from 'lucide-react';
+import { Trash2, Copy, Link, Eye, Edit3, GitBranch, Boxes, LocateFixed } from 'lucide-react';
 import { useArchitectureStore } from '../../stores/architectureStore';
 import { useUIStore } from '../../stores/uiStore';
+import { useWorkspaceStore } from '../../stores/workspaceStore';
+import { needsRecall, recallPosition } from './drag/recallPosition';
 import SavePatternDialog from '../ui/SavePatternDialog';
 import { extractPattern, saveCustomPattern } from '../../utils/patternUtils';
 import toast from 'react-hot-toast';
@@ -15,6 +17,8 @@ export default function ContextMenu3D() {
   const connections = useArchitectureStore((s) => s.connections);
   const selectedElementIds = useArchitectureStore((s) => s.selectedElementIds);
   const addElement = useArchitectureStore((s) => s.addElement);
+  const moveElement = useArchitectureStore((s) => s.moveElement);
+  const workspaces = useWorkspaceStore((s) => s.workspaces);
   const ref = useRef<HTMLDivElement>(null);
   const [showSaveDialog, setShowSaveDialog] = useState(false);
 
@@ -48,6 +52,13 @@ export default function ContextMenu3D() {
     };
     addElement(newElement);
     selectElement(newElement.id);
+    closeContextMenu();
+  };
+
+  // THE-817: an element far outside the fence of its layer comes back to a free place in the core.
+  const farAway = needsRecall(element, elements, workspaces);
+  const handleRecall = () => {
+    void moveElement(element.id, { ...element.position3D }, recallPosition(element, elements, workspaces));
     closeContextMenu();
   };
 
@@ -92,6 +103,7 @@ export default function ContextMenu3D() {
       closeContextMenu();
     }},
     { icon: GitBranch, label: 'Show Dependencies', onClick: () => closeContextMenu() },
+    ...(farAway ? [{ icon: LocateFixed, label: 'Bring back to layer', onClick: handleRecall }] : []),
     ...(hasMultiSelect ? [
       { icon: Boxes, label: `Save Selection as Pattern (${selectedElementIds.size})`, onClick: () => setShowSaveDialog(true) },
     ] : []),

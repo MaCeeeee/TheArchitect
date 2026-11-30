@@ -13,6 +13,8 @@ import { computeRequirementCoverage } from '../../utils/coverageScore';
 import { getSensitivityColor } from './sensitivityColors';
 import { riskRingColor, RISK_RING_MATERIAL, RISK_RING_RADIUS, RISK_RING_TUBE } from './riskIndicator';
 import { isAssumption, HYPOTHESIS_OPACITY } from '../../utils/evidence';
+import { useDragPreview, useLivePosition } from './drag/dragPreview';
+import { pressElement } from './drag/sceneDrag';
 // Single source of truth — official ArchiMate layer palette (shared constants)
 import { LAYER_COLORS } from '@thearchitect/shared/src/constants/togaf.constants';
 
@@ -51,23 +53,20 @@ const HYPOTHESIS_COLOR = '#f59e0b';
 const HYPOTHESIS_DASHES = 12;
 const HYPOTHESIS_DASH_ARC = (Math.PI * 2) / HYPOTHESIS_DASHES / 2;
 
-const _dragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
-const _intersection = new THREE.Vector3();
-
 export default function NodeObject3D({ element, salience = 1, labelForced = false }: NodeObject3DProps) {
   const meshRef = useRef<THREE.Mesh>(null);
   const [hovered, setHovered] = useState(false);
-  const [dragging, setDragging] = useState(false);
+  // During a drag the position comes from the preview (THE-835); the gesture itself lives
+  // in drag/elementDrag.ts, never in React state (THE-853).
+  const livePosition = useLivePosition(element);
+  const dragging = useDragPreview((s) => s.elementId === element.id);
 
   const selectedId = useArchitectureStore((s) => s.selectedElementId);
   const selectedIds = useArchitectureStore((s) => s.selectedElementIds);
   const inGroupSelection = useGroupModeStore((s) => s.active && s.selected.includes(element.id));
   const selectElement = useArchitectureStore((s) => s.selectElement);
   const toggleSelectElement = useArchitectureStore((s) => s.toggleSelectElement);
-  const updateElement = useArchitectureStore((s) => s.updateElement);
-  const pushHistory = useArchitectureStore((s) => s.pushHistory);
   const openContextMenu = useArchitectureStore((s) => s.openContextMenu);
-  const setDraggingStore = useArchitectureStore((s) => s.setDragging);
 
   const isSelected = selectedId === element.id || selectedIds.has(element.id) || inGroupSelection;
   const hypothesis = isAssumption(element);
@@ -186,10 +185,11 @@ export default function NodeObject3D({ element, salience = 1, labelForced = fals
   // Final position: X-Ray override > Default 3D position
   const finalPosition = useMemo((): [number, number, number] => {
     if (xrayPosition) return [xrayPosition.x, xrayPosition.y, xrayPosition.z];
-    return [element.position3D.x, element.position3D.y, element.position3D.z];
-  }, [xrayPosition, element.position3D]);
+    return [livePosition.x, livePosition.y, livePosition.z];
+  }, [xrayPosition, livePosition]);
 
-  const { raycaster, camera, gl } = useThree();
+  const gl = useThree((s) => s.gl);
+  const getRoot = useThree((s) => s.get);
 
   useFrame((state, delta) => {
     if (!meshRef.current) return;
@@ -305,43 +305,10 @@ export default function NodeObject3D({ element, salience = 1, labelForced = fals
   const handlePointerDown = useCallback((e: ThreeEvent<PointerEvent>) => {
     if (e.button !== 0) return;
     e.stopPropagation();
-    setDragging(true);
-    setDraggingStore(true);
-    pushHistory();
-    // Drag on the element's own layer plane
-    const dragY = element.position3D.y;
-    _dragPlane.set(new THREE.Vector3(0, 1, 0), -dragY);
-    (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
-  }, [element.position3D.y, pushHistory, setDraggingStore]);
-
-  const handlePointerMove = useCallback((e: ThreeEvent<PointerEvent>) => {
-    if (!dragging) return;
-    e.stopPropagation();
-
-    const rect = gl.domElement.getBoundingClientRect();
-    const mouse = new THREE.Vector2(
-      ((e.nativeEvent.clientX - rect.left) / rect.width) * 2 - 1,
-      -((e.nativeEvent.clientY - rect.top) / rect.height) * 2 + 1
-    );
-    raycaster.setFromCamera(mouse, camera);
-
-    if (raycaster.ray.intersectPlane(_dragPlane, _intersection)) {
-      updateElement(element.id, {
-        position3D: {
-          x: Math.round(_intersection.x * 2) / 2,
-          y: element.position3D.y,
-          z: Math.round(_intersection.z * 2) / 2,
-        },
-      });
+    if (pressElement(element.id, e, getRoot)) {
+      (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
     }
-  }, [dragging, camera, raycaster, gl.domElement, element.id, element.position3D.y, updateElement]);
-
-  const handlePointerUp = useCallback((e: ThreeEvent<PointerEvent>) => {
-    if (!dragging) return;
-    e.stopPropagation();
-    setDragging(false);
-    setDraggingStore(false);
-  }, [dragging, setDraggingStore]);
+  }, [element.id, getRoot]);
 
   const renderGeometry = () => {
     // Policy tiles: flat engraved cards on the motivation layer
@@ -412,8 +379,6 @@ export default function NodeObject3D({ element, salience = 1, labelForced = fals
         onDoubleClick={handleDoubleClick}
         onContextMenu={handleContextMenu}
         onPointerDown={isXRayActive ? undefined : handlePointerDown}
-        onPointerMove={isXRayActive ? undefined : handlePointerMove}
-        onPointerUp={isXRayActive ? undefined : handlePointerUp}
         onPointerOver={() => { setHovered(true); gl.domElement.style.cursor = isXRayActive ? 'default' : 'pointer'; }}
         onPointerOut={() => { setHovered(false); gl.domElement.style.cursor = 'auto'; }}
         castShadow
@@ -490,7 +455,7 @@ export default function NodeObject3D({ element, salience = 1, labelForced = fals
 
       {/* Label - in X-Ray only for critical path + hover/selection
           (color/size/glow already communicate the metric — labels would obscure connections) */}
-      {(hovered || isSelected || (isXRayActive && xrayData?.isCriticalPath) || (journeyActive && !isXRayActive && labelForced)) && (
+      {(hovered || isSelected || dragging || (isXRayActive && xrayData?.isCriticalPath) || (journeyActive && !isXRayActive && labelForced)) && (
         <Html
           position={isPolicyNode ? [0, 0.15, 0] : [0, 1.2, 0]}
           center
