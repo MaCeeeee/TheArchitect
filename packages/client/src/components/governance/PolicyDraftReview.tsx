@@ -181,11 +181,7 @@ export function PolicyDraftReview() {
 
     setIsApproving(true);
     try {
-      const { created, rejectedRules } = await approvePolicies(projectId, selectedStandardId, approved);
-      if (rejectedRules.length > 0) {
-        const list = rejectedRules.map((r) => `${r.policyName} — rule ${r.index + 1}: ${r.reason}`).join('\n');
-        toast.error(`${rejectedRules.length} rule(s) dropped — they could not be evaluated:\n${list}`, { duration: 10000 });
-      }
+      const created = await approvePolicies(projectId, selectedStandardId, approved);
       if (created > 0) {
         toast.success(`${created} policies created`);
         setSavedCount(created);

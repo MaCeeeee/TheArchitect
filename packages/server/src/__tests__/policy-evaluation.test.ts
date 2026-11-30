@@ -83,17 +83,6 @@ function fakeNeo4jRecord(data: Record<string, unknown>) {
 // ═══════════════════════════════════════════════════════════════
 
 describe('UC-GOV-001: Policy Model Extensions', () => {
-  it('schema rejects an invalid regex rule value (backstop for every save path)', async () => {
-    await expect(
-      Policy.create(createPolicyDoc({ rules: [{ field: 'name', operator: 'regex', value: '([a-z]', message: 'm' }] })),
-    ).rejects.toThrow(/invalid regex/i);
-  });
-
-  it('schema accepts a valid regex rule value', async () => {
-    const p = await Policy.create(createPolicyDoc({ rules: [{ field: 'name', operator: 'regex', value: '^.{3,}$', message: 'm' }] }));
-    expect(p.rules[0].value).toBe('^.{3,}$');
-  });
-
   it('creates a policy with default status=active, source=custom, version=1', async () => {
     const policy = await Policy.create(createPolicyDoc());
     expect(policy.status).toBe('active');

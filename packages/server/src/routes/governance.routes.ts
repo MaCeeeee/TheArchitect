@@ -6,7 +6,6 @@ import { audit } from '../middleware/audit.middleware';
 import { PERMISSIONS, mapLegacySeverity } from '@thearchitect/shared';
 import { ApprovalRequest } from '../models/ApprovalRequest';
 import { Policy, ensureRuleIds } from '../models/Policy';
-import { firstRuleError } from '../services/policyRuleValidation';
 import { PolicyViolation } from '../models/PolicyViolation';
 import { AuditLog } from '../models/AuditLog';
 import { evaluateAllForPolicy, cleanupCompliancePolicySelfViolations, runAndPersistComplianceCheck } from '../services/policy-evaluation.service';
@@ -205,9 +204,6 @@ router.post(
       if (!name || !category || !rules || !Array.isArray(rules)) {
         return res.status(400).json({ success: false, error: 'name, category, and rules are required' });
       }
-      // Regex/Operator vor dem Speichern prüfen — ungültig ist ein Client-Fehler, kein 500.
-      const ruleError = firstRuleError(rules);
-      if (ruleError) return res.status(400).json({ success: false, error: ruleError });
 
       const policy = await Policy.create({
         projectId,
@@ -256,11 +252,7 @@ router.put(
       const policyId = String(req.params.policyId);
 
       // THE-442: Rule-Identität + severity-Domain an der Schreibgrenze normalisieren
-      if (Array.isArray(req.body.rules)) {
-        const ruleError = firstRuleError(req.body.rules);
-        if (ruleError) return res.status(400).json({ success: false, error: ruleError });
-        req.body.rules = ensureRuleIds(req.body.rules);
-      }
+      if (Array.isArray(req.body.rules)) req.body.rules = ensureRuleIds(req.body.rules);
       if (typeof req.body.severity === 'string') {
         req.body.severity = mapLegacySeverity(req.body.severity) ?? req.body.severity;
       }
