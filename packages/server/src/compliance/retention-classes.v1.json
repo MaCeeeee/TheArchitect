@@ -1,0 +1,703 @@
+{
+  "$comment": "THE-656 (Option B): Lösch- und Aufbewahrungsklassen aller Speicher. KONFIGURATION, nicht Code — die Kaskade (THE-536) liest diese Tabelle. Jede Zeile bleibt 'proposed', bis eine fachlich qualifizierte Person sie abzeichnet. Ein Test wird rot, sobald ein Mongo-Modell fehlt oder eine Nutzer-Referenz nicht behandelt ist.",
+  "version": 1,
+  "decided": {
+    "ticket": "THE-656",
+    "option": "B",
+    "date": "2026-11-30"
+  },
+  "pseudonymization": "HMAC-SHA256(userId, PSEUDONYM_KEY) — gleiche Person ergibt dasselbe Pseudonym (forensisch verknüpfbar), Rückschluss nur mit Schlüssel. Pseudonymisierte Daten bleiben personenbezogen (Art. 4 Nr. 5) und laufen deshalb nach Frist ab.",
+  "classes": [
+    {
+      "id": "mongo:users",
+      "store": "mongo",
+      "model": "User",
+      "personal": "direct",
+      "what": "Konto: Name, E-Mail, Bio, Avatar, Einstellungen, verknüpfte Logins, Passwort-Hash, MFA-Secret",
+      "onAccountDelete": "delete",
+      "onProjectDelete": "none",
+      "status": "proposed"
+    },
+    {
+      "id": "mongo:apikeys",
+      "store": "mongo",
+      "model": "ApiKey",
+      "personal": "direct",
+      "what": "API-Schlüssel (Hash, Präfix, Name) des Nutzers",
+      "onAccountDelete": "delete",
+      "onProjectDelete": "none",
+      "status": "proposed"
+    },
+    {
+      "id": "mongo:connections",
+      "store": "mongo",
+      "model": "Connection",
+      "personal": "direct",
+      "what": "Connector-Verbindungen inkl. verschlüsselter Zugangsdaten",
+      "onAccountDelete": "delete",
+      "onProjectDelete": "none",
+      "note": "Zugangsdaten zu Fremdsystemen — Überleben des Kontos ist zugleich ein Sicherheitsproblem (THE-534).",
+      "status": "proposed"
+    },
+    {
+      "id": "mongo:custompersonas",
+      "store": "mongo",
+      "model": "CustomPersona",
+      "personal": "direct",
+      "what": "eigene Personas des Nutzers",
+      "onAccountDelete": "delete",
+      "onProjectDelete": "delete",
+      "status": "proposed"
+    },
+    {
+      "id": "mongo:importprofiles",
+      "store": "mongo",
+      "model": "ImportProfile",
+      "personal": "direct",
+      "what": "gespeicherte Import-Profile",
+      "onAccountDelete": "delete",
+      "onProjectDelete": "delete",
+      "status": "proposed"
+    },
+    {
+      "id": "mongo:oracleassessments",
+      "store": "mongo",
+      "model": "OracleAssessment",
+      "personal": "direct",
+      "what": "Bewertungen, die der Nutzer angefordert hat",
+      "onAccountDelete": "delete",
+      "onProjectDelete": "delete",
+      "status": "proposed"
+    },
+    {
+      "id": "mongo:patternadoptions",
+      "store": "mongo",
+      "model": "PatternAdoption",
+      "personal": "direct",
+      "what": "Übernahme eines Patterns durch den Nutzer",
+      "onAccountDelete": "delete",
+      "onProjectDelete": "delete",
+      "status": "proposed"
+    },
+    {
+      "id": "mongo:patternendorsements",
+      "store": "mongo",
+      "model": "PatternEndorsement",
+      "personal": "direct",
+      "what": "Empfehlung eines Patterns durch den Nutzer",
+      "onAccountDelete": "delete",
+      "onProjectDelete": "none",
+      "status": "proposed"
+    },
+    {
+      "id": "mongo:invitations",
+      "store": "mongo",
+      "model": "Invitation",
+      "personal": "direct",
+      "what": "Einladungen (eingeladene E-Mail, einladende Person, Token)",
+      "onAccountDelete": "delete",
+      "onProjectDelete": "delete",
+      "note": "läuft zusätzlich per TTL ab",
+      "status": "proposed"
+    },
+    {
+      "id": "mongo:projects",
+      "store": "mongo",
+      "model": "Project",
+      "personal": "direct",
+      "what": "Projekt-Dokument: Owner, Mitglieder, Versions-Metadaten",
+      "onAccountDelete": "block",
+      "onProjectDelete": "delete",
+      "anonymizePaths": [
+        "versions.createdBy"
+      ],
+      "note": "Kontolöschung: eigene Projekte OHNE weitere Mitglieder → Kaskade löschen; eigene Projekte MIT Mitgliedern → Löschung blockieren, bis übertragen oder allein (PO 30.11.2026; Übertragen-Funktion fehlt noch); Mitgliedschaft in fremden Projekten → Eintrag aus collaborators entfernen; versions.createdBy in fremden Projekten → anonymisieren.",
+      "status": "proposed"
+    },
+    {
+      "id": "mongo:projects.stakeholders",
+      "store": "mongo",
+      "model": "Project",
+      "personal": "third_party",
+      "what": "namentlich benannte Dritte inkl. subjektiver attitude-Bewertung",
+      "onAccountDelete": "via_project",
+      "onProjectDelete": "delete",
+      "note": "POSITIV-KONTROLLE (DoD 2): muss mit dem Projekt aus ALLEN Speichern verschwinden — auch als Stakeholder-Element in Neo4j und als Vektor-Payload in Qdrant.",
+      "status": "proposed"
+    },
+    {
+      "id": "mongo:auditlogs",
+      "store": "mongo",
+      "model": "AuditLog",
+      "personal": "direct",
+      "what": "sicherheitsrelevante Handlungen: Nutzer-ID, IP, User-Agent, before/after",
+      "onAccountDelete": "anonymize",
+      "onProjectDelete": "retain",
+      "anonymizePaths": [
+        "userId",
+        "ip",
+        "userAgent",
+        "before",
+        "after"
+      ],
+      "retention": {
+        "period": "P12M",
+        "from": "event"
+      },
+      "legalBasis": "Art. 6 Abs. 1 lit. f DSGVO (Sicherheit, Nachweis sicherheitsrelevanter Handlungen) i. V. m. Art. 5 Abs. 2 (Rechenschaftspflicht)",
+      "note": "NEGATIV-KONTROLLE (DoD 3): überlebt die Löschung in minimaler Form — userId → Pseudonym, IP gekürzt (IPv4 /24, IPv6 /48), User-Agent entfernt, Name/E-Mail der Person aus before/after entfernt. Jeder Eintrag (auch künftige) läuft 12 Monate nach dem Ereignis ab (TTL auf timestamp; Bestand einmalig migrieren). Projektlöschung lässt die Einträge stehen — sie sind Nachweis, nicht Projektinhalt.",
+      "status": "proposed"
+    },
+    {
+      "id": "mongo:registerentries",
+      "store": "mongo",
+      "model": "RegisterEntry",
+      "personal": "indirect",
+      "what": "Ops-Register (WORM): Reporter, Beschreibung, Stacktrace",
+      "onAccountDelete": "anonymize",
+      "onProjectDelete": "retain",
+      "anonymizePaths": [
+        "createdBy"
+      ],
+      "retention": {
+        "period": "P12M",
+        "from": "event"
+      },
+      "legalBasis": "Art. 6 Abs. 1 lit. f DSGVO (Sicherheit, Nachweis sicherheitsrelevanter Handlungen) i. V. m. Art. 5 Abs. 2 (Rechenschaftspflicht)",
+      "note": "ABGELEITET, NICHT EIGENS ENTSCHIEDEN: analog zum Audit-Log gesetzt. WORM-Guard (RegisterEntry.ts) braucht einen einzigen, protokollierten Redaktionspfad für createdBy; Beschreibung/Stacktrace sollen keine Personendaten enthalten (beim Schreiben filtern). Juristisch eigens prüfen.",
+      "status": "proposed"
+    },
+    {
+      "id": "mongo:approvalrequests",
+      "store": "mongo",
+      "model": "ApprovalRequest",
+      "personal": "direct",
+      "what": "Freigabe-Vorgänge: anfragende/freigebende Person (ID UND Klarname)",
+      "onAccountDelete": "anonymize",
+      "onProjectDelete": "delete",
+      "anonymizePaths": [
+        "requesterId",
+        "requesterName",
+        "steps.approverId",
+        "steps.approverName"
+      ],
+      "note": "Verweis auf eine gelöschte Person in einem fremden Projekt: Inhalt gehört zum Projekt, der Personenbezug nicht. Kopierte Klarnamen (requesterName, approverName) MÜSSEN mit ersetzt werden.",
+      "status": "proposed"
+    },
+    {
+      "id": "mongo:auditchecklists",
+      "store": "mongo",
+      "model": "AuditChecklist",
+      "personal": "indirect",
+      "what": "Audit-Checklisten: verantwortliche/zugewiesene Person",
+      "onAccountDelete": "anonymize",
+      "onProjectDelete": "delete",
+      "anonymizePaths": [
+        "responsibleUserId",
+        "items.assignedTo"
+      ],
+      "note": "Verweis auf eine gelöschte Person in einem fremden Projekt: Inhalt gehört zum Projekt, der Personenbezug nicht.",
+      "status": "proposed"
+    },
+    {
+      "id": "mongo:compliancerequirements",
+      "store": "mongo",
+      "model": "ComplianceRequirement",
+      "personal": "indirect",
+      "what": "Anforderungen: zugewiesene Person",
+      "onAccountDelete": "anonymize",
+      "onProjectDelete": "delete",
+      "anonymizePaths": [
+        "assigneeId"
+      ],
+      "note": "Verweis auf eine gelöschte Person in einem fremden Projekt: Inhalt gehört zum Projekt, der Personenbezug nicht.",
+      "status": "proposed"
+    },
+    {
+      "id": "mongo:contexttraces",
+      "store": "mongo",
+      "model": "ContextTrace",
+      "personal": "indirect",
+      "what": "KI-Nachvollziehbarkeit: auslösende Person",
+      "onAccountDelete": "anonymize",
+      "onProjectDelete": "delete",
+      "anonymizePaths": [
+        "userId"
+      ],
+      "note": "Verweis auf eine gelöschte Person in einem fremden Projekt: Inhalt gehört zum Projekt, der Personenbezug nicht.",
+      "status": "proposed"
+    },
+    {
+      "id": "mongo:normmappings",
+      "store": "mongo",
+      "model": "NormMapping",
+      "personal": "indirect",
+      "what": "Norm-Zuordnungen: anlegende Person (String)",
+      "onAccountDelete": "anonymize",
+      "onProjectDelete": "delete",
+      "anonymizePaths": [
+        "createdBy"
+      ],
+      "note": "Verweis auf eine gelöschte Person in einem fremden Projekt: Inhalt gehört zum Projekt, der Personenbezug nicht.",
+      "status": "proposed"
+    },
+    {
+      "id": "mongo:policies",
+      "store": "mongo",
+      "model": "Policy",
+      "personal": "indirect",
+      "what": "Policies: anlegende/ändernde Person",
+      "onAccountDelete": "anonymize",
+      "onProjectDelete": "delete",
+      "anonymizePaths": [
+        "createdBy",
+        "updatedBy"
+      ],
+      "note": "Verweis auf eine gelöschte Person in einem fremden Projekt: Inhalt gehört zum Projekt, der Personenbezug nicht.",
+      "status": "proposed"
+    },
+    {
+      "id": "mongo:policyviolations",
+      "store": "mongo",
+      "model": "PolicyViolation",
+      "personal": "indirect",
+      "what": "Verstöße: auflösende/unterdrückende Person",
+      "onAccountDelete": "anonymize",
+      "onProjectDelete": "delete",
+      "anonymizePaths": [
+        "resolvedBy",
+        "suppressedBy"
+      ],
+      "note": "Verweis auf eine gelöschte Person in einem fremden Projekt: Inhalt gehört zum Projekt, der Personenbezug nicht.",
+      "status": "proposed"
+    },
+    {
+      "id": "mongo:remediationproposals",
+      "store": "mongo",
+      "model": "RemediationProposal",
+      "personal": "indirect",
+      "what": "Behebungsvorschläge: anlegende/anwendende Person",
+      "onAccountDelete": "anonymize",
+      "onProjectDelete": "delete",
+      "anonymizePaths": [
+        "createdBy",
+        "appliedBy"
+      ],
+      "note": "Verweis auf eine gelöschte Person in einem fremden Projekt: Inhalt gehört zum Projekt, der Personenbezug nicht.",
+      "status": "proposed"
+    },
+    {
+      "id": "mongo:sectionderivations",
+      "store": "mongo",
+      "model": "SectionDerivation",
+      "personal": "indirect",
+      "what": "Ableitungen: ableitende/entscheidende Person",
+      "onAccountDelete": "anonymize",
+      "onProjectDelete": "delete",
+      "anonymizePaths": [
+        "derivedBy",
+        "decidedBy",
+        "lastDecision.by"
+      ],
+      "note": "Verweis auf eine gelöschte Person in einem fremden Projekt: Inhalt gehört zum Projekt, der Personenbezug nicht.",
+      "status": "proposed"
+    },
+    {
+      "id": "mongo:simulationruns",
+      "store": "mongo",
+      "model": "SimulationRun",
+      "personal": "indirect",
+      "what": "Simulationsläufe: startende Person",
+      "onAccountDelete": "anonymize",
+      "onProjectDelete": "delete",
+      "anonymizePaths": [
+        "createdBy"
+      ],
+      "note": "Verweis auf eine gelöschte Person in einem fremden Projekt: Inhalt gehört zum Projekt, der Personenbezug nicht.",
+      "status": "proposed"
+    },
+    {
+      "id": "mongo:standards",
+      "store": "mongo",
+      "model": "Standard",
+      "personal": "indirect",
+      "what": "hochgeladene Standards: hochladende Person",
+      "onAccountDelete": "anonymize",
+      "onProjectDelete": "delete",
+      "anonymizePaths": [
+        "uploadedBy"
+      ],
+      "note": "Verweis auf eine gelöschte Person in einem fremden Projekt: Inhalt gehört zum Projekt, der Personenbezug nicht.",
+      "status": "proposed"
+    },
+    {
+      "id": "mongo:standardmappings",
+      "store": "mongo",
+      "model": "StandardMapping",
+      "personal": "indirect",
+      "what": "Standard-Zuordnungen: anlegende Person",
+      "onAccountDelete": "anonymize",
+      "onProjectDelete": "delete",
+      "anonymizePaths": [
+        "createdBy"
+      ],
+      "note": "Verweis auf eine gelöschte Person in einem fremden Projekt: Inhalt gehört zum Projekt, der Personenbezug nicht.",
+      "status": "proposed"
+    },
+    {
+      "id": "mongo:templates",
+      "store": "mongo",
+      "model": "Template",
+      "personal": "direct",
+      "what": "Marktplatz-Vorlagen: Autor (ID UND Klarname)",
+      "onAccountDelete": "anonymize",
+      "onProjectDelete": "none",
+      "anonymizePaths": [
+        "authorId",
+        "authorName"
+      ],
+      "note": "Veröffentlichte Vorlagen nutzen andere weiter; Autorschaft wird zu „gelöschte Person“. Kopierter Klarname authorName MUSS mit ersetzt werden.",
+      "status": "proposed"
+    },
+    {
+      "id": "mongo:transformationroadmaps",
+      "store": "mongo",
+      "model": "TransformationRoadmap",
+      "personal": "indirect",
+      "what": "Roadmaps: anlegende Person",
+      "onAccountDelete": "anonymize",
+      "onProjectDelete": "delete",
+      "anonymizePaths": [
+        "createdBy"
+      ],
+      "note": "Verweis auf eine gelöschte Person in einem fremden Projekt: Inhalt gehört zum Projekt, der Personenbezug nicht.",
+      "status": "proposed"
+    },
+    {
+      "id": "mongo:wfcompassessments",
+      "store": "mongo",
+      "model": "WfcompAssessment",
+      "personal": "indirect",
+      "what": "Workflow-Bewertungen: bewertende Person",
+      "onAccountDelete": "anonymize",
+      "onProjectDelete": "delete",
+      "anonymizePaths": [
+        "assessedBy"
+      ],
+      "note": "Verweis auf eine gelöschte Person in einem fremden Projekt: Inhalt gehört zum Projekt, der Personenbezug nicht.",
+      "status": "proposed"
+    },
+    {
+      "id": "mongo:workspaces",
+      "store": "mongo",
+      "model": "Workspace",
+      "personal": "indirect",
+      "what": "Workspaces: anlegende Person",
+      "onAccountDelete": "anonymize",
+      "onProjectDelete": "delete",
+      "anonymizePaths": [
+        "createdBy"
+      ],
+      "note": "Verweis auf eine gelöschte Person in einem fremden Projekt: Inhalt gehört zum Projekt, der Personenbezug nicht.",
+      "status": "proposed"
+    },
+    {
+      "id": "mongo:aitraces",
+      "store": "mongo",
+      "model": "AiTrace",
+      "personal": "indirect",
+      "what": "KI-Aufrufe je Projekt (Prompts können Projektinhalt mit Personen enthalten)",
+      "onAccountDelete": "via_project",
+      "onProjectDelete": "delete",
+      "status": "proposed"
+    },
+    {
+      "id": "mongo:architecturesnapshots",
+      "store": "mongo",
+      "model": "ArchitectureSnapshot",
+      "personal": "indirect",
+      "what": "Architektur-Snapshots (können Stakeholder-Elemente enthalten)",
+      "onAccountDelete": "via_project",
+      "onProjectDelete": "delete",
+      "status": "proposed"
+    },
+    {
+      "id": "mongo:chainsystemrequirements",
+      "store": "mongo",
+      "model": "ChainSystemRequirement",
+      "personal": "none",
+      "what": "abgeleitete Systemanforderungen",
+      "onAccountDelete": "via_project",
+      "onProjectDelete": "delete",
+      "status": "proposed"
+    },
+    {
+      "id": "mongo:compliancemappings",
+      "store": "mongo",
+      "model": "ComplianceMapping",
+      "personal": "none",
+      "what": "Compliance-Zuordnungen",
+      "onAccountDelete": "via_project",
+      "onProjectDelete": "delete",
+      "status": "proposed"
+    },
+    {
+      "id": "mongo:compliancepipelinestates",
+      "store": "mongo",
+      "model": "CompliancePipelineState",
+      "personal": "none",
+      "what": "Pipeline-Zustand je Norm",
+      "onAccountDelete": "via_project",
+      "onProjectDelete": "delete",
+      "status": "proposed"
+    },
+    {
+      "id": "mongo:compliancesnapshots",
+      "store": "mongo",
+      "model": "ComplianceSnapshot",
+      "personal": "none",
+      "what": "Compliance-Snapshots",
+      "onAccountDelete": "via_project",
+      "onProjectDelete": "delete",
+      "status": "proposed"
+    },
+    {
+      "id": "mongo:connectorconfigs",
+      "store": "mongo",
+      "model": "ConnectorConfig",
+      "personal": "indirect",
+      "what": "Connector-Konfiguration je Projekt",
+      "onAccountDelete": "via_project",
+      "onProjectDelete": "delete",
+      "status": "proposed"
+    },
+    {
+      "id": "mongo:criticalitycaches",
+      "store": "mongo",
+      "model": "CriticalityCache",
+      "personal": "none",
+      "what": "Kritikalitäts-Cache",
+      "onAccountDelete": "via_project",
+      "onProjectDelete": "delete",
+      "status": "proposed"
+    },
+    {
+      "id": "mongo:evidences",
+      "store": "mongo",
+      "model": "Evidence",
+      "personal": "indirect",
+      "what": "Nachweise (Verweise, keine Zugangsdaten)",
+      "onAccountDelete": "via_project",
+      "onProjectDelete": "delete",
+      "status": "proposed"
+    },
+    {
+      "id": "mongo:lawdiscoveryfindings",
+      "store": "mongo",
+      "model": "LawDiscoveryFinding",
+      "personal": "none",
+      "what": "Gesetzes-Fundstellen",
+      "onAccountDelete": "via_project",
+      "onProjectDelete": "delete",
+      "status": "proposed"
+    },
+    {
+      "id": "mongo:norms",
+      "store": "mongo",
+      "model": "Norm",
+      "personal": "none",
+      "what": "Normtexte je Projekt",
+      "onAccountDelete": "via_project",
+      "onProjectDelete": "delete",
+      "status": "proposed"
+    },
+    {
+      "id": "mongo:regulations",
+      "store": "mongo",
+      "model": "Regulation",
+      "personal": "none",
+      "what": "Regelwerke je Projekt",
+      "onAccountDelete": "via_project",
+      "onProjectDelete": "delete",
+      "status": "proposed"
+    },
+    {
+      "id": "mongo:scenarios",
+      "store": "mongo",
+      "model": "Scenario",
+      "personal": "indirect",
+      "what": "Szenarien",
+      "onAccountDelete": "via_project",
+      "onProjectDelete": "delete",
+      "status": "proposed"
+    },
+    {
+      "id": "mongo:stakeholderrequirements",
+      "store": "mongo",
+      "model": "StakeholderRequirement",
+      "personal": "indirect",
+      "what": "Stakeholder-Anforderungen (Klauseltexte)",
+      "onAccountDelete": "via_project",
+      "onProjectDelete": "delete",
+      "status": "proposed"
+    },
+    {
+      "id": "mongo:decisionpatterns",
+      "store": "mongo",
+      "model": "DecisionPattern",
+      "personal": "none",
+      "what": "globaler Entscheidungs-Pattern-Katalog",
+      "onAccountDelete": "none",
+      "onProjectDelete": "none",
+      "status": "proposed"
+    },
+    {
+      "id": "mongo:healthreports",
+      "store": "mongo",
+      "model": "HealthReport",
+      "personal": "indirect",
+      "what": "öffentliche Healthcheck-Berichte (anonym hochgeladen)",
+      "onAccountDelete": "expires",
+      "onProjectDelete": "none",
+      "note": "TTL auf expiresAt",
+      "status": "proposed"
+    },
+    {
+      "id": "neo4j:ArchitectureElement",
+      "store": "neo4j",
+      "personal": "third_party",
+      "what": "Architektur-Elemente und CONNECTS_TO-Kanten; Stakeholder-Elemente, businessOwner/technicalOwner",
+      "onAccountDelete": "via_project",
+      "onProjectDelete": "delete",
+      "note": "Gehört zur Positiv-Kontrolle: Stakeholder-Elemente verschwinden mit dem Projekt.",
+      "status": "proposed"
+    },
+    {
+      "id": "qdrant:elements-{workspaceId}",
+      "store": "qdrant",
+      "personal": "indirect",
+      "what": "Element-Embeddings; Payload enthält den Elementnamen (kann ein Personenname sein)",
+      "onAccountDelete": "via_project",
+      "onProjectDelete": "delete",
+      "note": "Ticket-Frage 4 beantwortet: wegen des Namens im Payload personenbezogen.",
+      "status": "proposed"
+    },
+    {
+      "id": "qdrant:regulations-corpus",
+      "store": "qdrant",
+      "personal": "none",
+      "what": "Gesetzeskorpus",
+      "onAccountDelete": "none",
+      "onProjectDelete": "none",
+      "status": "proposed"
+    },
+    {
+      "id": "redis:session:{userId}:*",
+      "store": "redis",
+      "personal": "direct",
+      "what": "Sitzungen (Gerät, IP, zuletzt aktiv)",
+      "onAccountDelete": "delete",
+      "onProjectDelete": "none",
+      "note": "TTL 7 Tage; bei Kontolöschung sofort alle widerrufen",
+      "status": "proposed"
+    },
+    {
+      "id": "redis:oauth:state:*",
+      "store": "redis",
+      "personal": "none",
+      "what": "OAuth-State-Bindung (Hash)",
+      "onAccountDelete": "expires",
+      "onProjectDelete": "none",
+      "status": "proposed"
+    },
+    {
+      "id": "redis:healthcheck:{token}",
+      "store": "redis",
+      "personal": "none",
+      "what": "Healthcheck-Upload-Token → Projekt",
+      "onAccountDelete": "expires",
+      "onProjectDelete": "none",
+      "status": "proposed"
+    },
+    {
+      "id": "memory:snapshotStore",
+      "store": "memory",
+      "personal": "indirect",
+      "what": "öffentlich geteilte Snapshots (In-Memory)",
+      "onAccountDelete": "delete",
+      "onProjectDelete": "delete",
+      "note": "THE-655",
+      "status": "proposed"
+    },
+    {
+      "id": "memory:rateLimit",
+      "store": "memory",
+      "personal": "indirect",
+      "what": "Ratenbegrenzer-Zähler je IP/Nutzer",
+      "onAccountDelete": "expires",
+      "onProjectDelete": "none",
+      "note": "Fenster ≤ 24 h, nur im Arbeitsspeicher",
+      "status": "proposed"
+    },
+    {
+      "id": "minio:*",
+      "store": "minio",
+      "personal": "none",
+      "what": "Objektspeicher — laut Code ohne Schreibzugriff (Uploads nur memoryStorage)",
+      "onAccountDelete": "none",
+      "onProjectDelete": "none",
+      "note": "In Prod per Bucket-Liste bestätigen; schreibt künftig jemand hinein, wird diese Zeile falsch.",
+      "status": "proposed"
+    },
+    {
+      "id": "nocodb:waitlist",
+      "store": "nocodb",
+      "personal": "direct",
+      "what": "Warteliste: Name, Firma, E-Mail, Referrer (Einwilligung)",
+      "onAccountDelete": "none",
+      "onProjectDelete": "none",
+      "retention": {
+        "period": "P12M",
+        "from": "entry"
+      },
+      "legalBasis": "Art. 6 Abs. 1 lit. a DSGVO (Einwilligung) — Widerruf jederzeit",
+      "note": "Kein Kontobezug. Auf Wunsch sofort löschen; sonst automatisch 12 Monate nach Eintrag (PO 30.11.2026). THE-537.",
+      "status": "proposed"
+    },
+    {
+      "id": "backup:hostinger",
+      "store": "backup",
+      "personal": "direct",
+      "what": "VPS-Backups mit allen obigen Daten",
+      "onAccountDelete": "retain",
+      "onProjectDelete": "retain",
+      "retention": {
+        "period": "P1M",
+        "from": "deletion"
+      },
+      "legalBasis": "Art. 32 DSGVO (Verfügbarkeit/Wiederherstellbarkeit)",
+      "note": "Löschung erreicht Backups erst mit der Rotation. Frist P1M ist ANNAHME — tatsächliche Hostinger-Rotation prüfen. Nach einer Wiederherstellung müssen frühere Löschungen erneut angewendet werden → Lösch-Register (pseudonyme IDs) nötig.",
+      "status": "proposed"
+    },
+    {
+      "id": "vendor:resend",
+      "store": "vendor",
+      "personal": "direct",
+      "what": "Transaktions-Mails (Empfänger, Inhalt) beim Versanddienst",
+      "onAccountDelete": "expires",
+      "onProjectDelete": "none",
+      "note": "Aufbewahrung laut AVV des Anbieters — nicht von uns steuerbar, im VVT benennen",
+      "status": "proposed"
+    },
+    {
+      "id": "vendor:llm",
+      "store": "vendor",
+      "personal": "indirect",
+      "what": "Prompts an Anthropic/OpenAI (Projektinhalt)",
+      "onAccountDelete": "expires",
+      "onProjectDelete": "none",
+      "note": "Aufbewahrung laut AVV/API-Bedingungen der Anbieter — Frist nicht geprüft",
+      "status": "proposed"
+    }
+  ]
+}
