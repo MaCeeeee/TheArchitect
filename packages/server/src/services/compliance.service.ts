@@ -1,4 +1,5 @@
 import { ViolationSeverity } from '@thearchitect/shared';
+import { compilePolicyRegex, testPolicyRegex } from './policyRegex';
 import { Policy, IPolicy } from '../models/Policy';
 import { runCypher } from '../config/neo4j';
 
@@ -134,7 +135,8 @@ export async function checkCompliance(projectId: string): Promise<ComplianceRepo
     for (const el of matchingElements) {
       for (const rule of policy.rules) {
         const fieldValue = getFieldValue(el, rule.field);
-        if (!evaluateRule(fieldValue, rule.operator, rule.value)) {
+        const evaluation = evaluateRuleDetailed(fieldValue, rule.operator, rule.value);
+        if (!evaluation.compliant) {
           violations.push({
             elementId: el.id,
             elementName: el.name,
@@ -143,7 +145,7 @@ export async function checkCompliance(projectId: string): Promise<ComplianceRepo
             policyName: policy.name,
             severity: policy.severity,
             category: policy.category,
-            message: rule.message,
+            message: violationMessage(rule.message, evaluation),
             field: rule.field,
             ruleId: rule.ruleId,
             currentValue: fieldValue,
@@ -235,17 +237,42 @@ export function getFieldValue(el: Record<string, unknown>, field: string): unkno
   return resolved.split('.').reduce((obj, key) => (obj && typeof obj === 'object' ? (obj as Record<string, unknown>)[key] : undefined), el as unknown);
 }
 
-export function evaluateRule(value: unknown, operator: string, expected: unknown): boolean {
+export interface RuleEvaluation {
+  compliant: boolean;
+  /** Gesetzt, wenn die Regel nicht auswertbar war — dann ist `compliant` immer false (fail-closed). */
+  error?: string;
+}
+
+/**
+ * Wertet eine Regel aus. Nicht auswertbare Regeln (ungültiges oder unsicheres
+ * Regex-Muster, unbekannter Operator) zählen NIE als konform und werfen nie —
+ * ein kaputtes Muster darf weder die Prüfschleife abbrechen noch eine Lücke
+ * verdecken. Regex läuft über RE2 (lineare Laufzeit, kein ReDoS).
+ */
+export function evaluateRuleDetailed(value: unknown, operator: string, expected: unknown): RuleEvaluation {
   switch (operator) {
-    case 'equals': return value === expected;
-    case 'not_equals': return value !== expected;
-    case 'contains': return typeof value === 'string' && typeof expected === 'string' && value.includes(expected);
-    case 'gt': return typeof value === 'number' && typeof expected === 'number' && value > expected;
-    case 'lt': return typeof value === 'number' && typeof expected === 'number' && value < expected;
-    case 'gte': return typeof value === 'number' && typeof expected === 'number' && value >= expected;
-    case 'lte': return typeof value === 'number' && typeof expected === 'number' && value <= expected;
-    case 'exists': return expected ? (value != null && value !== '') : (value == null || value === '');
-    case 'regex': return typeof value === 'string' && typeof expected === 'string' && new RegExp(expected).test(value);
-    default: return true;
+    case 'equals': return { compliant: value === expected };
+    case 'not_equals': return { compliant: value !== expected };
+    case 'contains': return { compliant: typeof value === 'string' && typeof expected === 'string' && value.includes(expected) };
+    case 'gt': return { compliant: typeof value === 'number' && typeof expected === 'number' && value > expected };
+    case 'lt': return { compliant: typeof value === 'number' && typeof expected === 'number' && value < expected };
+    case 'gte': return { compliant: typeof value === 'number' && typeof expected === 'number' && value >= expected };
+    case 'lte': return { compliant: typeof value === 'number' && typeof expected === 'number' && value <= expected };
+    case 'exists': return { compliant: expected ? (value != null && value !== '') : (value == null || value === '') };
+    case 'regex': {
+      const compiled = compilePolicyRegex(expected);
+      if (!compiled.ok) return { compliant: false, error: compiled.reason };
+      return { compliant: typeof value === 'string' && testPolicyRegex(compiled.re, value) };
+    }
+    default: return { compliant: false, error: `unknown operator "${operator}"` };
   }
+}
+
+export function evaluateRule(value: unknown, operator: string, expected: unknown): boolean {
+  return evaluateRuleDetailed(value, operator, expected).compliant;
+}
+
+/** Text einer Verletzung: bei nicht auswertbarer Regel steht der Grund vorn. */
+export function violationMessage(ruleMessage: string, evaluation: RuleEvaluation): string {
+  return evaluation.error ? `Rule could not be evaluated: ${evaluation.error} (${ruleMessage})` : ruleMessage;
 }
