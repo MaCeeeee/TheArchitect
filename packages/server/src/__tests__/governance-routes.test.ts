@@ -328,6 +328,79 @@ describe('THE-442: policy write normalization', () => {
     expect(res.body.data.version).toBe(2);
   });
 
+  // ── Härtung: Regex/Operatoren an der Schreibgrenze ─────────────────────
+  it('POST rejects an invalid regex rule with 400 and persists nothing', async () => {
+    const res = await request(app)
+      .post(`/api/projects/${PROJECT_ID}/policies`)
+      .send({
+        name: 'Broken Regex',
+        category: 'naming',
+        status: 'draft',
+        rules: [
+          { field: 'description', operator: 'exists', value: true, message: 'ok' },
+          { field: 'name', operator: 'regex', value: '([a-z]', message: 'broken' },
+        ],
+      });
+
+    expect(res.status).toBe(400);
+    expect(res.body.success).toBe(false);
+    expect(res.body.error).toMatch(/rules\[1\].*invalid regex/i);
+    expect(await Policy.countDocuments({ name: 'Broken Regex' })).toBe(0);
+  });
+
+  it('POST rejects backtracking-only regex syntax (lookahead) with 400', async () => {
+    const res = await request(app)
+      .post(`/api/projects/${PROJECT_ID}/policies`)
+      .send({
+        name: 'Lookahead Regex',
+        category: 'naming',
+        status: 'draft',
+        rules: [{ field: 'name', operator: 'regex', value: '^(?=.*[A-Z]).+$', message: 'lookahead' }],
+      });
+    expect(res.status).toBe(400);
+    expect(res.body.error).toMatch(/invalid regex/i);
+  });
+
+  it('POST rejects an unknown operator with 400 instead of 500', async () => {
+    const res = await request(app)
+      .post(`/api/projects/${PROJECT_ID}/policies`)
+      .send({
+        name: 'Unknown Operator',
+        category: 'naming',
+        status: 'draft',
+        rules: [{ field: 'name', operator: 'looks_like', value: 'x', message: 'm' }],
+      });
+    expect(res.status).toBe(400);
+    expect(res.body.error).toMatch(/unknown operator "looks_like"/i);
+  });
+
+  it('POST accepts a valid regex rule unchanged', async () => {
+    const res = await request(app)
+      .post(`/api/projects/${PROJECT_ID}/policies`)
+      .send({
+        name: 'Valid Regex',
+        category: 'naming',
+        status: 'draft',
+        rules: [{ field: 'name', operator: 'regex', value: '^[A-Z][a-zA-Z0-9 ]+$', message: 'caps' }],
+      });
+    expect(res.status).toBe(201);
+    expect(res.body.data.rules[0].value).toBe('^[A-Z][a-zA-Z0-9 ]+$');
+  });
+
+  it('PUT rejects an invalid regex rule with 400 and leaves the policy unchanged', async () => {
+    const policy = await seedPolicy({ status: 'draft' });
+
+    const res = await request(app)
+      .put(`/api/projects/${PROJECT_ID}/policies/${policy._id}`)
+      .send({ rules: [{ field: 'name', operator: 'regex', value: '(?<!x)y', message: 'm' }] });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error).toMatch(/rules\[0\].*invalid regex/i);
+    const unchanged = await Policy.findById(policy._id).lean();
+    expect(unchanged!.version).toBe(1);
+    expect(unchanged!.rules[0].operator).not.toBe('regex');
+  });
+
   it('PUT rejects out-of-domain severity (runValidators backstop)', async () => {
     const policy = await seedPolicy({ status: 'draft' });
 
