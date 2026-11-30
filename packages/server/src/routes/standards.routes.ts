@@ -22,6 +22,7 @@ import { mapRegulationsBatch } from '../services/complianceMapping.service';
 import { loadProjectCandidateElements } from '../services/complianceElements.service';
 import { StandardMapping } from '../models/StandardMapping';
 import { Policy, ensureRuleIds } from '../models/Policy';
+import { partitionPolicyRules, type RejectedRule } from '../services/policyRuleValidation';
 import {
   getOrCreatePipelineState,
   refreshMappingStats,
@@ -592,6 +593,15 @@ router.post(
       const isCorpus = standardId.startsWith('corpus:');
       const persistId = isCorpus ? String(derivePipelineAnchorId(standardId)) : standardId;
 
+      // Ungültige Regeln (Regex, Operator) aus LLM-Entwürfen verwerfen statt den
+      // ganzen Stapel an insertMany scheitern zu lassen — und offen zurückmelden.
+      const rejectedRules: Array<RejectedRule & { policyName: unknown }> = [];
+      const rulesOf = (draft: Record<string, unknown>) => {
+        const { valid, rejected } = partitionPolicyRules(Array.isArray(draft.rules) ? (draft.rules as unknown[]) : []);
+        for (const r of rejected) rejectedRules.push({ policyName: draft.name, ...r });
+        return valid as Array<{ ruleId?: string }>;
+      };
+
       const policies = await Policy.insertMany(
         approved.map((draft: Record<string, unknown>) => ({
           projectId,
@@ -619,7 +629,7 @@ router.post(
           // THE-442 AC-3: per-policy-unique ruleId also on THIS write boundary —
           // duplicate ruleIds within a draft would upsert into the SAME violation
           // document later (silent last-write-wins, one rule permanently masked).
-          rules: ensureRuleIds(Array.isArray(draft.rules) ? (draft.rules as Array<{ ruleId?: string }>) : []),
+          rules: ensureRuleIds(rulesOf(draft)),
           standardId: persistId,
           sourceSectionNumber: draft.sourceSection || '',
           enabled: true,
@@ -651,10 +661,15 @@ router.post(
       // Update pipeline state
       await refreshPolicyStats(projectId, standardId);
 
+      if (rejectedRules.length > 0) {
+        console.warn(`[Standards] approve-policies dropped ${rejectedRules.length} invalid rule(s)`, rejectedRules);
+      }
+
       res.status(201).json({
         created: policies.length,
         policies,
         requirements: requirementSummary,
+        rejectedRules,
       });
     } catch (err) {
       console.error('[Standards] Approve policies error:', err);
