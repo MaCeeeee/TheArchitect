@@ -144,8 +144,8 @@
         "period": "P12M",
         "from": "event"
       },
-      "legalBasis": "Art. 6 Abs. 1 lit. f DSGVO (Sicherheit, Nachweis sicherheitsrelevanter Handlungen) i. V. m. Art. 5 Abs. 2 (Rechenschaftspflicht)",
-      "note": "NEGATIV-KONTROLLE (DoD 3): überlebt die Löschung in minimaler Form — userId → Pseudonym, IP gekürzt (IPv4 /24, IPv6 /48), User-Agent entfernt, Name/E-Mail der Person aus before/after entfernt. Jeder Eintrag (auch künftige) läuft 12 Monate nach dem Ereignis ab (TTL auf timestamp; Bestand einmalig migrieren). Projektlöschung lässt die Einträge stehen — sie sind Nachweis, nicht Projektinhalt.",
+      "legalBasis": "Art. 6 Abs. 1 lit. f DSGVO (Sicherheit) i. V. m. Art. 5 Abs. 2 (Rechenschaftspflicht); Ausnahme von der Löschpflicht über Art. 17 Abs. 3 lit. e (Rechtsansprüche) — juristisch zu bestätigen",
+      "note": "NEGATIV-KONTROLLE (DoD 3): überlebt die Löschung in minimaler Form — userId → Pseudonym, IP gekürzt (IPv4 /24, IPv6 /48), User-Agent entfernt, Name/E-Mail der Person aus before/after entfernt. Jeder Eintrag (auch künftige) läuft 12 Monate nach dem Ereignis ab (TTL auf timestamp; Bestand einmalig migrieren). Projektlöschung lässt die Einträge stehen — sie sind Nachweis, nicht Projektinhalt. Solver-Spike THE-744: Der Wortlaut enthält KEINEN Aufbewahrungsbefehl; ob Art. 17 Abs. 3 lit. e oder Art. 5 Abs. 2 die Aufbewahrung trägt, ist genau die Frage an den Juristen (DoD 4). Robust unter beiden Lesarten war dort Pseudonymisierung mit getrennter, löschbarer Zuordnung — hier der PSEUDONYM_KEY (Annahme J1: Löschen der Zuordnung zählt als Löschung).",
       "status": "proposed"
     },
     {
@@ -164,7 +164,7 @@
         "from": "event"
       },
       "legalBasis": "Art. 6 Abs. 1 lit. f DSGVO (Sicherheit, Nachweis sicherheitsrelevanter Handlungen) i. V. m. Art. 5 Abs. 2 (Rechenschaftspflicht)",
-      "note": "ABGELEITET, NICHT EIGENS ENTSCHIEDEN: analog zum Audit-Log gesetzt. WORM-Guard (RegisterEntry.ts) braucht einen einzigen, protokollierten Redaktionspfad für createdBy; Beschreibung/Stacktrace sollen keine Personendaten enthalten (beim Schreiben filtern). Juristisch eigens prüfen.",
+      "note": "ABGELEITET, NICHT EIGENS ENTSCHIEDEN: analog zum Audit-Log gesetzt. Laut THE-744 keine Rechts-, sondern eine Designfrage (Art. 17 Abs. 1 gegen das eigene WORM-Prinzip): entweder ein einziger, protokollierter Redaktionspfad für createdBy (WORM wird an dieser Stelle aufgegeben) oder Personenbezug gar nicht erst in den Eintrag schreiben (Beschreibung/Stacktrace beim Schreiben filtern). Vor dem Bau entscheiden.",
       "status": "proposed"
     },
     {
@@ -569,7 +569,7 @@
       "what": "Architektur-Elemente und CONNECTS_TO-Kanten; Stakeholder-Elemente, businessOwner/technicalOwner",
       "onAccountDelete": "via_project",
       "onProjectDelete": "delete",
-      "note": "Gehört zur Positiv-Kontrolle: Stakeholder-Elemente verschwinden mit dem Projekt.",
+      "note": "Gehört zur Positiv-Kontrolle: Stakeholder-Elemente verschwinden mit dem Projekt. Prod-Messung 13./17.11.2026: 583 Elemente aus 9 gelöschten Projekten (plus Workspaces) liegen heute verwaist — nach dieser Tabelle zu löschen (via_project).",
       "status": "proposed"
     },
     {
@@ -579,7 +579,7 @@
       "what": "Element-Embeddings; Payload enthält den Elementnamen (kann ein Personenname sein)",
       "onAccountDelete": "via_project",
       "onProjectDelete": "delete",
-      "note": "Ticket-Frage 4 beantwortet: wegen des Namens im Payload personenbezogen.",
+      "note": "Aus dem Code: Der Payload enthält den Elementnamen, und der kann ein Personenname sein (Stakeholder-Element). Deshalb vorsorglich als personenbezogen behandelt und mit dem Projekt gelöscht; die rechtliche Einordnung (THE-744: hängt allein an „personenbezogen?“) bestätigt der Jurist.",
       "status": "proposed"
     },
     {

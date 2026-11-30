@@ -48,7 +48,16 @@ Die Kaskade (THE-536) liest die Tabelle. Sie ist keine handgepflegte Liste.
    - In fremden Projekten wird die Mitgliedschaft entfernt, und Verweise auf die Person werden anonymisiert.
 3. **Warteliste:** Ein Eintrag wird auf Wunsch sofort gelöscht, sonst automatisch **12 Monate nach dem Eintrag**. Rechtsgrundlage ist die Einwilligung.
 
+**Vorarbeit (THE-744, Solver-Spike):**
+- Kein Streitfall ist ein Konflikt zweier Normen.
+- Beim **Audit-Log** hängt alles an der Frage, ob Art. 17 Abs. 3 lit. e (Rechtsansprüche) oder Art. 5 Abs. 2 eine Aufbewahrung trägt. Der Wortlaut enthält keinen Aufbewahrungsbefehl, deshalb ist das die Frage an den Juristen.
+- Robust unter beiden Lesarten war Pseudonymisierung mit einer getrennten, löschbaren Zuordnung. Hier ist das der `PSEUDONYM_KEY`.
+- Beim **Ops-Register** ist es eine Designfrage, keine Rechtsfrage.
+- Bei den **Vektoren** hängt es allein an „personenbezogen?“. Aus dem Code: Der Payload trägt den Elementnamen, deshalb werden sie vorsorglich als personenbezogen behandelt. Die rechtliche Einordnung bestätigt der Jurist.
+
 **Abgeleitet, nicht eigens entschieden:** Das Ops-Register (`RegisterEntry`, WORM) wird wie das Audit-Log behandelt. Die Frist für Backups (P1M ab Löschung) ist eine Annahme. Beides steht in der Tabelle als eigens zu prüfen.
+
+**Was B nicht löst:** Versehentliche Projektlöschungen bleiben ohne Rückweg. Am 17.11.2026 wurden in Prod drei Projekte in 32 Minuten gelöscht, mindestens eines davon versehentlich. Ein Papierkorb nur für Projekte (C, additiv auf B) wäre die Antwort darauf. Das ist eine eigene, kleinere Entscheidung.
 
 ## Verworfen
 
