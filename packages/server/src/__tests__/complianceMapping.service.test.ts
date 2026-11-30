@@ -281,6 +281,88 @@ describe('mapRegulationToElements() + mapTextToElements() with mocked Anthropic'
     expect(all[0].reasoning).toBe('updated reasoning');
   });
 
+  // Regression: a re-run of the LLM mapping used to reset human decisions to
+  // status='auto' / createdBy='llm' — silently discarding review work and the
+  // feedback signal needed for threshold calibration.
+  describe('re-run preserves human review decisions', () => {
+    const rerunResponse = JSON.stringify({
+      mappings: [
+        { elementId: 'cap-cyber-defense', elementType: 'capability', confidence: 0.95, reasoning: 'llm re-run' },
+        { elementId: 'cap-supplier-mgmt', elementType: 'capability', confidence: 0.8, reasoning: 'llm new' },
+      ],
+    });
+
+    async function rerun(reg: IRegulation) {
+      return mapRegulationToElements({
+        regulation: reg,
+        candidateElements: candidates,
+        projectId: reg.projectId.toString(),
+        anthropicClient: makeMockAnthropic(rerunResponse),
+      });
+    }
+
+    it.each(['confirmed', 'rejected'] as const)('keeps a %s mapping untouched', async (status) => {
+      const reg = await seedRegulation();
+      await ComplianceMapping.create({
+        projectId: reg.projectId,
+        regulationId: reg._id,
+        elementId: 'cap-cyber-defense',
+        elementType: 'capability',
+        confidence: 0.6,
+        reasoning: 'human reviewed',
+        status,
+        createdBy: 'human',
+      });
+
+      await rerun(reg);
+
+      const reviewed = await ComplianceMapping.findOne({ regulationId: reg._id, elementId: 'cap-cyber-defense' });
+      expect(reviewed?.status).toBe(status);
+      expect(reviewed?.createdBy).toBe('human');
+      expect(reviewed?.confidence).toBe(0.6);
+      expect(reviewed?.reasoning).toBe('human reviewed');
+    });
+
+    it('still inserts new LLM suggestions next to a reviewed mapping', async () => {
+      const reg = await seedRegulation();
+      await ComplianceMapping.create({
+        projectId: reg.projectId,
+        regulationId: reg._id,
+        elementId: 'cap-cyber-defense',
+        elementType: 'capability',
+        confidence: 0.6,
+        reasoning: 'human reviewed',
+        status: 'confirmed',
+        createdBy: 'human',
+      });
+
+      const result = await rerun(reg);
+
+      const all = await ComplianceMapping.find({ regulationId: reg._id }).sort({ elementId: 1 });
+      expect(all.map(m => [m.elementId, m.status, m.createdBy])).toEqual([
+        ['cap-cyber-defense', 'confirmed', 'human'],
+        ['cap-supplier-mgmt', 'auto', 'llm'],
+      ]);
+      expect(result).toHaveLength(2);
+    });
+
+    it('keeps a mapping confirmed via the confirm route across a full map → confirm → map cycle', async () => {
+      const reg = await seedRegulation();
+      await rerun(reg);
+      // same update as POST /compliance/mappings/confirm
+      await ComplianceMapping.updateOne(
+        { regulationId: reg._id, elementId: 'cap-cyber-defense' },
+        { $set: { status: 'confirmed', createdBy: 'human' } },
+      );
+
+      await rerun(reg);
+
+      const m = await ComplianceMapping.findOne({ regulationId: reg._id, elementId: 'cap-cyber-defense' });
+      expect(m?.status).toBe('confirmed');
+      expect(m?.createdBy).toBe('human');
+    });
+  });
+
   it('drops hallucinated elementIds not in candidate list', async () => {
     const reg = await seedRegulation();
     const mockClient = makeMockAnthropic(

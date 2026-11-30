@@ -18,6 +18,7 @@ import { ComplianceMapping, IComplianceMapping } from '../models/ComplianceMappi
 import type {
   ComplianceMappingElementType,
   ComplianceMappingDTO,
+  ComplianceMappingStatus,
 } from '@thearchitect/shared';
 import { buildRegulationKey, type RegulationLanguage } from '@thearchitect/shared';
 import { computeVersionHash } from '../utils/regulationVersion';
@@ -515,6 +516,15 @@ function extractJson(text: string): string {
   return text.slice(first, last + 1);
 }
 
+/** Mappings a human has decided on — an LLM re-run must leave them untouched. */
+const HUMAN_REVIEWED_STATUSES: ComplianceMappingStatus[] = ['confirmed', 'rejected'];
+
+/**
+ * Upserts LLM mapping suggestions. Unreviewed (`auto`, non-human) mappings are
+ * refreshed with the new confidence/reasoning; human-reviewed or human-created
+ * mappings keep their status, provenance, confidence and pinned regulation
+ * version (so drift detection still compares against the version a human saw).
+ */
 async function persistMappings(args: {
   candidates: ComplianceMappingCandidate[];
   regulationId: string;
@@ -528,31 +538,48 @@ async function persistMappings(args: {
   const projectObjectId = new mongoose.Types.ObjectId(args.projectId);
   const regulationObjectId = new mongoose.Types.ObjectId(args.regulationId);
 
-  const operations = args.candidates.map(c => ({
-    updateOne: {
-      filter: {
-        projectId: projectObjectId,
-        regulationId: regulationObjectId,
-        elementId: c.elementId,
-      },
-      update: {
-        $set: {
-          projectId: projectObjectId,
-          regulationId: regulationObjectId,
-          regulationKey: args.regulationKey,
-          regulationVersionHash: args.regulationVersionHash,
-          contextTraceId: args.contextTraceId,
-          elementId: c.elementId,
-          elementType: c.elementType,
-          confidence: c.confidence,
-          reasoning: c.reasoning,
-          status: 'auto' as const,
-          createdBy: 'llm' as const,
+  // Two ops per candidate so human review decisions are never overwritten:
+  //  1. refresh an EXISTING mapping only while it is still an unreviewed LLM
+  //     suggestion (no upsert — a reviewed doc simply doesn't match);
+  //  2. insert the mapping if none exists yet ($setOnInsert — no-op otherwise).
+  // Both are atomic per document, so a confirm racing a re-run can't be lost.
+  const operations = args.candidates.flatMap(c => {
+    const key = {
+      projectId: projectObjectId,
+      regulationId: regulationObjectId,
+      elementId: c.elementId,
+    };
+    const fields = {
+      ...key,
+      regulationKey: args.regulationKey,
+      regulationVersionHash: args.regulationVersionHash,
+      contextTraceId: args.contextTraceId,
+      elementType: c.elementType,
+      confidence: c.confidence,
+      reasoning: c.reasoning,
+      status: 'auto' as const,
+      createdBy: 'llm' as const,
+    };
+    return [
+      {
+        updateOne: {
+          filter: {
+            ...key,
+            status: { $nin: HUMAN_REVIEWED_STATUSES },
+            createdBy: { $ne: 'human' as const },
+          },
+          update: { $set: fields },
         },
       },
-      upsert: true,
-    },
-  }));
+      {
+        updateOne: {
+          filter: key,
+          update: { $setOnInsert: fields },
+          upsert: true,
+        },
+      },
+    ];
+  });
 
   await ComplianceMapping.bulkWrite(operations, { ordered: false });
 
