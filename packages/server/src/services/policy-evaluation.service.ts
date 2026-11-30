@@ -2,8 +2,7 @@ import { Policy } from '../models/Policy';
 import { PolicyViolation } from '../models/PolicyViolation';
 import { runCypher } from '../config/neo4j';
 import {
-  evaluateRuleDetailed,
-  violationMessage,
+  evaluateRule,
   elementMatchesScope,
   getFieldValue,
   coerceNeo4jNumber,
@@ -188,8 +187,7 @@ export async function evaluateElementPolicies(
 
     for (const rule of policy.rules) {
       const fieldValue = getFieldValue(element as unknown as Record<string, unknown>, rule.field);
-      const evaluation = evaluateRuleDetailed(fieldValue, rule.operator, rule.value);
-      const isCompliant = evaluation.compliant;
+      const isCompliant = evaluateRule(fieldValue, rule.operator, rule.value);
 
       if (!isCompliant) {
         // Upsert violation — THE-442: Rule-Identität ist die ruleId
@@ -205,7 +203,7 @@ export async function evaluateElementPolicies(
               violationType: 'violation',
               severity: policy.severity,
               enforcementLevel: policy.enforcementLevel,
-              message: violationMessage(rule.message, evaluation),
+              message: rule.message,
               field: rule.field,
               resourcePath: `/elements/${elementId}/${rule.field}`,
               // docLink nur setzen, wenn abgeleitet — `docLink: undefined` würde
@@ -278,8 +276,7 @@ export async function evaluateAllForPolicy(
   for (const el of matchingElements) {
     for (const rule of policy.rules) {
       const fieldValue = getFieldValue(el as unknown as Record<string, unknown>, rule.field);
-      const evaluation = evaluateRuleDetailed(fieldValue, rule.operator, rule.value);
-      const isCompliant = evaluation.compliant;
+      const isCompliant = evaluateRule(fieldValue, rule.operator, rule.value);
 
       if (!isCompliant) {
         // THE-442: Rule-Identität ist die ruleId; `field` bleibt Datenfeld im $set.
@@ -293,7 +290,7 @@ export async function evaluateAllForPolicy(
               violationType: 'violation',
               severity: policy.severity,
               enforcementLevel: policy.enforcementLevel,
-              message: violationMessage(rule.message, evaluation),
+              message: rule.message,
               field: rule.field,
               resourcePath: `/elements/${el.id}/${rule.field}`,
               ...(docLink ? { docLink } : {}),
