@@ -66,8 +66,7 @@
     "relations:parser-eval": "ts-node src/scripts/interprets-parser-eval.ts",
     "backfill:provenance": "ts-node src/scripts/backfill-provenance.ts",
     "migrate:severity": "ts-node src/scripts/migrate-severity-enforcement.ts",
-    "migrate:pipeline-norm-index": "ts-node src/scripts/migrate-pipeline-norm-index.ts",
-    "report:invalid-policy-rules": "ts-node src/scripts/report-invalid-policy-rules.ts"
+    "migrate:pipeline-norm-index": "ts-node src/scripts/migrate-pipeline-norm-index.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.78.0",
