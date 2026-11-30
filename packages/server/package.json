@@ -67,7 +67,8 @@
     "backfill:provenance": "ts-node src/scripts/backfill-provenance.ts",
     "migrate:severity": "ts-node src/scripts/migrate-severity-enforcement.ts",
     "migrate:pipeline-norm-index": "ts-node src/scripts/migrate-pipeline-norm-index.ts",
-    "dsr:export": "ts-node src/scripts/dsr-export.ts"
+    "dsr:export": "ts-node src/scripts/dsr-export.ts",
+    "report:invalid-policy-rules": "ts-node src/scripts/report-invalid-policy-rules.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.78.0",
