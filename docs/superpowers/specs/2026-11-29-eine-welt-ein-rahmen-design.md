@@ -440,7 +440,7 @@ Der Code-Scan des Pre-Flights und die Vorbereitung des Versuchs haben sechs Stel
 
 Dieser Abschnitt trägt nach, was nach der Freigabe am 3D-Mockup entstanden ist. Er ändert die Abschnitte 6.2, 6.5, 6.6, 6.8 und 6.12; dort steht jeweils ein Verweis. Wo dieser Abschnitt einem älteren widerspricht, gilt dieser Abschnitt, soweit der PO den Punkt bestätigt hat (Spalte „Stand“ in 13.3). Alles Übrige ist meine Setzung im Mockup und noch nicht entschieden.
 
-**Anschauung:** „Architect World Mockup“ (Artifact `Qqmj8dMv1LVFreRXMAeeRN`, Version 5), echtes WebGL mit Beispieldaten: 282 Elemente auf sechs Flächen. Den Wortlaut dieses Abschnitts hat der PO noch nicht gegengelesen.
+**Anschauung:** „Architect World Mockup“ (Artifact `Qqmj8dMv1LVFreRXMAeeRN`, Version 5), echtes WebGL mit Beispieldaten: 282 Elemente auf sechs Flächen. Die Versionen 6 bis 9 stehen in Abschnitt 14. Den Wortlaut dieses Abschnitts hat der PO noch nicht gegengelesen.
 
 ### 13.1 Anlass
 
@@ -558,3 +558,81 @@ Jede Option nennt ihre Folge. Die Zielwirkung bezieht sich auf `docs/strategy/zi
 ### 13.8 Vokabular
 
 Neu in diesem Nachtrag: **Law-Fläche**, **Requirement** und **Pflicht** (ein Requirement, das ein Element bindet), **Bereich**, **Explosionsdarstellung**, **Missionsrad**, **Hülle**. Sie wandern mit den Begriffen aus dem Kopf dieses Dokuments nach `CONTEXT.md`, sobald 13.6 entschieden ist.
+
+## 14. Nachtrag: eine Adresse je Funktion, ruhiger Rahmen, Höhe (30.11.)
+
+Dieser Abschnitt trägt die Versionen 6 bis 9 des 3D-Mockups nach (Artifact `Qqmj8dMv1LVFreRXMAeeRN`; Mockup-Stand 9, im Artifact als Version 10 geführt). Er ergänzt die Abschnitte 6.3 bis 6.8 und 13. Wo der PO einen Punkt bestätigt hat, steht es in der Spalte „Stand“; alles Übrige ist meine Setzung im Mockup. Den Wortlaut hat der PO nicht gegengelesen.
+
+### 14.1 Was der PO gesagt hat
+
+- Zu Version 6 (jede Funktion hat eine Adresse): „stark, wie alles animiert ist“, aber „der Screen ist komplett überladen“. Frage: Wie stellen 3D-Spieleentwickler Informationen bereit, ohne von der Handlung abzulenken?
+- Zu Version 7 (ruhiger Rahmen): „an sich schon ganz nett“.
+- Zu Version 8: Auftrag, sie in den Entwurf nachzutragen.
+- Neuer Auftrag am 30.11.: TheArchitect soll für alle Unternehmen der Welt gelten, mit ihrer Vernetzung und der Einhaltung von Gesetzen. Dafür links ein Drehregler für die „Höhe“, vom Weltall bis zur kleinsten Datenbasis; er wird größer, wenn man in seine Nähe kommt. Alles so vorbereiten, dass es später mit Brille und Smartphone steuerbar ist.
+
+### 14.2 Was sich am Entwurf ändert
+
+| # | Version | Jetzt | Stand |
+|---|---|---|---|
+| N14 | 6 | **Eine Adresse je Funktion.** Die 190 Funktionen eines Projekts aus der Funktionspfad-Analyse haben je genau einen Ort: 162 in 23 Abschnitten der fünf Linsen, 17 am Element, 10 in der Welt, 1 in der Suchzeile. Längster Weg 3 Klicks, heute 4. Die Zuordnung innerhalb einer Linse folgt der API-Familie und ist ungefähr. | meine Setzung |
+| N15 | 6 | **Fünf Wege hinein:** Befund in der Welt, Karte am Element, Mission, Linse › Abschnitt, Name in der Suche. Die Suche kennt auch die heutigen Namen. | meine Setzung |
+| N16 | 7 | **Ruhezustand:** Welt, ein Satz ohne Kasten, ein Dock. 13 statt 29 Schaltflächen. | Richtung vom PO bestätigt |
+| N17 | 7 | **Ebenen-Namen an den Platten** statt einer Liste; sie drehen mit. | Richtung vom PO bestätigt |
+| N18 | 7 | **Dock und Tray:** Mission, Linse und Zeit zeigen nur den aktuellen Wert; die Auswahl liegt in einem Tray über dem Dock. Die Abschnitte einer Linse stehen im Linsen-Tray. | Richtung vom PO bestätigt |
+| N19 | 7 | **Ein Panel zur Zeit:** Karte oder Sheet; in den Modi Connect, Group und Delete bleibt eine einzige Aufforderung. | Richtung vom PO bestätigt |
+| N20 | 7 | **Der Rahmen tritt zurück:** nach 6 Sekunden ohne Eingabe wird er blass. | meine Setzung |
+| N21 | 8 | **Blick, Hover, Handeln:** fünf Marken im Dock, rot heißt „dort wartet etwas“; Hover öffnet das Tray, Klick heftet es an; im Tray steht die Zahl jeder Linse. | meine Setzung |
+| N22 | 8 | **Verben als Ring am Element.** Die Karte zeigt nur noch Name, einen Satz, Fakt und Pfade. | meine Setzung |
+| N23 | 8 | **Tippziele mindestens 48 px** auf schmalen Schirmen und bei ungenauem Zeiger. | meine Setzung |
+| N24 | 9 | **Höhe:** ein Regler am linken Rand mit sechs Stufen: Space, Network, Company, Layer, Element, Data. Er wächst, wenn der Zeiger nahe kommt. Ziehen fährt die Kamera stufenlos; weit genug hinaus- oder hineinzoomen wechselt die Stufe von selbst. | vom PO beauftragt, Urteil offen |
+| N25 | 9 | **Space und Network:** eine Kugel mit 1.017 Beispiel-Unternehmen in sieben Rechtsräumen; darunter das Netz von Example Corp mit 16 Partnern nach Rolle. Die Kugel ist keine Landkarte. | vom PO beauftragt, Urteil offen |
+| N26 | 9 | **Data:** die Werte eines Elements, jeder mit seiner Quelle. Die Quellen im Mockup sind Beispieltext. | vom PO beauftragt, Urteil offen |
+| N27 | 9 | **Ein Eingang für jedes Gerät:** Maus, Finger und Tasten rufen dieselben Absichten auf (`height`, `turn`, `zoom`, `lens`, `time`, `select`, `verb`, `back`, `search`). | vom PO beauftragt, Urteil offen |
+
+**Zu N24: Die Höhe ersetzt keine Tiefe.** „Tiefe“ aus 6.4 bleibt der Weg Company › Layer › Element. Die Höhe setzt zwei Stufen darüber (Space, Network) und eine darunter (Data).
+
+### 14.3 Befunde
+
+- **Die Spiele-Regel trägt.** Zeigen, wenn es gebraucht wird: Das hat die Zahl der Schaltflächen im Ruhezustand mehr als halbiert, ohne eine Funktion zu streichen.
+- **Der Nebel der Szene blendet ferne Linien aus.** Was oberhalb von Company liegt, braucht Material ohne Nebel. Für den Bau: Sichtweite und Höhe gehören zusammen entschieden.
+- **Auf dem Handy liegen bei Elementen mit vielen Nachbarn deren Namen unter dem Ring.**
+- **Nicht geprüft:** die veröffentlichte Seite selbst, Bilder pro Sekunde, ein echtes Handy, eine Brille. Getestet wurde lokal bei 1000×680 und 375×812.
+
+### 14.4 Was für Brille und Smartphone vorbereitet ist, und was nicht
+
+Vorbereitet: ein Eingang für alle Geräte (N27); nichts hängt allein am Hover; große Ziele bei ungenauem Zeiger (N23); der Regler wächst bei Annäherung, was auch einem Blick- oder Handstrahl hilft; die Szene ist echtes 3D.
+
+Nicht vorbereitet: keine WebXR-Sitzung; Namen, Karte und Dock sind flache HTML-Schichten über dem Bild und müssten in einer Brille in den Raum; keine Steuerung über Lage oder Sprache.
+
+### 14.5 Offene Entscheidungen
+
+Jede Option nennt ihre Folge. Die Zielwirkung bezieht sich auf `docs/strategy/ziele.md`.
+
+**E11 — Wie weit reicht die Welt nach oben?** Die tragende Annahme „ein Kunde will über sein Unternehmen hinaus sehen“ ist geglaubt, nicht gemessen. Vor einem Bau braucht sie ein Entscheidungs-Ticket.
+
+| Option | Folge | Zielwirkung |
+|---|---|---|
+| A — bis Company (heute; nichts tun) | kein neues Datenmodell; der Regler hat vier Stufen | ↑G4 · ↓G5 (kein Bild für „alle Unternehmen“) |
+| B — bis Network | Partner werden Knoten mit Rolle; passt zu „Lieferant wird Knoten“ aus dem Lieferantennetz-Grill vom 30.08.; die Lieferkettenpflicht aus NIS2 bekommt einen Ort; Daten kommen vom Kunden selbst | ↑G2 (Pflicht mit Reichweite sichtbar) · ↓G4 (ein weiteres Modell zu pflegen) |
+| C — bis Space | braucht Daten über fremde Unternehmen; offen ist, woher sie kommen und ob Mandanten einander sehen dürfen; jede Aussage über ein fremdes Unternehmen braucht einen Beleg | ↑G5 (starkes Bild) · ↓G1 (Aussagen ohne Beleg drohen) · ↓G4 · ↓G6 (Mandantentrennung berührt) |
+
+**E12 — Was zeigt die unterste Höhe?**
+
+| Option | Folge | Zielwirkung |
+|---|---|---|
+| A — Werte mit Quelle und Datum | braucht Herkunft je Feld; heute liegt sie nicht für jedes Feld vor | ↑G1 (jeder Wert zeigt seine Quelle) · ↓G4 |
+| B — Werte ohne Quelle | schnell gebaut; wiederholt, was die Karte schon zeigt | ↑G4 · ↓G1 |
+| C — nichts tun, die Höhe endet bei Element | der Regler hat eine Stufe weniger | ↑G4 · ↓G1 |
+
+**E13 — Meine Setzungen im Rahmen (N20, N21):** Das Verblassen bei Ruhe und das Öffnen des Trays per Hover sind nicht vom PO entschieden. „Nichts tun“ heißt hier: nur Klick, kein Verblassen. E13 hängt an E7 (Bewegung ohne Handlung).
+
+### 14.6 Folgen für Schnitt und Messung
+
+- **THE-854 bleibt offen.** Der Mockup-Versuch mit einer fremden Person ist seit Version 6 machbar, weil dort angelegt, verbunden und gruppiert werden kann.
+- **Kein Slice für N24 bis N26 ohne E11 und E12.**
+- **N14 ist ein Kandidat für die Funktionspfad-Analyse:** Die Zuordnung der 190 Funktionen liegt als Skript und Ergebnis nur in der Sicherung des Mockups, nicht im Repo.
+
+### 14.7 Vokabular
+
+Neu: **Dock**, **Tray**, **Ring**, **Höhe** mit den Stufen **Space**, **Network** und **Data**, **Rechtsraum**, **Partner**. Die oberste Stufe heißt „Space“ und nicht „World“, weil „World“ in `CONTEXT.md` schon die 3D-Welt eines Projekts meint.
+
