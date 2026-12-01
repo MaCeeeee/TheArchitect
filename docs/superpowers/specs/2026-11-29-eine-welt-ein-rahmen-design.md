@@ -722,3 +722,140 @@ B kommt zurück, wenn belegt ist, dass der zahlende Kunde vor allem Regulatorik 
 ### 15.6 Vokabular
 
 Neu: **Stadt** (das Umfeld auf Company- und Network-Höhe), **Palette** (die Typwahl bei „+ add“), **Fächer**, **Facette** mit den Namen **Values**, **Sources**, **Duties**, **Relations**, **History**, **Lücke** (ein Wert ohne Quelle, eine Pflicht ohne Besitzer), **Aspekt**.
+
+
+## 16. Nachtrag: Linse ist Viewpoint, Standorte, Persona, Blick (01.12.)
+
+Dieser Abschnitt trägt die Versionen 12 bis 14 des 3D-Mockups nach (Artifact `Qqmj8dMv1LVFreRXMAeeRN`; im Artifact als Version 13 bis 15 geführt). Er ergänzt die Abschnitte 6.3, 6.5, 14 und 15. Wo der PO einen Punkt bestätigt hat, steht es in der Spalte „Stand“; alles Übrige ist meine Setzung im Mockup. Den Wortlaut hat der PO nicht gegengelesen.
+
+### 16.1 Was der PO gesagt hat
+
+- Zu Version 11: „optisch finde ich dies echt gelungen“. Neue Frage: Ein Enterprise Architect orchestriert Prozess-, Applikations-, Daten- und Technologie-Architekturen über Standorte hinweg. „Wie könnte man dies sinnig darstellen?“
+- Ein Fall dazu, aus Termin- und Aktivitätenplanung: Ein Standort nutzt Jira, ein anderer eine APEX-Datenbank, mit je eigenen Projekten, Gliederungen, Meilensteinen, Vorgehensweisen und Labels. Folge: Alle sehen Projekte verschieden, Anforderungen werden verschieden geschrieben, „Prozesse greifen nicht ineinander“.
+- Zur Frage, welches Bild dafür das richtige ist: Das hängt vom Anwendungsfall ab; „genau deswegen baut man ja in TOGAF mit ArchiMate Viewpoints auf Basis des Concerns auf“.
+- Auftrag für Version 12, mit der Vorlage „Total Data“: „nimm deine drei geratenen Concerns und bau V12 und sind Linsen nicht genau Viewpoints?!“
+- Zu Version 12: Das seien nur Beispiel-Viewpoints. Andere Benutzer haben andere Fragen, etwa Enterprise Architect, CTO, CEO. „Wie gehen wir damit um?“
+- Auf meine Empfehlung (Katalog mit Rollen-Voreinstellung als nächster Mockup-Schritt, eigene Linsen als Richtung): „ich folge deiner Empfehlung“. Dazu der Wunsch: oben rechts ein Benutzer-Logo mit Benutzerverwaltung darunter, daneben der Viewpoint, den der Benutzer gerade innehat; der Wechsel der Persona animiert, etwa indem sich die Architektur um 90 Grad dreht. „Ich bin offen für alles. Bloß weniger Komplexität. Einfache, intuitive Bedienung ist das A und O.“
+- Auf meinen Gegenvorschlag (Persona statt Linse neben dem Avatar; Streifen über der stehenden Welt statt einer Drehung): „Ja, bau V13“.
+- Zu Version 13: „ich bin sehr zufrieden“.
+- Frage mit der Vorlage eines gemalten Stadtpanoramas in Kurvenperspektive: Müssen wir für die Brille solche Perspektiven berücksichtigen? Bringt das einen Mehrwert, senkt es Komplexität?
+- Auf meinen Vorschlag, den Standpunkt-Gedanken am Flachbild zu probieren: „Ja, probier es“. Das ist ein Auftrag für das Mockup. Urteile zu Version 12 und 14 stehen aus.
+
+### 16.2 Was sich am Entwurf ändert
+
+| # | Version | Jetzt | Stand |
+|---|---|---|---|
+| N38 | 12 | **Eine Linse ist ein Viewpoint.** Sie stellt drei Dinge ein: „Shows“ (welche Typen), „Arranged by“ (Area oder Site), „Marks“ (was hervortritt). Das Linsen-Tray zeigt die drei Einstellungen der gewählten Linse. Es gibt keinen zweiten Begriff „Viewpoint“ neben der Linse. | vom PO angestoßen, Urteil offen |
+| N39 | 12 | **Anordnung nach Standort.** Dieselben Platten bekommen Bahnen: hinten ein Streifen „All sites“ für alles Geteilte, vorn je Standort eine Bahn. Die Elemente wandern beim Umschalten sichtbar an ihren Platz. Jede Linse bringt ihre Anordnung mit; der Benutzer kann sie umstellen. Die Gesetzes-Ebene hat keine Bahnen. Der Standort ist keine neue Höhe und kein eigenes Gebäude. | meine Setzung |
+| N40 | 12 | **Drei Fragen über Standorte hinweg,** als Linsen: „Do the sites work the same way?“, „Can work pass from site to site?“, „What changes with one tool for all?“. | von mir geraten, vom PO für das Mockup übernommen |
+| N41 | 12 | **Begriffe im Fächer.** Auf Data-Höhe zeigt ein Werkzeug seine Begriffe mit dem Stand „matched“ oder „no match“. „Name the match“ schließt die Abweichung am Ort, mit Quittung und Undo. Das ergänzt N35 und N36. | meine Setzung |
+| N42 | 12 | **Standorte auf der Erde.** Auf Space-Höhe stehen die Standorte als Punkte mit Linien dazwischen; die anderen Unternehmen treten zurück. Das ergänzt N28. | Vorlage vom PO, Urteil offen |
+| N43 | 13 | **Jede Linse trägt eine Frage und einen Adressaten.** Das Tray listet Fragen statt Linsen-Namen; der Kurzname bleibt im Dock. | vom PO für das Mockup entschieden (E17, Option B) |
+| N44 | 13 | **Persona.** Sie sortiert die Fragen vor (drei zuerst, die übrigen unter „More questions“ mit Adressat), setzt den Startabstand der Kamera und sagt, wer das Modell ändert. Nur der Architekt ändert: Bei den anderen fehlt „+ add“, der Ring zeigt nur „Explain“, der Name ist fest. Die Persona ist eine Voreinstellung, kein Recht. | von mir vorgeschlagen, vom PO beauftragt; PO „sehr zufrieden“ |
+| N45 | 13 | **Oben rechts steht, wer schaut.** Ein Knopf „You look as …“ und daneben der Avatar; unter dem Avatar Konto, Benutzer und Rollen, Abmelden. Die große Zahl rückt darunter. Neben dem Avatar steht die Persona und nicht die Linse, weil die Linse sonst zwei Adressen hätte (N14). | Avatar und Ort vom PO gewünscht; Persona statt Linse ist meine Setzung, vom PO beauftragt |
+| N46 | 13 | **Wechsel über Streifen.** Die Welt bleibt stehen. Je Persona liegt ein Streifen darüber, der dieselbe Welt mit den Markierungen ihrer ersten Frage zeigt. Der Zeiger weitet einen Streifen; ein Klick weitet ihn auf das ganze Bild und setzt Persona und Linse. Escape, „Close“ oder die eigene Persona bringen zurück an die Stelle davor. Auf schmalen Schirmen sind es Bänder untereinander. | von mir vorgeschlagen statt der Drehung, vom PO beauftragt; PO „sehr zufrieden“ |
+| N47 | 14 | **Blick am Element.** Auf Element-Höhe darf die Ansicht unter den Horizont kippen. Der Blick nach oben zeigt, was das Element trägt und welche Anforderung es bindet; der Blick nach unten, worauf es läuft. Auslöser: senkrecht ziehen, Pfeil hoch und runter, zwei Chips am Element. Die Kamera rückt die gemeinten Nachbarn ins Bild, die Karte sagt es in einem Satz, und der Blick bleibt beim Weitergehen zum Nachbarn erhalten. | Probe, vom PO beauftragt, Urteil offen |
+| N48 | 14 | **Eine Zählung.** Karte, Risikotext und Blick zählen nur Beziehungen zu Elementen, die im gewählten Jahr bestehen. | meine Setzung |
+
+**Zu N27:** Neue Absichten sind `arrange`, `persona`, `choosePersona` und `look`.
+
+**Zu N39: Was die Anordnung nicht ist.** Sie ändert keine Beziehung und keinen Typ. Ein Element hat genau einen Standort oder gilt für alle. Ein Element, das an einem Standort neu angelegt wird, hat noch keinen Bereich; das Mockup sagt das beim Anlegen.
+
+**Zu N40: Was das Mockup meldet.** „Same way“: 9 von 18 Fähigkeiten werden verschieden umgesetzt, zuerst der Fall des PO (Plant A mit Jira, Plant B mit APEX database, Hub C mit MS Project). „Handover“: 86 Beziehungen kreuzen eine Standortgrenze, 2 davon sind Übergaben, und 3 von 6 Planungsbegriffen haben kein Gegenstück. „One tool“: Drei Werkzeuge gehen 2028, eines kommt, die Betriebskosten sinken von € 200 k auf € 150 k. Standorte, Werkzeuge, Begriffe und der Plan sind erfunden; die 86 entstehen aus einer Zufallsverteilung der Elemente auf Standorte.
+
+**Zu N43 und N44: Fragen und Personas im Mockup.** Die Fragen: „What is there?“, „What can fail?“, „What does it cost to run?“, „Which duties have no owner?“, „What changes until 2028?“ und die drei aus N40. CEO: Kosten, Risiko, Pflichten. CTO: Risiko, Änderung, ein Werkzeug für alle. Architect: Bestand und die zwei übrigen Standort-Fragen. Die Personas und ihre Zuordnung sind geraten.
+
+**Zu N44: Die Höhe unterscheidet sich nur leicht.** Alle drei Personas starten auf Company-Höhe; der CEO steht weiter weg, der Architekt näher.
+
+### 16.3 Befunde
+
+- **Der Fall des PO ist eine Abweichung, keine Lücke.** Dort fehlt nichts; es ist verschieden. Die rote Marke für „fehlt“ aus N35 ist dafür das falsche Zeichen. Das Mockup zeigt Abweichung bisher nur an den Begriffen im Fächer.
+- **Was der Code heute hat** (geprüft am 01.12. im Haupt-Checkout): Die 15 ArchiMate-Viewpoints in `packages/shared/src/constants/archimate-viewpoints.ts` sind Typ-Filter ohne Concern, Stakeholder und Anordnung; benutzt werden sie in Toolbar, Element-Palette und Verbindungswahl. Ein Typ `Viewpoint` mit `stakeholders` und `concerns` steht in `packages/shared/src/types/togaf.types.ts` und wird nirgends verwendet. `location` ist ein Elementtyp. Die sieben Benutzerrollen sind Architekten, Analyst und Viewer; CEO und CTO gibt es nur als Stakeholder im Projekt, mit einem Feld `interests`, das heute nur die Simulation speist.
+- **Die Leiter hilft bei Begriffen nicht.** Ihre Schleifenprüfung gilt laut Methodenkatalog nur für umkehrbare Zahlen-Übersetzungen.
+- **„Handover“ ist dicht.** Die zwei Übergaben leuchten, die übrigen 84 Linien sind gedimmt, aber das Bild bleibt voll.
+- **„One tool“ ist dünn.** Die Linse zeigt wenige Elemente.
+- **Die Streifen kosten Rechenzeit.** Die Welt wird je Streifen einmal gezeichnet, solange die Auswahl offen ist.
+- **Am Handy brauchen die Streifen eine andere Form.** Waagerechte Bänder schneiden bei schräger Sicht je eine andere Ebene heraus. Deshalb schaut die Kamera dort von oben entlang der langen Seite. Das Band des CEO (Kosten) wirkt dabei blass.
+- **Das Linsen-Tray ist am Desktop hoch.** Offen überdeckt es die große Zahl.
+- **Der Blick nach oben ist das stärkere Bild.** Am Flachbild ersetzt er die Pfad-Knöpfe der Karte nicht sicher, weil die waagerechte Ansicht die Nachbarn schon zeigt. Der Gewinn liegt darin, dass der Blick die gemeinten Nachbarn ins Bild rückt und den Rest abdunkelt. Am Handy überdecken Ring und Chips die Nachbarn. Das ist meine Einschätzung aus den Bildern, kein Messwert.
+- **Bekannt und nicht behoben:** die Überlagerung der Namen auf der zerlegten Ebene aus 15.3.
+- **Nicht geprüft:** die veröffentlichte Seite selbst, Bilder pro Sekunde, ein echtes Handy, eine Brille; ob Kunden Standorte modellieren und ob sie die Stakeholder-Interessen pflegen. Getestet wurde lokal bei 1000×680 und 375×812. Von den Vorlagen habe ich Einzelbilder gesehen: bei „Total Data“ Einzelbilder der Animation, beim Stadtpanorama vier von sieben Bildern.
+
+### 16.4 Brille: was aus der Vorlage folgt, und was nicht
+
+Die Vorlage biegt gerade Linien, damit der Blick nach oben und nach unten auf ein flaches Bild passt. Das übernimmt der Entwurf nicht. In einer Brille liefert die Kopfbewegung das weite Blickfeld, und am Flachbild verzerrt die Biegung Längen und Lagen; in der Linse Cost ist die Höhe einer Säule die Aussage.
+
+Übernommen ist der Standpunkt: Bis Layer-Höhe liegt die Welt als Gegenstand vor dem Betrachter, ab Element-Höhe steht er am Element (N47).
+
+Drei Regeln ergänzen 14.4. Sie sind mein Vorschlag und vom PO nicht entschieden (E22):
+
+1. **Kein Rahmen an Bildschirmecken als einzige Form.** Dock, Zahl und Avatar hängen heute an den Rändern; in einer Brille müssten sie an der Hand oder an der Welt hängen.
+2. **Die Kamera fliegt nicht von selbst.** Die Höhenfahrten bewegen heute den Betrachter; in einer Brille müsste sich die Welt bewegen.
+3. **Oben und unten behalten ihre Bedeutung.** Keine Linse und keine Anordnung dreht die Reihenfolge der Ebenen um.
+
+Die Brille als Zielgerät ist nicht belegt; kein Kunde hat danach gefragt. Die Aussagen zur Brille stammen aus meinem Wissen und sind an keinem Gerät geprüft.
+
+### 16.5 Offene Entscheidungen
+
+Jede Option nennt ihre Folge. Die Zielwirkung bezieht sich auf `docs/strategy/ziele.md`.
+
+**E17 — Woher kommen die Fragen?** Für das Mockup hat der PO am 01.12. Option B gewählt und C als Richtung genannt. Für das Produkt ist nichts entschieden. C steht auf der Annahme, dass Kunden die Interessen ihrer Stakeholder pflegen; sie ist geglaubt, nicht gemessen, und braucht vor einem Bau ein Entscheidungs-Ticket.
+
+| Option | Folge | Rückholbarkeit | Zielwirkung |
+|---|---|---|---|
+| A — feste Liste für alle (Version 12) | kein Aufwand; jede neue Frage ist ein Release | — | ↑G4 · ↓G2 (fremde Fragen bleiben unbeantwortet) |
+| B — Katalog, jede Linse mit Frage und Adressat, die Rolle sortiert vor (Version 13) | wir pflegen den Katalog und raten die Zuordnung | billig: Die Zuordnung ist eine Tabelle | ↑G2 · leicht ↓G4 |
+| C — B und eigene Linsen aus den Interessen der Stakeholder | ein neues Datenobjekt, das geteilt und migriert werden muss; der ungenutzte Typ `Viewpoint` bekäme einen Zweck | teuer, sobald Kunden eigene Linsen gespeichert haben | ↑G2 · ↑G5 (Concern führt zum Viewpoint, wie in TOGAF) · ↓G4 |
+| D — nur die freie Frage, kein Katalog | die Antwort ist nicht wiederholbar; braucht die Ask-Schicht | billig | ↑G5 · ↓G1 (gleiche Frage, anderes Bild) |
+| nichts tun | die acht Linsen bleiben Beispiele | — | neutral |
+
+**E18 — Was ist ein Standort in der Welt?** Die Annahme „Kunden modellieren Standorte“ ist geglaubt, nicht gemessen.
+
+| Option | Folge | Zielwirkung |
+|---|---|---|
+| A — eine Anordnung auf denselben Platten (Version 12) | jedes Element braucht einen Standort oder „alle“; ohne diese Angabe ist die Anordnung leer | ↑G2 (ein Bild für „über Standorte hinweg“) · ↓G4 |
+| B — je Standort ein eigener Stapel | Vergleiche zwischen Standorten brauchen einen Ortswechsel; geteilte Elemente stehen mehrfach oder nirgends | ↑G5 · ↓G2 (mehr zu lernen) · ↓G4 |
+| C — nichts tun: Standort bleibt ein Elementtyp | kein Aufwand; die Frage des PO bleibt ohne Bild | ↑G4 · ↓G2 |
+
+**E19 — Wie zeigt das Produkt eine Abweichung?**
+
+| Option | Folge | Zielwirkung |
+|---|---|---|
+| A — Begriffe je Werkzeug, Abgleich von Hand (Version 12) | ein neues Datenobjekt; jemand muss die Begriffe erfassen; jeder Abgleich braucht einen Beleg | ↑G2 (trifft den Fall des PO) · ↑G1, wenn der Abgleich seine Quelle zeigt · ↓G4 |
+| B — nur der Hinweis „dieselbe Fähigkeit, verschiedene Werkzeuge“ | lässt sich aus Prozessen, Anwendungen und Standorten ableiten; sagt nichts über Begriffe | ↑G4 · ↑G2 (kleiner als bei A) |
+| C — nichts tun | Abweichungen bleiben unsichtbar | ↑G4 · ↓G2 |
+
+**E20 — Persona: Voreinstellung oder Recht?** E20 hängt an E17.
+
+| Option | Folge | Zielwirkung |
+|---|---|---|
+| A — Voreinstellung; der Architekt wechselt sie, um durch fremde Augen zu sehen (Version 13) | ein Mechanismus für beide Fälle: Loggt später ein CEO selbst ein, startet er mit seiner Persona. Was jemand darf, bleibt Sache der Rollen | ↑G2 (weniger auf dem Schirm) · ↓G1, wenn jemand die Persona für eine Zugriffsgrenze hält |
+| B — Persona an die Benutzerrolle gebunden | neue Rollen für Nicht-Architekten; die Persona wird zur Zugriffsgrenze und braucht Prüfung und Audit | ↑G1 · ↓G4 · berührt G6 |
+| C — nichts tun: keine Persona | alle sehen alle Fragen und alle Verben | ↑G4 · ↓G2 |
+
+**E21 — Bleibt der Blick am Element? (N47)**
+
+| Option | Folge | Zielwirkung |
+|---|---|---|
+| A — am Flachbild behalten | zwei Chips mehr am Element; die Neigung bekommt eine Bedeutung, die gelernt werden muss | ↑G2, wenn er die Pfad-Knöpfe ersetzt; das ist nicht belegt · ↓G4 |
+| B — nur als Regel für eine spätere Brille festhalten | kein Bau; der Gedanke bleibt in 16.4 | ↑G4 |
+| C — nichts tun: die Probe entfällt | wie Version 13 | ↑G4 |
+
+**E22 — Die drei Brillen-Regeln aus 16.4 verbindlich machen?** „Nichts tun“ heißt: Der Rahmen darf fest an den Bildschirmrändern hängen. E22 hängt an E7 (Bewegung ohne Handlung).
+
+| Option | Folge | Zielwirkung |
+|---|---|---|
+| A — als Regeln in den Entwurf | der Rahmen muss sich von den Rändern lösen lassen; Kamerafahrten brauchen eine zweite Form | ↑G5 · ↓G4 |
+| B — nichts tun, bis ein Kunde eine Brille nennt | kein Aufwand heute; ein späterer Umbau wird teurer | ↑G4 · ↓G5 |
+
+### 16.6 Folgen für Schnitt und Messung
+
+- **THE-854 bleibt offen.** Im Mockup-Versuch muss die Aufgabenbeschreibung die Persona nennen: Nur als Architekt lässt sich anlegen, verbinden und gruppieren.
+- **Kein Slice für N39 bis N42 ohne E18 und E19, keiner für N43 bis N46 ohne E17 und E20, keiner für N47 ohne E21.**
+- **N45 berührt Slice S1 aus Abschnitt 7.** Der Rahmen bekommt oben rechts zwei Elemente mehr, und die Zahl rückt darunter.
+- **N38 hängt an keiner offenen Entscheidung.** Die drei Einstellungen beschreiben, was eine Linse schon tut.
+- **Die Quelle des Mockups liegt außerhalb des Repos.**
+
+### 16.7 Vokabular
+
+Neu: **Anordnung** mit den Werten **Area** und **Site**, **Standort**, **Bahn**, **Übergabe**, **Begriff** und **Abgleich**, **Frage** und **Adressat** (an der Linse), **Persona**, **Streifen** (schmal: **Band**), **Blick** mit den Werten **up**, **level** und **down**. „Viewpoint“ wird kein eigener Begriff: Gemeint ist die Linse.
