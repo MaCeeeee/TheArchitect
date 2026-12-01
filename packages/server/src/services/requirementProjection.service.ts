@@ -18,6 +18,10 @@
  *   - Ein Driver pro Regulation-Quelle (LkSG, NIS2, …), create-or-reuse.
  *   - influence (Driver→Req) + realization (linkedElement→Req).
  *   - Idempotent via MERGE on stable keys.
+ *   - Ersetzte Anforderungen (THE-862): nie neu projiziert; ihre Knoten aus früheren
+ *     Läufen werden `retired` + `complianceSuperseded = true` — nicht gelöscht, damit
+ *     von Hand gezogene Kanten erhalten bleiben. Wird die Anforderung wieder aktiv,
+ *     kehrt NUR ein so stillgelegter Knoten auf `target` zurück.
  *
  * Pattern: policy-to-requirement.service.ts.
  *
@@ -29,6 +33,7 @@ import { MOTIVATION_SUB_Y } from '@thearchitect/shared';
 import { ComplianceRequirement } from '../models/ComplianceRequirement';
 import { Regulation } from '../models/Regulation';
 import { log } from '../config/logger';
+import { ACTIVE_REQUIREMENT_FILTER } from './activeRequirement';
 import mongoose from 'mongoose';
 
 // ─── Obligation classification (requirement vs constraint) ──────────
@@ -59,6 +64,7 @@ export interface ProjectionSummary {
   influenceEdges: number;
   realizationEdges: number;
   floatingGaps: number;       // projected motivation elements with NO realization (= open compliance gaps)
+  retiredSuperseded: number;  // nodes of superseded requirements newly marked retired (THE-862)
   elementIds: string[];
 }
 
@@ -74,22 +80,26 @@ export async function projectRequirementsToModel(args: {
 }): Promise<ProjectionSummary> {
   const projectObjectId = new mongoose.Types.ObjectId(args.projectId);
 
-  const filter: Record<string, unknown> = { projectId: projectObjectId };
+  // THE-862: ersetzte Anforderungen (Neu-Ableitung) nie projizieren — auch nicht per Id.
+  const filter: Record<string, unknown> = { projectId: projectObjectId, ...ACTIVE_REQUIREMENT_FILTER };
   if (args.requirementIds && args.requirementIds.length > 0) {
     filter._id = { $in: args.requirementIds.map((id) => new mongoose.Types.ObjectId(id)) };
   }
 
   const requirements = await ComplianceRequirement.find(filter).lean();
-  const empty: ProjectionSummary = {
-    driversUpserted: 0,
-    requirementsProjected: 0,
-    constraintsProjected: 0,
-    influenceEdges: 0,
-    realizationEdges: 0,
-    floatingGaps: 0,
-    elementIds: [],
-  };
-  if (requirements.length === 0) return empty;
+  if (requirements.length === 0) {
+    const retiredSuperseded = await retireSupersededNodes(args.projectId, projectObjectId);
+    return {
+      driversUpserted: 0,
+      requirementsProjected: 0,
+      constraintsProjected: 0,
+      influenceEdges: 0,
+      realizationEdges: 0,
+      floatingGaps: 0,
+      retiredSuperseded,
+      elementIds: [],
+    };
+  }
 
   // Resolve regulation source per requirement (for the Driver grouping)
   const regulationIds = [...new Set(requirements.map((r) => String(r.regulationId)))];
@@ -212,6 +222,8 @@ export async function projectRequirementsToModel(args: {
        r.provenance = 'ai_generated', r.source = 'compliance-requirement',
        r.createdAt = timestamp(), r.updatedAt = timestamp()
      ON MATCH SET
+       r.status = CASE WHEN r.complianceSuperseded = true THEN 'target' ELSE r.status END,
+       r.complianceSuperseded = false,
        r.type = row.kind,
        r.name = row.name,
        r.description = row.description,
@@ -265,6 +277,9 @@ export async function projectRequirementsToModel(args: {
   // OR resolved to zero realization edges = unaddressed obligations in the model.
   const floatingGaps = reqRows.filter((row) => row.linkedElementIds.length === 0).length;
 
+  // ── 5) Knoten ersetzter Anforderungen stilllegen (THE-862) ──────────
+  const retiredSuperseded = await retireSupersededNodes(args.projectId, projectObjectId);
+
   const summary: ProjectionSummary = {
     driversUpserted: driverRows.length,
     requirementsProjected: reqRows.filter((r) => r.kind === 'requirement').length,
@@ -272,6 +287,7 @@ export async function projectRequirementsToModel(args: {
     influenceEdges,
     realizationEdges,
     floatingGaps,
+    retiredSuperseded,
     elementIds: reqRows.map((r) => r.id),
   };
 
@@ -281,6 +297,33 @@ export async function projectRequirementsToModel(args: {
   );
 
   return summary;
+}
+
+/**
+ * THE-862: Knoten ersetzter Anforderungen stilllegen (`retired`), nie löschen.
+ * Projektweit und idempotent — schon stillgelegte Knoten zählen nicht erneut.
+ */
+async function retireSupersededNodes(
+  projectId: string,
+  projectObjectId: mongoose.Types.ObjectId,
+): Promise<number> {
+  const superseded = await ComplianceRequirement.find({
+    projectId: projectObjectId,
+    supersededAt: { $ne: null },
+  })
+    .select('_id')
+    .lean();
+  if (superseded.length === 0) return 0;
+
+  const result = await runCypher(
+    `UNWIND $ids AS cid
+     MATCH (r:ArchitectureElement {projectId: $projectId, complianceRequirementId: cid})
+     WHERE coalesce(r.complianceSuperseded, false) = false
+     SET r.status = 'retired', r.complianceSuperseded = true, r.updatedAt = timestamp()
+     RETURN count(r) AS n`,
+    { ids: superseded.map((r) => String(r._id)), projectId },
+  );
+  return Number(result[0]?.get?.('n') ?? 0);
 }
 
 export const __testExports = { classifyObligation, PROHIBITION_MARKERS };

@@ -174,6 +174,93 @@ describe('projectRequirementsToModel()', () => {
     expect(driverRows.map((r) => r.source).sort()).toEqual(['lksg', 'nis2']);
   });
 
+  // THE-862: ersetzte Anforderungen (supersededAt) werden nicht ins Modell projiziert.
+  it('skips superseded requirements', async () => {
+    mockEdgeCounts();
+    const reg = await Regulation.create(mkRegulation(PROJECT_ID, 'nis2'));
+    await ComplianceRequirement.create([
+      mkRequirement(PROJECT_ID, reg._id as mongoose.Types.ObjectId, { title: 'Active Requirement' }),
+      mkRequirement(PROJECT_ID, reg._id as mongoose.Types.ObjectId, { title: 'Replaced Requirement', supersededAt: new Date() }),
+    ]);
+
+    const summary = await projectRequirementsToModel({ projectId: PROJECT_ID });
+    expect(summary.elementIds).toHaveLength(1);
+    const rows = (runCypherMock.mock.calls[1][1] as { rows: Array<{ name: string }> }).rows;
+    expect(rows.map((r) => r.name)).toEqual(['Active Requirement']);
+  });
+
+  it('skips a superseded requirement even when its id is requested explicitly', async () => {
+    mockEdgeCounts();
+    const reg = await Regulation.create(mkRegulation(PROJECT_ID, 'nis2'));
+    const [replaced] = await ComplianceRequirement.create([
+      mkRequirement(PROJECT_ID, reg._id as mongoose.Types.ObjectId, { title: 'Replaced Requirement', supersededAt: new Date() }),
+    ]);
+
+    const summary = await projectRequirementsToModel({ projectId: PROJECT_ID, requirementIds: [String(replaced._id)] });
+    expect(summary.elementIds).toHaveLength(0);
+    // nichts projiziert — der einzige Graph-Zugriff ist das Stilllegen des alten Knotens
+    expect(runCypherMock).toHaveBeenCalledTimes(1);
+    expect(String(runCypherMock.mock.calls[0][0])).toContain("'retired'");
+  });
+
+  // THE-862 (PO-Entscheidung): Knoten ersetzter Anforderungen, die frühere Läufe
+  // angelegt haben, werden nicht gelöscht, sondern als 'retired' markiert.
+  function retireCalls() {
+    return runCypherMock.mock.calls.filter(([q]) => String(q).includes("'retired'"));
+  }
+
+  it('marks the existing nodes of superseded requirements as retired', async () => {
+    mockEdgeCounts();
+    const reg = await Regulation.create(mkRegulation(PROJECT_ID, 'nis2'));
+    const [, replaced] = await ComplianceRequirement.create([
+      mkRequirement(PROJECT_ID, reg._id as mongoose.Types.ObjectId, { title: 'Active Requirement' }),
+      mkRequirement(PROJECT_ID, reg._id as mongoose.Types.ObjectId, { title: 'Replaced Requirement', supersededAt: new Date() }),
+    ]);
+
+    const summary = await projectRequirementsToModel({ projectId: PROJECT_ID });
+
+    const calls = retireCalls();
+    expect(calls).toHaveLength(1);
+    expect((calls[0][1] as { ids: string[] }).ids).toEqual([String(replaced._id)]);
+    expect(summary.retiredSuperseded).toBe(1); // mocked count
+  });
+
+  it('retires superseded nodes even when no active requirement is left', async () => {
+    mockEdgeCounts();
+    const reg = await Regulation.create(mkRegulation(PROJECT_ID, 'nis2'));
+    await ComplianceRequirement.create([
+      mkRequirement(PROJECT_ID, reg._id as mongoose.Types.ObjectId, { title: 'Replaced Requirement', supersededAt: new Date() }),
+    ]);
+
+    const summary = await projectRequirementsToModel({ projectId: PROJECT_ID });
+    expect(summary.elementIds).toHaveLength(0);
+    expect(retireCalls()).toHaveLength(1);
+    expect(runCypherMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('issues no retire query when nothing is superseded', async () => {
+    mockEdgeCounts();
+    const reg = await Regulation.create(mkRegulation(PROJECT_ID, 'nis2'));
+    await ComplianceRequirement.create([mkRequirement(PROJECT_ID, reg._id as mongoose.Types.ObjectId)]);
+
+    const summary = await projectRequirementsToModel({ projectId: PROJECT_ID });
+    expect(retireCalls()).toHaveLength(0);
+    expect(summary.retiredSuperseded).toBe(0);
+  });
+
+  it('a re-activated requirement brings its retired node back to target', async () => {
+    mockEdgeCounts();
+    const reg = await Regulation.create(mkRegulation(PROJECT_ID, 'nis2'));
+    await ComplianceRequirement.create([mkRequirement(PROJECT_ID, reg._id as mongoose.Types.ObjectId)]);
+
+    await projectRequirementsToModel({ projectId: PROJECT_ID });
+    const elementQuery = String(runCypherMock.mock.calls[1][0]);
+    const onMatch = elementQuery.slice(elementQuery.indexOf('ON MATCH SET'));
+    // nur ein durch Ersetzen stillgelegter Knoten kehrt zurück — einen vom Nutzer gesetzten Status fasst der Lauf nicht an
+    expect(onMatch).toMatch(/r\.status = CASE WHEN r\.complianceSuperseded = true THEN 'target' ELSE r\.status END/);
+    expect(onMatch).toMatch(/r\.complianceSuperseded = false/);
+  });
+
   it('filters by requirementIds when provided', async () => {
     mockEdgeCounts();
     const reg = await Regulation.create(mkRegulation(PROJECT_ID, 'lksg'));
