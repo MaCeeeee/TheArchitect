@@ -1,11 +1,15 @@
 import { randomUUID } from 'crypto';
 import mongoose, { Schema, Document } from 'mongoose';
 import { isNormSource, ViolationSeverity, EnforcementLevel } from '@thearchitect/shared';
+import { validatePolicyRegex } from '../services/policyRegex';
+
+export const POLICY_RULE_OPERATORS = ['equals', 'not_equals', 'contains', 'gt', 'lt', 'gte', 'lte', 'exists', 'regex'] as const;
+export type PolicyRuleOperator = (typeof POLICY_RULE_OPERATORS)[number];
 
 export interface IPolicyRule {
   ruleId: string; // stabile Identität (THE-442) — bleibt über Edits erhalten
   field: string;
-  operator: 'equals' | 'not_equals' | 'contains' | 'gt' | 'lt' | 'gte' | 'lte' | 'exists' | 'regex';
+  operator: PolicyRuleOperator;
   value: unknown;
   message: string;
 }
@@ -47,10 +51,23 @@ const policyRuleSchema = new Schema<IPolicyRule>({
   field: { type: String, required: true },
   operator: {
     type: String,
-    enum: ['equals', 'not_equals', 'contains', 'gt', 'lt', 'gte', 'lte', 'exists', 'regex'],
+    enum: [...POLICY_RULE_OPERATORS],
     required: true,
   },
-  value: { type: Schema.Types.Mixed, required: true },
+  value: {
+    type: Schema.Types.Mixed,
+    required: true,
+    // Backstop für jeden Speicherpfad: Regex-Regeln brauchen ein gültiges RE2-Muster.
+    // Bei Update-Validatoren ist `this` die Query (kein operator) — dort prüfen die Routen vorab.
+    validate: {
+      validator(this: { operator?: unknown } | undefined, v: unknown): boolean {
+        return this?.operator !== 'regex' || validatePolicyRegex(v) === null;
+      },
+      message(props: { value: unknown }): string {
+        return validatePolicyRegex(props.value) ?? 'invalid regex';
+      },
+    },
+  },
   message: { type: String, required: true },
 }, { _id: false });
 

@@ -243,3 +243,55 @@ describe('THE-847: compliance snapshot capture', () => {
     await CompliancePipelineState.deleteMany({});
   });
 });
+
+// ─── Härtung: ungültige Regex-Regeln in LLM-Entwürfen ───────────────────────
+
+describe('approve-policies: invalid rules in drafts', () => {
+  it('drops a bad regex / unknown-operator rule, keeps the rest of the batch and reports it', async () => {
+    const res = await request(app)
+      .post(approvePath())
+      .send({
+        approved: [
+          {
+            name: 'Draft With Bad Regex',
+            severity: 'high',
+            scope: { domains: [], elementTypes: [], layers: [] },
+            rules: [
+              { field: 'name', operator: 'regex', value: '([a-z]', message: 'broken pattern' },
+              { field: 'description', operator: 'exists', value: true, message: 'needs description' },
+              { field: 'owner', operator: 'looks_like', value: 'x', message: 'unknown op' },
+            ],
+            sourceSection: '5.2',
+          },
+          {
+            name: 'Clean Draft',
+            severity: 'medium',
+            scope: { domains: [], elementTypes: [], layers: [] },
+            rules: [{ field: 'name', operator: 'regex', value: '^.{3,}$', message: 'min length' }],
+            sourceSection: '5.3',
+          },
+        ],
+      });
+
+    expect(res.status).toBe(201);
+    expect(res.body.created).toBe(2);
+
+    const bad = await Policy.findOne({ projectId: PROJECT_ID, name: 'Draft With Bad Regex' }).lean();
+    expect(bad!.rules.map((r: { field: string }) => r.field)).toEqual(['description']);
+    const clean = await Policy.findOne({ projectId: PROJECT_ID, name: 'Clean Draft' }).lean();
+    expect(clean!.rules).toHaveLength(1);
+
+    expect(res.body.rejectedRules).toEqual([
+      expect.objectContaining({ policyName: 'Draft With Bad Regex', index: 0, field: 'name', reason: expect.stringMatching(/invalid regex/i) }),
+      expect.objectContaining({ policyName: 'Draft With Bad Regex', index: 2, field: 'owner', reason: expect.stringMatching(/unknown operator/i) }),
+    ]);
+  });
+
+  it('reports no rejected rules for a clean batch', async () => {
+    const res = await request(app)
+      .post(approvePath())
+      .send({ approved: [{ name: 'Only Clean', rules: [{ field: 'name', operator: 'exists', value: true, message: 'm' }] }] });
+    expect(res.status).toBe(201);
+    expect(res.body.rejectedRules).toEqual([]);
+  });
+});

@@ -67,7 +67,8 @@
     "backfill:provenance": "ts-node src/scripts/backfill-provenance.ts",
     "migrate:severity": "ts-node src/scripts/migrate-severity-enforcement.ts",
     "migrate:pipeline-norm-index": "ts-node src/scripts/migrate-pipeline-norm-index.ts",
-    "dsr:export": "ts-node src/scripts/dsr-export.ts"
+    "dsr:export": "ts-node src/scripts/dsr-export.ts",
+    "report:invalid-policy-rules": "ts-node src/scripts/report-invalid-policy-rules.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.78.0",
@@ -100,6 +101,7 @@
     "pdfkit": "^0.18.0",
     "pino": "^10.3.1",
     "qrcode": "^1.5.4",
+    "re2js": "2.9.1",
     "socket.io": "^4.8.0",
     "uuid": "^11.0.0",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",

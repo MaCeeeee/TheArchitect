@@ -4,6 +4,20 @@ import type { GapItem, GapsSummary } from '../services/api';
 import { useArchitectureStore } from './architectureStore';
 import type { PolicyDraft, PolicyViolationDTO, ComplianceMappingDTO } from '@thearchitect/shared';
 
+/** Eine Regel aus einem Entwurf, die der Server beim Freigeben verworfen hat. */
+export interface RejectedPolicyRule {
+  policyName: string;
+  index: number;
+  field?: string;
+  operator?: string;
+  reason: string;
+}
+
+export interface ApprovePoliciesResult {
+  created: number;
+  rejectedRules: RejectedPolicyRule[];
+}
+
 interface PipelineState {
   standardId: string;
   /** THE-390 P4b: kanonischer Norm-Ref (`corpus:<source>`) — bei Korpus-Normen
@@ -137,7 +151,7 @@ interface ComplianceStore {
   setPolicyDrafts: (drafts: PolicyDraft[]) => void;
   setGeneratingPolicies: (generating: boolean) => void;
   setPolicyGenerationProgress: (progress: string) => void;
-  approvePolicies: (projectId: string, standardId: string, approved: PolicyDraft[]) => Promise<number>;
+  approvePolicies: (projectId: string, standardId: string, approved: PolicyDraft[]) => Promise<ApprovePoliciesResult>;
   // Snapshot actions
   loadSnapshots: (projectId: string, standardId?: string) => Promise<void>;
   captureSnapshot: (projectId: string, standardId?: string) => Promise<void>;
@@ -246,6 +260,8 @@ export const useComplianceStore = create<ComplianceStore>((set, get) => ({
     try {
       const res = await compliancePipelineAPI.approvePolicies(projectId, standardId, approved);
       const created = res.data.created as number;
+      // Regeln, die der Server verworfen hat (ungültige Regex, unbekannter Operator)
+      const rejectedRules: RejectedPolicyRule[] = Array.isArray(res.data.rejectedRules) ? res.data.rejectedRules : [];
       // Clear drafts after approval, refresh pipeline stats (may advance to policies_generated)
       set({ policyDrafts: [] });
       await get().refreshStats(projectId, standardId);
@@ -266,11 +282,11 @@ export const useComplianceStore = create<ComplianceStore>((set, get) => ({
       } catch {
         // architecture refresh is best-effort — the policies were saved
       }
-      return created;
+      return { created, rejectedRules };
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Failed to approve policies';
       set({ error: message });
-      return 0;
+      return { created: 0, rejectedRules: [] };
     }
   },
 
