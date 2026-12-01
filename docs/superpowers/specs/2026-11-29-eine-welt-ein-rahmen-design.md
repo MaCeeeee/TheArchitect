@@ -636,3 +636,89 @@ Jede Option nennt ihre Folge. Die Zielwirkung bezieht sich auf `docs/strategy/zi
 
 Neu: **Dock**, **Tray**, **Ring**, **Höhe** mit den Stufen **Space**, **Network** und **Data**, **Rechtsraum**, **Partner**. Die oberste Stufe heißt „Space“ und nicht „World“, weil „World“ in `CONTEXT.md` schon die 3D-Welt eines Projekts meint.
 
+
+## 15. Nachtrag: Erde, Stadt, Typ-Palette, Fächer (01.12.)
+
+Dieser Abschnitt trägt die Versionen 10 und 11 des 3D-Mockups nach (Artifact `Qqmj8dMv1LVFreRXMAeeRN`; im Artifact als Version 11 und 12 geführt). Er ergänzt Abschnitt 14 und 6.5. Wo der PO einen Punkt bestätigt hat, steht es in der Spalte „Stand“; alles Übrige ist meine Setzung im Mockup. Den Wortlaut hat der PO nicht gegengelesen.
+
+### 15.1 Was der PO gesagt hat
+
+- Zu Version 9, Space: Er dachte „eher an sowas“ wie eine interaktive 3D-Karte des Internets auf der Erdkugel.
+- Zu Version 9, Network: „schon ganz nice“, aber die Company mit den Layern darin „noch nicht gut“. Vorbild: ein Stadt-Zwilling.
+- Zu Version 9, Company: die Layer „schon ganz nice“, aber hochwertiger und interaktiver, „natürlich ohne die Anforderungen an eine ArchiMate View zu verletzen“.
+- Zu Version 10: Er kann sich vorstellen, wie im Video eines Stadt-Zwillings auf der Company-Ebene einzusteigen. Mit der Data-Ebene ist er „nicht ganz zufrieden“. Frage: „evtl. unseren Claim ändern und doch eine neue Welt aufmachen?“
+- Auf meine Empfehlung (keine zweite Welt; die unterste Höhe als Fächer in derselben Welt): „Ja, V11 bauen“. Das ist ein Auftrag für das Mockup. Ein Urteil zu Version 11 steht aus.
+
+### 15.2 Was sich am Entwurf ändert
+
+| # | Version | Jetzt | Stand |
+|---|---|---|---|
+| N28 | 10 | **Space ist die Erde.** Küsten als grobe, von Hand gesetzte Umrisse, Land als Punkte, ein Gradnetz, Lichtpulse auf den Hauptverbindungen. Example Corp liegt bei Frankfurt, die Rechtsräume an ihren Orten. Es wird kein Kartenmaterial geladen. Das ersetzt in N25 den Satz „Die Kugel ist keine Landkarte“. | Richtung vom PO vorgegeben, Urteil offen |
+| N29 | 10 | **Network ist eine Stadt.** Die Unternehmen im Umkreis sind dunkle Blöcke; die 16 Partner sind Türme mit den sechs Ebenenfarben. | Richtung vom PO vorgegeben, Urteil offen |
+| N30 | 10 | **Ebenen als Platten:** jede Ebene hat eine Kante, vier Pfosten halten den Stapel, darunter liegt Licht. Der Zeiger auf einem Ebenen-Namen hebt die Platte hervor. | Richtung vom PO vorgegeben, Urteil offen |
+| N31 | 10 | **Befunde als Marker:** eine Spitze und ein Ring am Element, dazu ein Schild, das man anklicken kann. Der Zeiger auf einem Element zeigt seine Beziehungen und Nachbarn. | meine Setzung |
+| N32 | 11 | **Einstieg in der Stadt.** Example Corp steht beim Start zwischen ihren Nachbarn; der Boden liegt direkt unter dem Stapel. Die Stadt ist blass, einfarbig und nicht anklickbar. Sie tritt zurück, wenn ein Element gewählt ist, und verschwindet bei Layer und Data. Gebäude zwischen Kamera und Stapel blenden aus. Die Farben der Partner-Türme kommen erst auf Network-Höhe. | vom PO beauftragt, Urteil offen |
+| N33 | 11 | **Typ-Palette.** „+ add“ fragt am Bereich nach dem ArchiMate-Typ der Ebene, bevor das Element entsteht. Jedes Element trägt seinen Typ auf der Karte und beim Zeigen. Das setzt „Add here“ aus 6.5 um; den „Eintrag für die übrigen“ Typen hat das Mockup nicht. | von mir vorgeschlagen, vom PO beauftragt, Urteil offen |
+| N34 | 11 | **Form nach Aspekt.** Ein Block ist aktive Struktur, ein flacher Block ist Verhalten, eine Platte ist passive Struktur. Elemente der Motivation bleiben Blöcke. In der Linse Cost zeigt die Höhe weiter die Kosten. | meine Setzung |
+| N35 | 11 | **Data ist ein Fächer.** Das Element steht in der Mitte. Fünf Facetten liegen daneben: Values, Sources, Duties, Relations, History, jede mit ihrer Zahl und einer roten Marke, wo etwas fehlt. Die gewählte Facette fächert in ihre Einträge auf; die Karte zeigt einen Eintrag mit seiner Quelle. Die übrige Welt wird dunkel. Das ersetzt die Tabelle mit Punktgitter aus N26. | vom PO beauftragt, Urteil offen |
+| N36 | 11 | **Lücken am Ort schließen.** Ein Wert ohne Quelle bekommt dort eine Quelle, eine Pflicht ohne Besitzer dort einen Besitzer; beides mit Quittung und Undo. | meine Setzung |
+| N37 | 11 | **Die Linse wählt die erste Facette:** Duties öffnet Duties, Risk öffnet Relations, Change öffnet History, sonst Values. Tasten 1 bis 5 wählen die Facette. Die Absicht `facet` ergänzt N27. | meine Setzung |
+
+**Zu N33: Welche Typen das Mockup anbietet.** Motivation: Goal, Driver, Outcome, Principle, Requirement, Stakeholder. Strategy: Capability, Value stream, Course of action, Resource. Business: Process, Function, Service, Actor, Role, Object. Application: Component, Interface, Service, Function, Data object. Technology: Node, Device, System software, Service, Artifact, Communication network. Das ist eine Auswahl von 27 Typen; welche „die häufigsten“ je Ebene sind, bleibt wie in Abschnitt 9 offen. Die Beispiel-Elemente bekommen ihren Typ nach einer Regel aus dem Namen.
+
+**Zu N34: Was die Form sagt und was nicht.** Die Form zeigt den Aspekt, nicht den Typ. Component und Interface sehen gleich aus. Die Zeichen der ArchiMate-Notation je Typ fehlen im Mockup weiter.
+
+### 15.3 Befunde
+
+- **Stadt und zerlegte Ebene schließen sich aus.** Beim Zerlegen sinken die unteren Ebenen unter den Boden. Deshalb verschwindet die Stadt dort. Für den Bau: Boden und Explosionsdarstellung gehören zusammen entschieden.
+- **Farbe zieht den Blick.** Mit farbigen Partner-Türmen stand auf Company-Höhe nicht mehr der eigene Stapel im Vordergrund. Einfarbig trägt.
+- **Gebäude im Vordergrund stören.** Auf dem Handy lag ein Gebäude vor dem Dock. Was näher an der Kamera steht als der Stapel, blendet deshalb aus.
+- **Der Fächer braucht am Handy eine andere Form.** Bei 375 px passen fünf Facetten nicht auf einen Bogen. Dort liegen sie als Reihe, die Einträge als Liste darunter; die Karte kommt erst, wenn ein Eintrag gewählt ist.
+- **Die Aktion gehört über die Zeilen.** Auf dem Handy lag der Knopf zum Schließen einer Lücke unter dem Kartenrand.
+- **ArchiMate bleibt unverändert** in Reihenfolge und Farbe der Ebenen, in den Beziehungstypen und in den Namen.
+- **Bekannt und nicht behoben:** Auf der zerlegten Ebene überlagern sich links oben Ebenen-Name und Bereichsname. Die Küsten sind grob.
+- **Nicht geprüft:** die veröffentlichte Seite selbst, Bilder pro Sekunde, ein echtes Handy. Getestet wurde lokal bei 1000×680 und 375×812. Von den Vorlagen habe ich Einzelbilder gesehen, nicht die Videos im Ganzen.
+
+### 15.4 Offene Entscheidungen
+
+Jede Option nennt ihre Folge. Die Zielwirkung bezieht sich auf `docs/strategy/ziele.md`.
+
+**E12 — Stand.** Das Mockup zeigt jetzt Option A (Werte mit Quelle) als Fächer. Die Folge von A bleibt: Das Produkt braucht die Herkunft je Feld. Die Quellen und Lücken im Mockup sind Beispieldaten.
+
+**E14 — Eine Welt oder zwei?** Die Frage hat der PO gestellt. Entschieden ist nur, was das Mockup zeigt. Über den Claim „Eine Welt, ein Rahmen“ ist nicht entschieden.
+
+| Option | Folge | Rückholbarkeit | Zielwirkung |
+|---|---|---|---|
+| A — Fächer in derselben Welt (Mockup, Version 11) | eine neue Figur auf der untersten Höhe; Regler, Linse, Dock und Karte bleiben; der Claim bleibt | billig: Der Fächer ist eine Darstellung über denselben Daten | ↑G1 (jeder Wert zeigt seine Quelle) · ↑G2 · ↓G4 (eine Figur mehr zu pflegen) |
+| B — zweite Welt für Recht und Daten | der Claim wird „zwei Welten“; zwei Arten zu navigieren und ein Wechsel dazwischen; ADR-0014 und dieser Entwurf werden neu geschrieben | teuer: Zwei Navigationsmodelle wachsen auseinander | ↑G5 (eigenes Bild für Regulatorik) · ↓G2 (mehr zu lernen) · ↓G4 |
+| C — nichts tun (Tabelle mit Punktgitter, Version 9 und 10) | kein Aufwand; der PO ist damit nicht zufrieden | — | ↑G4 · ↓G1 |
+
+B kommt zurück, wenn belegt ist, dass der zahlende Kunde vor allem Regulatorik kauft und die Architektur Nebensache ist (G3). Dazu gibt es keine Messung.
+
+**E15 — Trägt die Form den Aspekt? (N34)**
+
+| Option | Folge | Zielwirkung |
+|---|---|---|
+| A — Form nach Aspekt (Mockup) | drei Formen; der Typ steht auf der Karte und beim Zeigen | ↑G2 (Typwahl hat eine sichtbare Folge) · ↓G1, wenn ein Architekt die Form für ein ArchiMate-Zeichen hält |
+| B — ein Zeichen je Typ am Element | braucht einen Zeichensatz, der aus der Ferne lesbar bleibt; bei rund 300 Elementen wird das Bild dichter | ↑G1 (Notation erkennbar) · ↓G4 · gegen die Ruhe-Regel aus N16 |
+| C — nichts tun: alle Elemente sind Würfel | der Typ steht nur auf der Karte | ↑G4 · ↓G2 |
+
+**E16 — Stadt schon auf Company-Höhe? (N32)** E16 hängt an E11. Bei E11 A (Welt reicht bis Company) gibt es keine Stadt.
+
+| Option | Folge | Zielwirkung |
+|---|---|---|
+| A — Stadt ab Company, sobald Partnerdaten da sind (Mockup) | der Einstieg zeigt, was über dem Unternehmen liegt; ohne Partnerdaten bleibt der Stapel allein, also zwei Zustände des Einstiegs | ↑G5 · ↑G2 (der Regler erklärt sich selbst) · ↓G4 · berührt E7 und die Bildrate aus THE-503 |
+| B — Stadt erst ab Network (Version 10; nichts tun) | der Einstieg bleibt ruhig; wer nie aufsteigt, sieht das Netz nie | ↑G4 · ↓G5 |
+
+**Zu N28:** Der Entscheid vom 30.08. (Lieferantennetz-Grill) heißt „kein MapLibre“. Das Mockup lädt keine Karte und verletzt ihn nicht. Ein Bau mit genauen Küsten bräuchte Kartenmaterial und würde den Entscheid wieder öffnen.
+
+### 15.5 Folgen für Schnitt und Messung
+
+- **THE-854 bleibt offen.** Im Mockup-Versuch hat „Element anlegen“ jetzt einen Schritt mehr: den Typ wählen. Das gehört in die Aufgabenbeschreibung des Versuchs.
+- **Kein Slice für N32 ohne E11, keiner für N35 und N36 ohne E12.**
+- **N33 hängt an keiner offenen Entscheidung aus diesem Abschnitt.** Es bleibt bei Slice S2 aus Abschnitt 7.
+- **Die Quelle des Mockups liegt außerhalb des Repos.**
+
+### 15.6 Vokabular
+
+Neu: **Stadt** (das Umfeld auf Company- und Network-Höhe), **Palette** (die Typwahl bei „+ add“), **Fächer**, **Facette** mit den Namen **Values**, **Sources**, **Duties**, **Relations**, **History**, **Lücke** (ein Wert ohne Quelle, eine Pflicht ohne Besitzer), **Aspekt**.
