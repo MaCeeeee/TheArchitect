@@ -859,3 +859,101 @@ Jede Option nennt ihre Folge. Die Zielwirkung bezieht sich auf `docs/strategy/zi
 ### 16.7 Vokabular
 
 Neu: **Anordnung** mit den Werten **Area** und **Site**, **Standort**, **Bahn**, **Übergabe**, **Begriff** und **Abgleich**, **Frage** und **Adressat** (an der Linse), **Persona**, **Streifen** (schmal: **Band**), **Blick** mit den Werten **up**, **level** und **down**. „Viewpoint“ wird kein eigener Begriff: Gemeint ist die Linse.
+
+## 17. Nachtrag: die feine Linie (02.12.)
+
+Dieser Abschnitt trägt Version 15 des 3D-Mockups nach (Artifact `Qqmj8dMv1LVFreRXMAeeRN`; im Artifact als Version 16 geführt; gebaut am 01.12.). Er ergänzt die Abschnitte 14 bis 16. Version 15 bringt keine neue Funktion, kein neues Bedienelement und keine neue Absicht (N27). Geändert ist nur, wie stark jeder Strich ist. Wo der PO einen Punkt bestätigt hat, steht es in der Spalte „Stand“; alles Übrige ist meine Setzung im Mockup. Den Wortlaut hat der PO nicht gegengelesen.
+
+### 17.1 Was der PO gesagt hat
+
+- Mit drei Vorlagen-Bildern (Karten mit dünnen Verbindungslinien, Bündel aus Haarlinien, Glasflächen): „Was ich mir als Nächstes wünsche, ist, dass die Anzeige filigraner wird, ohne die Frames oder die GPU-Last hochgehen zu lassen.“
+- Auf meine Frage, ob Version 15 in den Entwurf soll: „Ja, nachtragen“. Ein Urteil zu Version 15 steht aus.
+
+### 17.2 Was sich am Entwurf ändert
+
+| # | Version | Jetzt | Stand |
+|---|---|---|---|
+| N49 | 15 | **Ein Element ist ein Glasblock mit Haarlinien-Kanten.** Gefüllt ist nur ein markiertes Element. Aus der Ferne bekommen die Flächen etwas mehr Farbe, damit die Blöcke nicht verschwinden. | Wunsch „filigraner“ vom PO; Ausführung meine Setzung, Urteil offen |
+| N50 | 15 | **Der Halo ist ein schwaches Glimmen.** Ein feiner Ring erscheint nur an markierten Elementen, und nur, wenn das Element groß genug im Bild steht. | meine Setzung, Urteil offen |
+| N51 | 15 | **Eine Beziehung ist eine geschwungene Haarlinie.** Sie verlässt das Element senkrecht und ist in der Mitte blasser. Zwischen zwei Elementen derselben Ebene ist sie ein flacher Bogen. Viele Beziehungen bilden am Element einen Stiel, der sich auffächert. Die Lichtpunkte und der Regen aus Abschnitt 13 laufen auf derselben Kurve. | meine Setzung nach der Vorlage, Urteil offen |
+| N52 | 15 | **Eine Platte hat einen Haarlinien-Rand und kleine Kreuze.** Das volle Raster ist nur noch schwach und verschwindet, wenn es zu dicht wird. Die Bahn-Linien aus N39 sind Haarlinien, die Scheibe unter der Platte ist dünner, und die Erde hat einen dünnen Luftrand statt eines breiten Scheins. | meine Setzung, Urteil offen |
+| N53 | 15 | **Der Rahmen hat Haarlinien-Ränder und dünnere Schrift.** Ein Rand ist auf dichten Bildschirmen einen Gerätepixel breit. Die große Zahl ist dünner und hat keinen Schein, kleine Etiketten stehen in Versalien, und die Farbpunkte leuchten nicht mehr. Hinter den Flächen wird nichts mehr weichgezeichnet; dafür sind die Flächen dunkler. | meine Setzung, Urteil offen |
+| N54 | 15 | **Vier Regeln für die Grafiklast:** kein neuer Zeichenaufruf, kein größeres Sprite, keine größere Zeichenfläche, kein Weichzeichner über der Welt. | mein Vorschlag, nicht entschieden (E23) |
+
+**Zu N49: Die Füllung trägt jetzt eine Bedeutung.** Bis Version 14 waren alle Elemente gefüllt. Jetzt heißt gefüllt: Die gewählte Linse markiert dieses Element, oder es ist ausgewählt. Die Schwelle ist derselbe Wert, der die Größe des Halos bestimmt. In der Linse Plain ist deshalb kein Element gefüllt.
+
+**Zu N51: Was die Kurve nicht ist.** Sie ändert keine Beziehung und trägt keine Aussage. Die Form folgt nur aus den zwei Endpunkten.
+
+**Zu N53: Warum kein Weichzeichner.** Das Mockup zeichnet die Welt in jedem Bild neu. Jede weichgezeichnete Fläche darüber muss der Browser deshalb in jedem Bild neu weichzeichnen.
+
+### 17.3 Messung
+
+Gemessen wurde im Browser-Pane am Mac bei 1000×680 CSS-Pixeln; die Zeichenfläche hat dabei 1750×1190 Pixel. Verfahren: dieselbe Szene vielfach direkt hintereinander zeichnen, nach jedem Bild auf die GPU warten, den besten von sechs Läufen zählen.
+
+| | Version 14 | Version 15 |
+|---|---|---|
+| Grafikzeit pro Bild, Company-Höhe, Linse Plain | 0,52 ms | 0,52 ms |
+| Grafikzeit pro Bild, Linse Risk | 0,53 ms | 0,52 ms |
+| Grafikzeit pro Bild bei vierfacher Pixelzahl | 1,25 ms | 1,23 ms |
+| Zeichenaufrufe | 30 | 30 |
+| Dreiecke | 20.894 | 20.894 |
+| Punkte | 7.429 | 7.429 |
+| Liniensegmente | 7.824 | 14.675 |
+| Weichgezeichnete Fläche in Ruhe | 26.772 px² | 0 |
+| Weichgezeichnete Fläche mit offener Karte | rund 105.000 px² | 0 |
+
+- **Die Zahl der Liniensegmente ist fast doppelt so hoch,** weil jede Kurve aus 14 Stücken besteht. Die CPU schreibt wie vorher zwei Endpunkte je Beziehung; die Kurve entsteht in der Grafikkarte.
+- **Ein erster Lauf mit Mittelwerten zeigte 1,4 gegen 1,5 ms.** Die Gegenprobe mit Bestwert und mit einzeln abgeschalteten Teilen zeigte, dass das Rauschen war.
+- **Die Messung trennt auf diesem Gerät kaum.** Schaltet man ein einzelnes Teil der Welt ab (Platten, Elemente, Halos oder Beziehungen), sinkt die Zeit nur um 0,01 bis 0,03 ms. Der Lauf mit vierfacher Pixelzahl ist ein Ersatz für ein schwächeres Gerät, kein Beleg dafür.
+- **Nicht gemessen:** die Zeit des Compositors (dort liegt der Gewinn aus dem entfallenen Weichzeichner), ein echtes Handy, eine schwache Grafikkarte, Bilder pro Sekunde auf der veröffentlichten Seite.
+
+### 17.4 Befunde
+
+- **Unmarkierte Elemente fallen in der Übersicht weniger auf als in Version 14.** Das ist gewollt und nicht beurteilt.
+- **Gedimmte Elemente wirken als fast schwarze Blöcke.** Sie verdecken, was hinter ihnen liegt, ohne selbst etwas zu sagen.
+- **„Filigran“ hängt an der Pixeldichte.** Geprüft ist nur ein Bildschirm mit Faktor 2. Auf einem Bildschirm mit Faktor 1 bleibt eine Haarlinie einen ganzen Pixel breit.
+- **Die Lesbarkeit der dünnen Schrift ist nicht gemessen.** Die große Zahl hat Schriftstärke 100, Überschriften haben 200. Kontrast und Barrierefreiheit sind nicht geprüft.
+- **Versalien machen die kleinen Etiketten breiter.** Das Dock wird dadurch etwas breiter.
+- **Network- und Space-Höhe sind kaum verändert.** Dort sind nur der Rahmen und der Rand der Erde feiner; die Gebäude der Stadt sind wie in Version 11.
+- **Was der Code heute hat** (geprüft am 02.12. im Haupt-Checkout): Die 3D-Szene des Produkts zeichnet nur bei Bedarf (`frameloop="demand"` in `packages/client/src/components/3d/Scene.tsx`), das Mockup in jedem Bild. Die Messwerte aus 17.3 gelten deshalb nicht für das Produkt. Im Client stehen 37 Weichzeichner-Regeln in 27 Dateien; welche davon über der Szene liegen, ist nicht geprüft.
+- **Beim Prüfen gesehen, nicht behoben:** Eine Absicht, die während des Schließens der Streifen eintrifft, hinterlässt einen gemischten Zustand: Der gemeldete Zustand und das Bild passen nicht zusammen. Der Code dazu ist seit Version 13 unverändert.
+- **Nicht geprüft:** die veröffentlichte Seite selbst, ein echtes Handy, eine Brille. Getestet wurde lokal bei 1000×680 und 375×812, ohne Konsolenfehler, in den Ansichten Company, Risk, Layer, Element, Streifen, Data, Network und Space.
+
+### 17.5 Offene Entscheidungen
+
+Jede Option nennt ihre Folge. Die Zielwirkung bezieht sich auf `docs/strategy/ziele.md`.
+
+**E23 — Die vier Regeln aus N54 verbindlich machen?**
+
+| Option | Folge | Rückholbarkeit | Zielwirkung |
+|---|---|---|---|
+| A — als Regeln in den Entwurf | Glasflächen mit Weichzeichner über der Welt sind ausgeschlossen; jede Regel lässt sich am Code prüfen | billig: eine Regel streichen | ↑G4 (prüfbar ohne Messgerät) · ↓G5 (kein Milchglas wie in der Vorlage) |
+| B — keine Regeln, sondern eine Obergrenze für die Zeit pro Bild | jede Änderung braucht eine Messung auf einem festgelegten Gerät; das Gerät fehlt bisher | billig | ↑G5 · ↓G4 |
+| nichts tun | Version 15 bleibt ein Einzelfall; die nächste Änderung kann die Last wieder heben | — | neutral |
+
+**E24 — Bleibt die Füllung das Zeichen für „markiert“? (N49)**
+
+| Option | Folge | Rückholbarkeit | Zielwirkung |
+|---|---|---|---|
+| A — gefüllt heißt markiert (Version 15) | ein Zeichen mehr, das gelernt werden muss; in der Linse Plain ist nichts gefüllt, und die Ebenenfarbe trägt schwächer | billig: ein Schwellenwert | ↑G2, wenn das Auge schneller beim Befund ist; das ist nicht belegt · ↓G2, wenn unmarkierte Elemente übersehen werden |
+| B — alle Elemente gefüllt, nur die Kanten fein | die Füllung bleibt ohne Bedeutung; das Bild ist dichter | billig | neutral |
+| nichts tun | Elemente wie in Version 14 | — | neutral |
+
+**E25 — Übernimmt das Produkt die feine Linie?** Die Annahme „eine feinere Darstellung senkt die Last beim Lesen“ ist geglaubt, nicht gemessen. E25 hängt an THE-854.
+
+| Option | Folge | Rückholbarkeit | Zielwirkung |
+|---|---|---|---|
+| A — nur der Rahmen: Haarlinien, dünnere Schrift, kein Weichzeichner über der Szene | Stilregeln für Slice S1; die 37 Weichzeichner-Regeln müssen gesichtet werden | billig | ↑G4 · ↑G5 (kleiner als bei B) |
+| B — Rahmen und Welt: Glasblöcke, Kurven, Platten | eigene Shader im Produkt; eine Messung im Produkt ist nötig, weil die Werte aus 17.3 dort nicht gelten | teuer: Shader und Messaufbau müssen gepflegt werden | ↑G5 · ↓G4 |
+| nichts tun | die feine Linie bleibt im Mockup | — | ↑G4 |
+
+### 17.6 Folgen für Schnitt und Messung
+
+- **THE-854 bleibt offen.** Der Mockup-Versuch muss die Version nennen, mit der er läuft; ein Lauf mit Version 14 und einer mit Version 15 sind nicht vergleichbar.
+- **Kein Slice für N49 bis N52 ohne E24 und E25, keiner für N53 ohne E25.**
+- **N53 berührt Slice S1 aus Abschnitt 7.** Der Rahmen bekäme Stilregeln, aber kein neues Element.
+- **Die Quelle des Mockups und die Messwerte liegen außerhalb des Repos.**
+
+### 17.7 Vokabular
+
+Neu: **Haarlinie** (ein Strich von einem Gerätepixel) und **Füllung** (das Zeichen für ein markiertes Element). „Glasblock“ ist eine Beschreibung und kein eigener Begriff: Gemeint ist das Element.
