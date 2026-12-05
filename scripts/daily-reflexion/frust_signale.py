@@ -133,7 +133,9 @@ def teile_lesen(inhalt, zeit: datetime, sitzung: str, projekt: str, *, mensch: b
         if text.startswith(UNTERBRECHUNG):
             out.append(Nachricht(zeit, "(Antwort abgebrochen)", sitzung, projekt, "unterbrechung", quelle))
             continue
-        if not mensch or KOMPRIMIERUNG.match(text) or text.lstrip().startswith(("<command-", "<local-command", "Caveat:")):
+        if not mensch or KOMPRIMIERUNG.match(text) or text.lstrip().startswith(
+            ("<command-", "<local-command", "Caveat:", "<task-notification>")
+        ):
             continue
         text = bereinigen(text)
         if text:
@@ -159,11 +161,18 @@ def json_bloecke(text: str):
 
 
 def cloud_nachrichten(ordner: Path, start: datetime, ende: datetime) -> tuple[list[Nachricht], dict[str, str]]:
-    """Liest gespeicherte Seiten von list_sessions (Titel) und list_events (Nachrichten)."""
+    """Liest gespeicherte Seiten von list_sessions (Titel) und list_events (Nachrichten).
+
+    Eine list_events-Seite gehoert zu genau einer Sitzung. Werkzeugergebnisse tragen darin aber die
+    interne Container-ID statt der `session_...`-ID meiner Nachrichten. Damit Abbrueche und Ablehnungen
+    bei der richtigen Sitzung landen, wird jede andere ID einer Seite auf deren `session_...`-ID abgebildet.
+    """
     titel: dict[str, str] = {}
-    out: list[Nachricht] = []
+    roh: list[tuple[int, dict]] = []  # (Seitennummer, Ereignis)
+    seiten_ids: list[set[str]] = []
     for datei in sorted(p for p in ordner.rglob("*") if p.is_file()):
         for block in json_bloecke(datei.read_text(encoding="utf-8", errors="replace")):
+            ids: set[str] = set()
             for e in block.get("data") or []:
                 if not isinstance(e, dict):
                     continue
@@ -171,20 +180,44 @@ def cloud_nachrichten(ordner: Path, start: datetime, ende: datetime) -> tuple[li
                     titel[e["id"]] = e.get("title") or ""
                     continue
                 u = e.get("user")
-                if not isinstance(u, dict):
-                    continue
-                c = u.get("internal_anthropic_catchall", u)
-                ts = c.get("timestamp") or e.get("created_at")
-                sitzung = c.get("session_id")
-                if not ts or not sitzung:
-                    continue
-                zeit = datetime.fromisoformat(ts.replace("Z", "+00:00"))
-                if not (start <= zeit <= ende):
-                    continue
-                # Eigene Nachricht: nicht synthetisch (Hooks), kein Werkzeugergebnis.
-                mensch = not c.get("isSynthetic") and c.get("tool_use_result") is None
-                inhalt = (c.get("message") or {}).get("content")
-                out.extend(teile_lesen(inhalt, zeit, sitzung, "cloud", mensch=mensch, quelle="cloud"))
+                if isinstance(u, dict):
+                    c = u.get("internal_anthropic_catchall", u)
+                    if c.get("session_id"):
+                        ids.add(c["session_id"])
+                    roh.append((len(seiten_ids), e))
+            seiten_ids.append(ids)
+
+    abbildung: dict[str, str] = {}
+    for ids in seiten_ids:
+        haupt = [i for i in ids if i.startswith("session_")]
+        if len(haupt) == 1:
+            for i in ids - {haupt[0]}:
+                abbildung.setdefault(i, haupt[0])
+
+    out: list[Nachricht] = []
+    for _, e in roh:
+        c = e["user"].get("internal_anthropic_catchall", e["user"])
+        ts = c.get("timestamp") or e.get("created_at")
+        sitzung = c.get("session_id")
+        if not ts or not sitzung:
+            continue
+        # Ereignisse von Unteragenten (Agent-Tool) gehoeren nicht zu meinem Gespraech.
+        if c.get("agent_id") or c.get("parent_tool_use_id"):
+            continue
+        sitzung = abbildung.get(sitzung, sitzung)
+        zeit = datetime.fromisoformat(ts.replace("Z", "+00:00"))
+        if not (start <= zeit <= ende):
+            continue
+        # Eigene Nachricht: vom Client gesendet (client_platform). Hook-Meldungen (isSynthetic),
+        # wiedergegebene Benachrichtigungen (isReplay/origin) und Werkzeugergebnisse zaehlen nicht.
+        mensch = (
+            bool(c.get("client_platform"))
+            and not c.get("isSynthetic")
+            and not c.get("isReplay")
+            and c.get("tool_use_result") is None
+        )
+        inhalt = (c.get("message") or {}).get("content")
+        out.extend(teile_lesen(inhalt, zeit, sitzung, "cloud", mensch=mensch, quelle="cloud"))
     return out, titel
 
 
