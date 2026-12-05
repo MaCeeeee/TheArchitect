@@ -1,0 +1,374 @@
+[
+ {
+  "nr": "P01",
+  "urteil": "Np",
+  "begruendung": "DSGVO Art. 4 enthält nur Begriffsbestimmungen, also keine Pflicht, die mit den Reallabor-Bedingungen kollidieren könnte.",
+  "merkmale": "Definitionsnorm"
+ },
+ {
+  "nr": "P02",
+  "urteil": "Np",
+  "begruendung": "Art. 32 Abs. 2 Data Act regelt nur die Anerkennung/Vollstreckbarkeit drittstaatlicher Entscheidungen, NIS2 Art. 46 ist Adressatenklausel mit Schlussformel – keine Unternehmenspflicht.",
+  "merkmale": "Schlussformel; Anerkennungsregel"
+ },
+ {
+  "nr": "P03",
+  "urteil": "Nh",
+  "begruendung": "Die Auskunft nach Art. 15 DSGVO lässt sich neben der Reallabor-Verarbeitung erteilen; Art. 59 Abs. 1 lit. f KI-VO lässt die Betroffenenrechte ausdrücklich unberührt.",
+  "merkmale": "KI-Reallabor; Auskunftsersuchen liegt vor"
+ },
+ {
+  "nr": "P04",
+  "urteil": "Np",
+  "begruendung": "Art. 2 Data Act enthält nur Begriffsbestimmungen.",
+  "merkmale": "Definitionsnorm"
+ },
+ {
+  "nr": "P05",
+  "urteil": "Np",
+  "begruendung": "Art. 11 Abs. 1 DSGVO befreit von einer Pflicht, statt eine zu begründen; Art. 59 KI-VO ist zudem Erlaubnisnorm.",
+  "merkmale": "Identifizierung nicht erforderlich; Befreiungsnorm"
+ },
+ {
+  "nr": "P06",
+  "urteil": "Np",
+  "begruendung": "DORA Art. 56 Abs. 2 richtet sich an Aufsichtsbehörden/ESA, Art. 26 Abs. 10 KI-VO an Strafverfolgungsbehörden als Betreiber – keine Unternehmenspflicht.",
+  "merkmale": "Behördenpflichten; nachträgliche biometrische Fernidentifizierung"
+ },
+ {
+  "nr": "P07",
+  "urteil": "Np",
+  "begruendung": "Art. 100 Abs. 5 KI-VO ist eine Verfahrensregel für Verfahren des EDSB gegen Unionsorgane, keine Unternehmenspflicht.",
+  "merkmale": "Verfahrensrecht EDSB"
+ },
+ {
+  "nr": "P08",
+  "urteil": "No",
+  "begruendung": "Data Act betrifft Protokolldaten über den Datenzugang des Nutzers eines vernetzten Produkts, Art. 59 Abs. 1 lit. h KI-VO Protokolle der Reallabor-Verarbeitung – verschiedene Datenbestände.",
+  "merkmale": "Protokolldaten Nutzerzugang vs. Reallabor-Protokolle"
+ },
+ {
+  "nr": "P09",
+  "urteil": "Np",
+  "begruendung": "Beide Absätze verpflichten nur Behörden (nationale Behörden, CSIRT/zentrale Anlaufstelle), nicht Unternehmen.",
+  "merkmale": "Behördenpflichten"
+ },
+ {
+  "nr": "P10",
+  "urteil": "Np",
+  "begruendung": "NIS2 Art. 46 ist Adressatenklausel/Schlussformel ohne Unternehmenspflicht.",
+  "merkmale": "Schlussformel"
+ },
+ {
+  "nr": "P11",
+  "urteil": "Np",
+  "begruendung": "DORA Art. 64 regelt nur Inkrafttreten und Geltungsbeginn.",
+  "merkmale": "Inkrafttretensnorm"
+ },
+ {
+  "nr": "P12",
+  "urteil": "Np",
+  "begruendung": "Art. 57 DSGVO regelt Aufgaben der Aufsichtsbehörde, DORA Art. 64 das Inkrafttreten.",
+  "merkmale": "Behördenaufgaben; Inkrafttretensnorm"
+ },
+ {
+  "nr": "P13",
+  "urteil": "Np",
+  "begruendung": "Art. 86 DSGVO ist eine Offenlegungsbefugnis für Stellen mit amtlichen Dokumenten, keine Pflicht.",
+  "merkmale": "Befugnisnorm; Zugang zu amtlichen Dokumenten"
+ },
+ {
+  "nr": "P14",
+  "urteil": "No",
+  "begruendung": "Data Act betrifft Zugangsinformationen/Protokolle beim Dateninhaber eines vernetzten Produkts, KI-VO Art. 10 Abs. 5 besondere Datenkategorien zur Bias-Korrektur bei Hochrisiko-KI.",
+  "merkmale": "Hochrisiko-KI-Anbieter; Dateninhaber vernetztes Produkt"
+ },
+ {
+  "nr": "P15",
+  "urteil": "Nh",
+  "begruendung": "TOM nach Art. 32 DSGVO und Risikomanagement nach NIS2 Art. 21 sind gleichgerichtet und kumulativ erfüllbar.",
+  "merkmale": "wesentliche/wichtige Einrichtung; Verantwortlicher"
+ },
+ {
+  "nr": "P16",
+  "urteil": "Nh",
+  "begruendung": "Aufbewahren der Protokolle und Auskunft darüber sind miteinander vereinbar.",
+  "merkmale": "Hochrisiko-KI-Betreiber; Protokolle mit Personenbezug; Auskunftsersuchen"
+ },
+ {
+  "nr": "P17",
+  "urteil": "No",
+  "begruendung": "BCR-Inhalte bei Drittlandübermittlungen und Ablehnung eines Datenzugangsverlangens wegen Geschäftsgeheimnissen betreffen verschiedene Gegenstände.",
+  "merkmale": "verbindliche interne Datenschutzvorschriften; Geschäftsgeheimnis"
+ },
+ {
+  "nr": "P18",
+  "urteil": "Np",
+  "begruendung": "Art. 2 Abs. 7 KI-VO ist eine Kollisions-/Anwendungsregel ohne eigene Pflicht.",
+  "merkmale": "Kollisionsnorm"
+ },
+ {
+  "nr": "P19",
+  "urteil": "Np",
+  "begruendung": "Art. 78 Abs. 3 KI-VO regelt den Informationsaustausch zwischen Behörden und Behörden als Anbieter, keine Unternehmenspflicht.",
+  "merkmale": "Behördenpflichten"
+ },
+ {
+  "nr": "P20",
+  "urteil": "No",
+  "begruendung": "Datenarchivierung bei intelligenten Verträgen und Löschung personenbezogener Reallabor-Daten betreffen verschiedene Datenbestände.",
+  "merkmale": "intelligente Verträge; KI-Reallabor"
+ },
+ {
+  "nr": "P21",
+  "urteil": "K2",
+  "begruendung": "Ist der Hochrisiko-KI-Betreiber Auftragsverarbeiter, kollidieren Löschung/Rückgabe bei Vertragsende mit der Protokollaufbewahrung; Art. 28 Abs. 3 lit. g DSGVO nimmt Speicherpflichten aus und Art. 26 Abs. 6 KI-VO tritt hinter Datenschutzrecht zurück.",
+  "merkmale": "Hochrisiko-KI; Betreiber ist Auftragsverarbeiter; Ende der Auftragsverarbeitung; Mindestaufbewahrung 6 Monate"
+ },
+ {
+  "nr": "P22",
+  "urteil": "No",
+  "begruendung": "Kurzbericht über Sicherheit und klinische Leistung eines Medizinprodukts und Datenzugang beim vernetzten Produkt betreffen verschiedene Gegenstände.",
+  "merkmale": "Klasse-III-/implantierbares Produkt; Geschäftsgeheimnis"
+ },
+ {
+  "nr": "P23",
+  "urteil": "Np",
+  "begruendung": "Art. 49 Abs. 5 DSGVO ist eine Öffnungsklausel für Gesetzgeber, Art. 37 Abs. 16 Data Act verpflichtet Behörden.",
+  "merkmale": "Öffnungsklausel; Behördenpflicht"
+ },
+ {
+  "nr": "P24",
+  "urteil": "Np",
+  "begruendung": "Art. 11 Abs. 1 DSGVO befreit von einer Pflicht; Art. 10 Abs. 5 KI-VO ist eine Erlaubnis mit Bedingungen.",
+  "merkmale": "Befreiungsnorm; Hochrisiko-KI-Bias-Korrektur"
+ },
+ {
+  "nr": "P25",
+  "urteil": "Np",
+  "begruendung": "DORA Art. 64 regelt nur Inkrafttreten.",
+  "merkmale": "Inkrafttretensnorm"
+ },
+ {
+  "nr": "P26",
+  "urteil": "Np",
+  "begruendung": "DORA Art. 56 Abs. 2 richtet sich an ESA/zuständige Behörden; zudem ist das Verzeichnis nach Art. 30 DSGVO mit einer Höchstspeicherfrist vereinbar.",
+  "merkmale": "Behördenpflicht"
+ },
+ {
+  "nr": "P27",
+  "urteil": "Np",
+  "begruendung": "DORA Art. 64 regelt nur Inkrafttreten.",
+  "merkmale": "Inkrafttretensnorm"
+ },
+ {
+  "nr": "P28",
+  "urteil": "Nh",
+  "begruendung": "Das Verarbeitungsverzeichnis dokumentiert die Protokollaufbewahrung einschließlich Löschfristen; beide Pflichten sind kumulativ erfüllbar.",
+  "merkmale": "Hochrisiko-KI-Betreiber; Verzeichnis von Verarbeitungstätigkeiten"
+ },
+ {
+  "nr": "P29",
+  "urteil": "Np",
+  "begruendung": "Art. 57 DSGVO regelt Behördenaufgaben; Art. 4 Abs. 8 Data Act ist eine Ablehnungsbefugnis.",
+  "merkmale": "Behördenaufgaben; Befugnis"
+ },
+ {
+  "nr": "P30",
+  "urteil": "Np",
+  "begruendung": "Art. 58 Abs. 2 DSGVO regelt Abhilfebefugnisse der Aufsichtsbehörde.",
+  "merkmale": "Behördenbefugnis"
+ },
+ {
+  "nr": "P31",
+  "urteil": "Nh",
+  "begruendung": "Art. 17 Abs. 2 DSGVO verlangt nur die Information anderer Verantwortlicher über ein Löschverlangen bei veröffentlichten Daten, was der Protokollaufbewahrung nicht widerspricht.",
+  "merkmale": "Daten veröffentlicht; Löschpflicht; Hochrisiko-KI-Protokolle"
+ },
+ {
+  "nr": "P32",
+  "urteil": "Np",
+  "begruendung": "Beide Absätze regeln Aufgaben von Behörden/Gremien (EDSA, CSIRT).",
+  "merkmale": "Behördenpflichten"
+ },
+ {
+  "nr": "P33",
+  "urteil": "Np",
+  "begruendung": "Art. 86 DSGVO ist Befugnis, Art. 2 Data Act Definitionsnorm.",
+  "merkmale": "Befugnis; Definitionsnorm"
+ },
+ {
+  "nr": "P34",
+  "urteil": "Np",
+  "begruendung": "NIS2 Art. 19 Abs. 6 regelt Peer Reviews zwischen Mitgliedstaaten, keine Unternehmenspflicht.",
+  "merkmale": "Peer Review Mitgliedstaaten"
+ },
+ {
+  "nr": "P35",
+  "urteil": "Np",
+  "begruendung": "DORA Art. 55 Abs. 1 unterwirft von Behörden ausgetauschte Informationen dem Berufsgeheimnis, keine Unternehmenspflicht.",
+  "merkmale": "Berufsgeheimnis Behörden; GPAI-Anbieter"
+ },
+ {
+  "nr": "P36",
+  "urteil": "Np",
+  "begruendung": "Art. 37 Abs. 16 Data Act verpflichtet nur zuständige Behörden.",
+  "merkmale": "Behördenpflicht"
+ },
+ {
+  "nr": "P37",
+  "urteil": "Np",
+  "begruendung": "§ 24 LkSG ist Bußgeldvorschrift, Art. 70 DSGVO regelt Aufgaben des EDSA.",
+  "merkmale": "Sanktionsnorm; Gremienaufgaben"
+ },
+ {
+  "nr": "P38",
+  "urteil": "Nh",
+  "begruendung": "Information über die Speicherdauer und Aufbewahrung der Protokolle sind miteinander vereinbar.",
+  "merkmale": "Hochrisiko-KI-Betreiber; Informationspflicht Dritterhebung"
+ },
+ {
+  "nr": "P39",
+  "urteil": "Np",
+  "begruendung": "Art. 70 DSGVO regelt Aufgaben des EDSA.",
+  "merkmale": "Gremienaufgaben"
+ },
+ {
+  "nr": "P40",
+  "urteil": "Np",
+  "begruendung": "§ 24 LkSG ist Bußgeldvorschrift; die mittelbar sanktionierte 7-Jahres-Aufbewahrung ist mit dem Verarbeitungsverzeichnis ohnehin vereinbar.",
+  "merkmale": "Sanktionsnorm"
+ },
+ {
+  "nr": "P41",
+  "urteil": "K2",
+  "begruendung": "Löschpflicht und Mindestaufbewahrung von 6 Monaten treffen bei personenbezogenen Protokollen aufeinander; Art. 26 Abs. 6 KI-VO tritt ausdrücklich hinter Datenschutzrecht zurück.",
+  "merkmale": "Hochrisiko-KI-Betreiber; Protokolle mit Personenbezug; Löschantrag liegt vor; innerhalb 6 Monaten"
+ },
+ {
+  "nr": "P42",
+  "urteil": "Np",
+  "begruendung": "DORA Art. 64 regelt nur Inkrafttreten.",
+  "merkmale": "Inkrafttretensnorm"
+ },
+ {
+  "nr": "P43",
+  "urteil": "Np",
+  "begruendung": "Art. 45 Abs. 2 DSGVO richtet sich an die Kommission, Art. 113 KI-VO regelt Inkrafttreten.",
+  "merkmale": "Kommissionsprüfung; Inkrafttretensnorm"
+ },
+ {
+  "nr": "P44",
+  "urteil": "Np",
+  "begruendung": "§ 24 LkSG ist Bußgeldvorschrift.",
+  "merkmale": "Sanktionsnorm"
+ },
+ {
+  "nr": "P45",
+  "urteil": "No",
+  "begruendung": "Verarbeitung besonderer Datenkategorien zur Bias-Korrektur und Kündbarkeit von IKT-Verträgen betreffen verschiedene Gegenstände.",
+  "merkmale": "Hochrisiko-KI; Finanzunternehmen; IKT-Drittdienstleister"
+ },
+ {
+  "nr": "P46",
+  "urteil": "No",
+  "begruendung": "Pflichten eines qualifizierten Vertrauensdiensteanbieters und Bias-Daten eines Hochrisiko-KI-Anbieters betreffen verschiedene Gegenstände.",
+  "merkmale": "QTSP; Hochrisiko-KI-Anbieter"
+ },
+ {
+  "nr": "P47",
+  "urteil": "Nh",
+  "begruendung": "Art. 59 KI-VO erlaubt die Reallabor-Verarbeitung nur, verlangt sie aber nicht; eine Einschränkung nach Art. 18 DSGVO ist damit vereinbar, zumal lit. f die Betroffenenrechte unberührt lässt.",
+  "merkmale": "KI-Reallabor; Einschränkungsverlangen liegt vor"
+ },
+ {
+  "nr": "P48",
+  "urteil": "Nh",
+  "begruendung": "Risikobewertung nach Art. 32 Abs. 2 DSGVO und Kündbarkeit von IKT-Verträgen sind gleichgerichtet und vereinbar.",
+  "merkmale": "Finanzunternehmen; IKT-Drittdienstleister"
+ },
+ {
+  "nr": "P49",
+  "urteil": "Np",
+  "begruendung": "Art. 100 Abs. 5 KI-VO ist eine Verfahrensregel für Verfahren des EDSB.",
+  "merkmale": "Verfahrensrecht"
+ },
+ {
+  "nr": "P50",
+  "urteil": "Np",
+  "begruendung": "DORA Art. 56 Abs. 2 richtet sich an Behörden; Art. 32 Abs. 2 DSGVO ist eine Bewertungsvorgabe.",
+  "merkmale": "Behördenpflicht"
+ },
+ {
+  "nr": "P51",
+  "urteil": "Np",
+  "begruendung": "Art. 83 Abs. 5 DSGVO ist Bußgeldnorm, Art. 2 Abs. 7 KI-VO Kollisionsregel.",
+  "merkmale": "Sanktionsnorm; Kollisionsnorm"
+ },
+ {
+  "nr": "P52",
+  "urteil": "Np",
+  "begruendung": "Beide Absätze betreffen Aufgaben bzw. Informationsaustausch von Behörden.",
+  "merkmale": "Behördenpflichten"
+ },
+ {
+  "nr": "P53",
+  "urteil": "Np",
+  "begruendung": "Art. 113 KI-VO regelt nur Inkrafttreten.",
+  "merkmale": "Inkrafttretensnorm"
+ },
+ {
+  "nr": "P54",
+  "urteil": "Np",
+  "begruendung": "DORA Art. 56 Abs. 2 richtet sich an Behörden, Art. 4 DSGVO ist Definitionsnorm.",
+  "merkmale": "Behördenpflicht; Definitionsnorm"
+ },
+ {
+  "nr": "P55",
+  "urteil": "Np",
+  "begruendung": "DORA Art. 56 Abs. 2 richtet sich an Behörden; Art. 10 Abs. 5 KI-VO ist eine Erlaubnis mit Bedingungen.",
+  "merkmale": "Behördenpflicht; Hochrisiko-KI-Anbieter"
+ },
+ {
+  "nr": "P56",
+  "urteil": "K2",
+  "begruendung": "Die Aufzeichnungs- und Aufbewahrungspflicht des QTSP (lit. h) kann mit einem Löschverlangen kollidieren; aufgelöst durch die Ausnahme für gesetzliche Speicherpflichten (Art. 17 Abs. 3 lit. b DSGVO, anderweitige Rechtsgrundlage in Abs. 1 lit. b).",
+  "merkmale": "qualifizierter Vertrauensdiensteanbieter; Löschantrag liegt vor; gesetzliche Aufbewahrungspflicht"
+ },
+ {
+  "nr": "P57",
+  "urteil": "K2",
+  "begruendung": "Löschpflicht und Mindestaufbewahrung von 6 Monaten treffen bei personenbezogenen Protokollen aufeinander; Art. 26 Abs. 6 KI-VO tritt ausdrücklich hinter Datenschutzrecht zurück.",
+  "merkmale": "Hochrisiko-KI-Betreiber; Protokolle mit Personenbezug; Löschantrag liegt vor; innerhalb 6 Monaten"
+ },
+ {
+  "nr": "P58",
+  "urteil": "No",
+  "begruendung": "LkSG-Sorgfaltsdokumentation und personenbezogene Reallabor-Daten sind verschiedene Datenbestände.",
+  "merkmale": "Sorgfaltspflichten-Dokumentation 7 Jahre; KI-Reallabor"
+ },
+ {
+  "nr": "P59",
+  "urteil": "Np",
+  "begruendung": "Art. 32 Abs. 2 Data Act regelt nur die Anerkennung drittstaatlicher Entscheidungen.",
+  "merkmale": "Anerkennungsregel"
+ },
+ {
+  "nr": "P60",
+  "urteil": "K2",
+  "begruendung": "Ein Löschverlangen kann mit der Protokollaufbewahrung im Reallabor (lit. h) kollidieren; lit. h steht unter Vorbehalt abweichenden Unionsrechts und lit. f lässt die Betroffenenrechte unberührt.",
+  "merkmale": "KI-Reallabor; Löschantrag liegt vor; Reallabor-Protokolle"
+ },
+ {
+  "nr": "P61",
+  "urteil": "Np",
+  "begruendung": "DORA Art. 56 Abs. 2 richtet sich an Behörden.",
+  "merkmale": "Behördenpflicht"
+ },
+ {
+  "nr": "P62",
+  "urteil": "Np",
+  "begruendung": "DORA Art. 56 Abs. 2 richtet sich an Behörden.",
+  "merkmale": "Behördenpflicht"
+ }
+]

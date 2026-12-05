@@ -1,0 +1,54 @@
+{
+  "seed": 20261205,
+  "files_scanned": 55,
+  "articles": 283,
+  "families": [
+    "cra",
+    "data-act",
+    "dora",
+    "dsgvo",
+    "eidas",
+    "eprivacy",
+    "ki-vo",
+    "lksg",
+    "mdr",
+    "nis2",
+    "psd2",
+    "standardisation"
+  ],
+  "units": 1186,
+  "pole_counts": {
+    "AUFBEWAHREN": 14,
+    "LOESCHEN": 23,
+    "OFFENLEGEN": 207,
+    "VERTRAULICH": 68
+  },
+  "candidates_total": 1063,
+  "candidates_by_stratum": {
+    "AUFBEWAHRENxLOESCHEN": 84,
+    "OFFENLEGENxVERTRAULICH": 979
+  },
+  "sample_size": 60,
+  "controls": [
+    {
+      "pair_id": "KONTROLLE|ki-vo:art-26:abs-6|dsgvo:art-17:abs-1",
+      "stratum": "KONTROLLE",
+      "a": "ki-vo:art-26:abs-6",
+      "b": "dsgvo:art-17:abs-1",
+      "control": "positiv",
+      "present_in_units": true,
+      "is_candidate": true
+    },
+    {
+      "pair_id": "KONTROLLE|dsgvo:art-32:abs-1|nis2:art-21:abs-1",
+      "stratum": "KONTROLLE",
+      "a": "dsgvo:art-32:abs-1",
+      "b": "nis2:art-21:abs-1",
+      "control": "negativ",
+      "present_in_units": true,
+      "is_candidate": false
+    }
+  ],
+  "pipeline_positive_control_passed": true,
+  "negative_control_is_candidate": false
+}
