@@ -11,11 +11,19 @@ Ein vollständig formalisierter Fall in Lean 4 (nur Kern, kein Mathlib). Er bewe
 ## Prüfen
 
 ```bash
-lean KonfliktLesarten.lean   # Lean 4, Version in lean-toolchain; kein lake, kein Mathlib
-python3 pruefe.py            # Gegenrechnung, liest die Zahlen aus der .lean-Datei
+npm run lean:check           # aus der Repo-Wurzel; ruft check.sh
 ```
 
-Erwartet: Lean meldet nichts (keine Fehler, kein `sorry`), und `pruefe.py` endet mit „Alle Aussagen stimmen."
+`check.sh` holt Lean in der Version aus `lean-toolchain` als offizielles Release-Archiv. Es prüft die SHA-256 gegen `lean-release.sha256` und legt Lean unter `~/.cache/thearchitect-lean` ab; Ort änderbar mit `LEAN_CACHE`. Ein `lean` im PATH mit passender Version wird bevorzugt. Danach vier Stufen, jede bricht hart ab:
+
+1. **Kompilieren:** keine Fehler und **keine Ausgabe**, also auch keine Warnung und kein `sorry`.
+2. **Axiome:** Kein Satz hängt an `sorryAx` oder `Lean.ofReduceBool` (`native_decide`). Erlaubt sind nur `propext`, `Classical.choice` und `Quot.sound`.
+3. **Gegenprobe:** Drei absichtlich falsche Aussagen müssen scheitern.
+4. **Gegenrechnung:** `pruefe.py` rechnet jede Zahl unabhängig nach.
+
+Mit leerem Cache dauert der Lauf rund 25 s (Download ca. 390 MB, entpackt 1,3 GB), mit Cache rund 2 s. Getestet am 05.12.: grün auf dem echten Beweis, rot bei einem eingeschmuggelten `sorry` (Stufe 1) und bei `native_decide` (Stufe 2).
+
+**CI:** `.github/workflows/lean.yml` läuft bei Änderungen unter `formal/`. GitHub Actions ist für das Konto derzeit gesperrt (siehe `gate.yml`). Bis das Konto frei ist, gilt `npm run lean:check` von Hand.
 
 ## Das Modell
 
