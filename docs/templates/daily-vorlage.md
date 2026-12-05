@@ -14,7 +14,8 @@ VORLAGE DAILY — Regeln für die Session, die das Daily schreibt (werden in Obs
 Ablauf
 1. Gestriges Daily lesen: Abschnitt „Morgen zuerst" → „Vorgenommen vs. passiert"; offene Schleifen übernehmen.
 2. Quellen sammeln: Sitzungsprotokolle, git, PRs, Linear, Memory. Zählung in `quellen` und in die Kopfzeile.
-3. Frustrationssignale: `python3 scripts/daily-reflexion/frust_signale.py --md` (Tag: `--date JJJJ-MM-TT`).
+3. Frustrationssignale: Cloud-Sitzungen per Session-Tools sichern (scripts/daily-reflexion/README.md), dann
+   `python3 scripts/daily-reflexion/frust_signale.py --md --events <Ordner>` (Tag: `--date JJJJ-MM-TT`).
 4. Schreiben, dann Frontmatter-Zahlen setzen (offene_schleifen = Anzahl `- [ ]`, frust_signale = Zeilen der Tabelle).
 
 Beleg-Pflicht

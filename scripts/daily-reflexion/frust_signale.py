@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Frustrationssignale aus den eigenen Claude-Code-Sitzungen eines Tages.
 
-Deterministischer Vorfilter fuer das Daily: liest die Sitzungsprotokolle
-(~/.claude/projects/*/*.jsonl), sucht in den EIGENEN Nachrichten nach
+Deterministischer Vorfilter fuer das Daily: liest die lokalen Sitzungsprotokolle
+(~/.claude/projects/*/*.jsonl) und -- mit --events -- gespeicherte Seiten der
+Session-Tools (list_sessions / list_events) fuer Cloud-Sitzungen, sucht in den EIGENEN Nachrichten nach
 erkennbaren Signalen und haengt an jedes Signal die naechste eigene Nachricht
 an -- daraus beschreibt die Daily-Session, wie ich damit umgegangen bin.
 
@@ -14,9 +15,10 @@ Aufruf:
   python3 frust_signale.py                    # heute (Europe/Berlin), JSON
   python3 frust_signale.py --date 2026-12-04  # bestimmter Tag
   python3 frust_signale.py --md               # Markdown-Tabelle fuer das Daily
+  python3 frust_signale.py --md --events DIR  # plus Cloud-Sitzungen (siehe README.md)
 
-Nur Python-Standardbibliothek. Sitzungen ausserhalb dieses Rechners (Cloud-
-Sitzungen, claude.ai-Chats) sind NICHT enthalten -- das Skript meldet das als Luecke.
+Nur Python-Standardbibliothek. Ohne --events fehlen Cloud-Sitzungen; claude.ai-Chats
+fehlen immer -- das Skript meldet beides als Luecke.
 """
 from __future__ import annotations
 
@@ -72,6 +74,7 @@ class Nachricht:
     sitzung: str
     projekt: str
     art: str = "text"  # text | unterbrechung | ablehnung
+    quelle: str = "lokal"  # lokal | cloud
 
 
 @dataclass
@@ -79,6 +82,7 @@ class Signal:
     zeit: str
     sitzung: str
     projekt: str
+    quelle: str
     arten: list[str]
     zitat: str
     danach: str | None = None
@@ -104,6 +108,103 @@ def bereinigen(text: str) -> str:
     return text.strip()
 
 
+def teile_lesen(inhalt, zeit: datetime, sitzung: str, projekt: str, *, mensch: bool, quelle: str) -> list[Nachricht]:
+    """Zerlegt den Inhalt einer user-Nachricht. `mensch=False`: nur Abbrueche/Ablehnungen, kein Freitext."""
+    out: list[Nachricht] = []
+    teile = [{"type": "text", "text": inhalt}] if isinstance(inhalt, str) else (inhalt or [])
+    for t in teile:
+        if not isinstance(t, dict):
+            continue
+        if t.get("type") == "tool_result":
+            roh = t.get("content")
+            roh = roh if isinstance(roh, str) else json.dumps(roh, ensure_ascii=False)
+            if t.get("is_error") and ABLEHNUNG.search(roh or ""):
+                out.append(Nachricht(zeit, "(Werkzeugaufruf abgelehnt)", sitzung, projekt, "ablehnung", quelle))
+            continue
+        if t.get("type") != "text":
+            continue
+        text = t.get("text") or ""
+        if text.startswith(UNTERBRECHUNG):
+            out.append(Nachricht(zeit, "(Antwort abgebrochen)", sitzung, projekt, "unterbrechung", quelle))
+            continue
+        if not mensch or text.lstrip().startswith(("<command-", "<local-command", "Caveat:")):
+            continue
+        text = bereinigen(text)
+        if text:
+            out.append(Nachricht(zeit, text, sitzung, projekt, "text", quelle))
+    return out
+
+
+def json_bloecke(text: str):
+    """Findet alle {"ccr": ...}-Objekte in einer Datei -- auch wenn Text oder Tags drumherum stehen."""
+    dec = json.JSONDecoder()
+    pos = 0
+    while True:
+        i = text.find('{"ccr"', pos)
+        if i < 0:
+            return
+        try:
+            obj, ende = dec.raw_decode(text, i)
+        except json.JSONDecodeError:
+            pos = i + 1
+            continue
+        yield obj.get("ccr", obj)
+        pos = ende
+
+
+def cloud_nachrichten(ordner: Path, start: datetime, ende: datetime) -> tuple[list[Nachricht], dict[str, str]]:
+    """Liest gespeicherte Seiten von list_sessions (Titel) und list_events (Nachrichten)."""
+    titel: dict[str, str] = {}
+    out: list[Nachricht] = []
+    for datei in sorted(p for p in ordner.rglob("*") if p.is_file()):
+        for block in json_bloecke(datei.read_text(encoding="utf-8", errors="replace")):
+            for e in block.get("data") or []:
+                if not isinstance(e, dict):
+                    continue
+                if "id" in e and "title" in e:
+                    titel[e["id"]] = e.get("title") or ""
+                    continue
+                u = e.get("user")
+                if not isinstance(u, dict):
+                    continue
+                c = u.get("internal_anthropic_catchall", u)
+                ts = c.get("timestamp") or e.get("created_at")
+                sitzung = c.get("session_id")
+                if not ts or not sitzung:
+                    continue
+                zeit = datetime.fromisoformat(ts.replace("Z", "+00:00"))
+                if not (start <= zeit <= ende):
+                    continue
+                # Eigene Nachricht: nicht synthetisch (Hooks), kein Werkzeugergebnis.
+                mensch = not c.get("isSynthetic") and c.get("tool_use_result") is None
+                inhalt = (c.get("message") or {}).get("content")
+                out.extend(teile_lesen(inhalt, zeit, sitzung, "cloud", mensch=mensch, quelle="cloud"))
+    return out, titel
+
+
+def entdoppeln(nachrichten: list[Nachricht]) -> list[Nachricht]:
+    """Gleiche Nachricht in beiden Quellen (z. B. Remote Control) und doppelt gespeicherte Seiten nur einmal zaehlen."""
+    gesehen: dict[tuple[str, str], list[datetime]] = {}
+    out: list[Nachricht] = []
+    for n in sorted(nachrichten, key=lambda x: (x.quelle != "lokal", x.zeit)):
+        schluessel = (n.art, " ".join(n.text.split()))
+        zeiten = gesehen.setdefault(schluessel, [])
+        if any(abs((n.zeit - z).total_seconds()) <= 120 for z in zeiten):
+            continue
+        zeiten.append(n.zeit)
+        out.append(n)
+    return out
+
+
+def kurz_id(sitzung: str) -> str:
+    # Cloud-IDs teilen einen langen gemeinsamen Anfang -- dort das Ende nehmen.
+    return sitzung[-8:] if sitzung.startswith("session_") else sitzung[:8]
+
+
+def kuerzen(text: str, n: int = 40) -> str:
+    return text if len(text) <= n else text[: n - 1].rsplit(" ", 1)[0] + "…"
+
+
 def eigene_nachrichten(datei: Path, start: datetime, ende: datetime) -> list[Nachricht]:
     """Liest nur Nachrichten, die ich selbst geschrieben habe (plus Abbrueche/Ablehnungen)."""
     out: list[Nachricht] = []
@@ -124,27 +225,7 @@ def eigene_nachrichten(datei: Path, start: datetime, ende: datetime) -> list[Nac
                 continue
             sitzung = d.get("sessionId", datei.stem)
             inhalt = (d.get("message") or {}).get("content")
-            teile = [{"type": "text", "text": inhalt}] if isinstance(inhalt, str) else (inhalt or [])
-            for t in teile:
-                if not isinstance(t, dict):
-                    continue
-                if t.get("type") == "tool_result":
-                    roh = t.get("content")
-                    roh = roh if isinstance(roh, str) else json.dumps(roh, ensure_ascii=False)
-                    if t.get("is_error") and ABLEHNUNG.search(roh or ""):
-                        out.append(Nachricht(zeit, "(Werkzeugaufruf abgelehnt)", sitzung, projekt, "ablehnung"))
-                    continue
-                if t.get("type") != "text":
-                    continue
-                text = t.get("text") or ""
-                if text.startswith(UNTERBRECHUNG):
-                    out.append(Nachricht(zeit, "(Antwort abgebrochen)", sitzung, projekt, "unterbrechung"))
-                    continue
-                if text.lstrip().startswith(("<command-", "<local-command", "Caveat:")):
-                    continue
-                text = bereinigen(text)
-                if text:
-                    out.append(Nachricht(zeit, text, sitzung, projekt))
+            out.extend(teile_lesen(inhalt, zeit, sitzung, projekt, mensch=True, quelle="lokal"))
     return out
 
 
@@ -173,7 +254,8 @@ def regeln_fuer(n: Nachricht, vorher: list[Nachricht]) -> list[str]:
     return treffer
 
 
-def auswerten(nachrichten: list[Nachricht]) -> list[Signal]:
+def auswerten(nachrichten: list[Nachricht], titel: dict[str, str] | None = None) -> list[Signal]:
+    titel = titel or {}
     nach_sitzung: dict[str, list[Nachricht]] = {}
     for n in sorted(nachrichten, key=lambda x: x.zeit):
         nach_sitzung.setdefault(n.sitzung, []).append(n)
@@ -192,8 +274,9 @@ def auswerten(nachrichten: list[Nachricht]) -> list[Signal]:
             signale.append(
                 Signal(
                     zeit=n.zeit.astimezone(TZ).strftime("%H:%M"),
-                    sitzung=sitzung[:8],
+                    sitzung=f"{kuerzen(titel[sitzung])} ({kurz_id(sitzung)})" if titel.get(sitzung) else kurz_id(sitzung),
                     projekt=n.projekt,
+                    quelle=n.quelle,
                     arten=r,
                     zitat=zitat(n.text),
                     danach=zitat(naechste.text, 25) if naechste else None,
@@ -204,9 +287,9 @@ def auswerten(nachrichten: list[Nachricht]) -> list[Signal]:
     return signale
 
 
-def als_markdown(signale: list[Signal], sitzungen: int, nachrichten: int) -> str:
+def als_markdown(signale: list[Signal], grundlage: str, luecken: list[str]) -> str:
     kopf = (
-        f"_Grundlage: {sitzungen} Sitzungen, {nachrichten} eigene Nachrichten (nur dieser Rechner)._\n\n"
+        f"_Grundlage: {grundlage}._" + (f" _Lücken: {' '.join(luecken)}_" if luecken else "") + "\n\n"
         "| Zeit | Sitzung | Signal | Zitat | Meine nächste Nachricht | Danach |\n"
         "|---|---|---|---|---|---|\n"
     )
@@ -221,7 +304,7 @@ def als_markdown(signale: list[Signal], sitzungen: int, nachrichten: int) -> str
         else:
             danach = "ruhig"
         zeilen.append(
-            f"| {s.zeit} | {s.sitzung} | {', '.join(s.arten)} | „{s.zitat}“ | "
+            f"| {s.zeit} | {s.sitzung}{' ☁︎' if s.quelle == 'cloud' else ''} | {', '.join(s.arten)} | „{s.zitat}“ | "
             f"{('„' + s.danach + '“') if s.danach else '–'} | {danach} |"
         )
     return kopf + "\n".join(zeilen) + "\n"
@@ -230,38 +313,60 @@ def als_markdown(signale: list[Signal], sitzungen: int, nachrichten: int) -> str
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--date", help="Tag JJJJ-MM-TT (Europe/Berlin), Standard: heute")
-    ap.add_argument("--dir", default=str(Path.home() / ".claude" / "projects"), help="Ordner der Sitzungsprotokolle")
+    ap.add_argument("--dir", default=str(Path.home() / ".claude" / "projects"), help="Ordner der lokalen Sitzungsprotokolle")
+    ap.add_argument("--events", help="Ordner mit gespeicherten Seiten von list_sessions/list_events (Cloud-Sitzungen)")
     ap.add_argument("--md", action="store_true", help="Markdown-Tabelle statt JSON")
     args = ap.parse_args()
 
     tag = date.fromisoformat(args.date) if args.date else datetime.now(TZ).date()
     start, ende = tagesfenster(tag)
-    basis = Path(args.dir).expanduser()
-    if not basis.is_dir():
-        print(f"Ordner nicht gefunden: {basis}", file=sys.stderr)
-        return 2
+    luecken: list[str] = []
 
     nachrichten: list[Nachricht] = []
-    for datei in basis.glob("*/*.jsonl"):
-        # Grobfilter ueber Aenderungszeit: Dateien, die vor dem Tag zuletzt geschrieben wurden, ueberspringen.
-        if datetime.fromtimestamp(datei.stat().st_mtime, timezone.utc) < start:
-            continue
-        nachrichten.extend(eigene_nachrichten(datei, start, ende))
+    basis = Path(args.dir).expanduser()
+    if basis.is_dir():
+        for datei in basis.glob("*/*.jsonl"):
+            # Grobfilter: Dateien, die vor dem Tag zuletzt geschrieben wurden, ueberspringen.
+            if datetime.fromtimestamp(datei.stat().st_mtime, timezone.utc) < start:
+                continue
+            nachrichten.extend(eigene_nachrichten(datei, start, ende))
+    else:
+        luecken.append(f"Lokale Protokolle nicht gefunden ({basis}).")
 
-    signale = auswerten(nachrichten)
-    sitzungen = len({n.sitzung for n in nachrichten})
-    texte = sum(1 for n in nachrichten if n.art == "text")
+    titel: dict[str, str] = {}
+    if args.events:
+        ordner = Path(args.events).expanduser()
+        if not ordner.is_dir():
+            print(f"Ordner nicht gefunden: {ordner}", file=sys.stderr)
+            return 2
+        cloud, titel = cloud_nachrichten(ordner, start, ende)
+        nachrichten.extend(cloud)
+    else:
+        luecken.append("Cloud-Sitzungen nicht enthalten (ohne --events).")
+    luecken.append("claude.ai-Chats nicht enthalten.")
+
+    nachrichten = entdoppeln(nachrichten)
+    signale = auswerten(nachrichten, titel)
+
+    def zaehlen(quelle: str) -> tuple[int, int]:
+        ns = [n for n in nachrichten if n.quelle == quelle]
+        return len({n.sitzung for n in ns}), sum(1 for n in ns if n.art == "text")
+
+    (s_lokal, t_lokal), (s_cloud, t_cloud) = zaehlen("lokal"), zaehlen("cloud")
+    grundlage = (
+        f"{s_lokal} lokale + {s_cloud} Cloud-Sitzungen, "
+        f"{t_lokal + t_cloud} eigene Nachrichten"
+    )
 
     if args.md:
-        print(als_markdown(signale, sitzungen, texte))
+        print(als_markdown(signale, grundlage, luecken))
     else:
         print(json.dumps(
             {
                 "tag": tag.isoformat(),
-                "sitzungen": sitzungen,
-                "eigene_nachrichten": texte,
+                "grundlage": grundlage,
                 "signale": [s.__dict__ for s in signale],
-                "luecken": ["Cloud-Sitzungen und claude.ai-Chats sind nicht enthalten (nur lokale Protokolle)."],
+                "luecken": luecken,
             },
             ensure_ascii=False,
             indent=2,
