@@ -3,15 +3,16 @@
 #  gesperrt (siehe Kopf von gate.yml). Er liegt hier für den Tag, an dem das
 #  Konto wieder frei ist.
 #
-#  Bis dahin gilt dieselbe Prüfung von Hand:  npm run lean:check
+#  Bis dahin prüft das Docker-Build (siehe unten); von Hand:  npm run lean:check
 #  (Skript: formal/konflikt-lesarten/check.sh — lokal und hier identisch.)
 #
 #  Was geprüft wird: der Lean-Beweis KI-VO 26(6) × DSGVO 17(1) kompiliert ohne
 #  jede Ausgabe, kein Satz hängt an sorry oder native_decide, drei absichtlich
 #  falsche Aussagen scheitern, und pruefe.py rechnet jede Zahl nach.
 #
-#  Bewusst NICHT im Docker-Build: Lean ist ~390 MB Download / 1,3 GB entpackt
-#  und hat mit dem Produkt nichts zu tun. Der Beweis soll keinen Deploy bremsen.
+#  Das WIRKSAME Tor sitzt im Docker-Build (Stufe 0 `lean-proof` im Dockerfile):
+#  ohne gruenen Beweis kein Image, kein Deploy. Dieser Workflow zieht die
+#  Pruefung nur nach vorn in den Pull Request.
 # ══════════════════════════════════════════════════════════════════════════════
 name: Lean-Beweis
 

@@ -35,9 +35,12 @@ CORPUS_URL="https://thearchitect.site/api/regulations/corpus/health"
 # Bewusst einzelne Dateien statt `scripts/` und `docs/` — wie im Dockerfile.
 # `.dockerignore` steuert, was in den Build-Kontext kommt, und gehoert deshalb
 # zum Commit, nicht zum Zufallsstand auf dem VPS.
+# `formal/konflikt-lesarten` traegt den Lean-Beweis, den Stufe 0 des Dockerfile
+# prueft — fehlt das Verzeichnis, bricht dort `COPY`, wie bei `e2e` oben.
 SOURCE_PATHS=(
   packages e2e package.json package-lock.json Dockerfile turbo.json tsconfig.base.json .dockerignore
   scripts/nav-graph.mjs docs/strategy/nav-graph-baseline.json docs/strategy/mission-graph.json
+  formal/konflikt-lesarten
 )
 
 # ── Helpers ──────────────────────────────────────────────────────────────────

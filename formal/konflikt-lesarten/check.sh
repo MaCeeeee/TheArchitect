@@ -2,6 +2,7 @@
 # Prüft den Lean-Beweis KonfliktLesarten.lean — lokal und in CI gleich.
 #
 #   bash formal/konflikt-lesarten/check.sh      (oder: npm run lean:check)
+#   bash formal/konflikt-lesarten/check.sh --nur-laden   (nur Lean holen; Docker-Schicht)
 #
 # Vier Stufen, jede bricht hart ab:
 #   1. Kompilieren — keine Fehler, KEINE Ausgabe (auch keine Warnung, kein `sorry`).
@@ -51,6 +52,10 @@ else
   LEAN="$HOME_DIR/bin/lean"
 fi
 say "Lean: $("$LEAN" --version)"
+
+# `--nur-laden`: nur Lean beschaffen und prüfen, dass es startet. Für die eigene
+# Docker-Schicht, damit eine Änderung am Beweis den 390-MB-Download nicht neu auslöst.
+if [ "${1:-}" = "--nur-laden" ]; then exit 0; fi
 
 # ── 1. Kompilieren ───────────────────────────────────────────────────────────
 OUT="$("$LEAN" "$FILE" 2>&1)" || { printf '%s\n' "$OUT" >&2; fail "Kompilieren fehlgeschlagen."; }

@@ -23,7 +23,9 @@ npm run lean:check           # aus der Repo-Wurzel; ruft check.sh
 
 Mit leerem Cache dauert der Lauf rund 25 s (Download ca. 390 MB, entpackt 1,3 GB), mit Cache rund 2 s. Getestet am 05.12.: grün auf dem echten Beweis, rot bei einem eingeschmuggelten `sorry` (Stufe 1) und bei `native_decide` (Stufe 2).
 
-**CI:** `.github/workflows/lean.yml` läuft bei Änderungen unter `formal/`. GitHub Actions ist für das Konto derzeit gesperrt (siehe `gate.yml`). Bis das Konto frei ist, gilt `npm run lean:check` von Hand.
+**Tor im Docker-Build:** Stufe 0 `lean-proof` im `Dockerfile` (Debian, weil Lean glibc braucht) fährt dieselbe Prüfung. Der Builder kopiert ihr Prüf-Log. Ist der Beweis rot, entsteht kein Image und es gibt keinen Deploy. Lean selbst kommt nicht ins Production-Image. Der Download liegt in einer eigenen Schicht und bleibt im Build-Cache, eine Änderung am Beweis fährt nur die Prüfschicht neu. `scripts/deploy-vps.sh` holt `formal/konflikt-lesarten` mit auf den VPS.
+
+**CI:** `.github/workflows/lean.yml` läuft bei Änderungen unter `formal/`. GitHub Actions ist für das Konto derzeit gesperrt (siehe `gate.yml`). Bis das Konto frei ist, ist das Docker-Build das wirksame Tor.
 
 ## Das Modell
 
