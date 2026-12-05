@@ -23,14 +23,20 @@ Beleg-Pflicht
 - Ohne Beleg: weglassen oder unter „Quellen & Lücken" nennen. Selbst Berichtetes als _(selbst berichtet)_ markieren.
 
 Offene Schleifen (Task-Syntax, damit Dataview sie findet)
-- Neu:          - [ ] Was offen ist [seit:: JJJJ-MM-TT] [beleg:: PR #123] [ziel:: Z1]
+- Neu:          - [ ] Was offen ist [seit:: JJJJ-MM-TT] [beleg:: PR #123] [ziel:: G1]
 - Übernommen:   im GESTRIGEN Daily auf - [>] setzen, hier mit UNVERÄNDERTEM `seit` neu eintragen.
+                Ist das Vortags-Daily noch im alten Format (keine Aufgaben), bleibt es unverändert;
+                `seit` dann aus dem ältesten Daily nehmen, in dem der Punkt belegt offen steht.
 - Erledigt:     - [x] nur mit Beleg (Merge, Ticket-Status, eigene Antwort). Sonst offen lassen.
 - Verworfen:    - [-] … [grund:: …]  — bewusst streichen ist erlaubt und erwünscht.
 - Unklar:       offen lassen und [status:: unklar] ergänzen.
 
-Missionsziele
-- Kürzel Z1–Z3 aus der Notiz [[Missionsziele]]. Fehlt sie oder ist sie älter als 30 Tage: Bezug als _Annahme_ markieren.
+Ziele
+- Kürzel G1–G6 aus docs/strategy/ziele.md (versionierter Zielkatalog, dieselben IDs wie in Decision-Tickets).
+- Zuordnung nur, wenn sie eindeutig ist; sonst _Annahme_ markieren oder weglassen. Mehrere Ziele erlaubt: [ziel:: G1, G4].
+
+Kopie unter docs/ (öffentliches Repo)
+- Ohne Frontmatter und OHNE den Abschnitt „Frustrationssignale & mein Umgang". Der bleibt nur im Vault.
 
 Frustrationssignale
 - Nur aus MEINEN Nachrichten an Claude. Es sind Signale, keine Diagnose — keine Deutung meiner Stimmung.
@@ -60,7 +66,7 @@ _Quellen: <n> Sitzungen · <n> Commits · <n> PRs · <n> Tickets · Lücken: <ke
 
 ## 🆕 Feature & Fähigkeit
 
-1. **<Was jetzt geht>** `[Z1]` — <ein, zwei Sätze> (Beleg: <PR/Commit/Ticket>)
+1. **<Was jetzt geht>** `[G1]` — <ein, zwei Sätze> (Beleg: <PR/Commit/Ticket>)
 
 ## 📌 Learnings heute
 
@@ -84,7 +90,7 @@ _Quellen: <n> Sitzungen · <n> Commits · <n> PRs · <n> Tickets · Lücken: <ke
 
 ## 🔁 Offene Schleifen
 
-- [ ] <Was offen ist> [seit:: {{date:YYYY-MM-DD}}] [beleg:: <PR/Ticket>] [ziel:: Z1]
+- [ ] <Was offen ist> [seit:: {{date:YYYY-MM-DD}}] [beleg:: <PR/Ticket>] [ziel:: G1]
 
 ## 🔜 Morgen zuerst
 
