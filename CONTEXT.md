@@ -55,6 +55,71 @@ tables, property editing) and slides away again. Opening a Sheet never changes r
 unmounts the World.
 _Avoid_: Modal, Drawer, Page
 
+## Places, Concerns and Lenses (ISO/IEC/IEEE 42010)
+
+Who looks at the World, what they ask, and what the World then shows. The chain follows
+ISO/IEC/IEEE 42010: a **Stakeholder** has **Concerns**; a **Viewpoint** frames Concerns and
+governs a **View**. We name the Viewpoint **Lens**. Decided with the PO on 2026-12-05; the
+reasons are in the design doc `docs/superpowers/specs/2026-11-29-eine-welt-ein-rahmen-design.md`,
+section 18.
+
+**Place**:
+One of six fixed views top right, the same in every project: CEO, CFO, CTO, CIO, Architect,
+Compliance. A Place is a view you take, not who is logged in, and not a permission. A
+Stakeholder occupies it; an empty Place stays visible.
+_Avoid_: Persona (the five simulation presets it replaces), Role (that is the user role and
+its permissions), Seat (licensing)
+
+**Stakeholder**:
+A person or group in the project, with a role, a type and interests (ISO 42010). An internal
+Stakeholder can occupy a Place; the AI suggests who, a human confirms. Stakeholders without a
+Place, customers and externals (regulators, law firms) are listed below the Places.
+
+**Concern**:
+A question a Place asks of the architecture. Every Place carries **Standard Concerns** (for
+example the CFO's "What does it cost to run, and what does a change cost?") plus the own
+Concerns of the Stakeholder who occupies it. Each Concern shows where it comes from.
+_Avoid_: Interest (the stored field), Question (UI copy only)
+
+**Lens**:
+The Viewpoint of ISO 42010. It frames Concerns and decides what lights up and how the World
+is arranged. Which Lens frames a Concern is a suggestion a human confirms. In the UI it is
+always "Lens".
+_Avoid_: Viewpoint in the UI (in code, the 15 ArchiMate viewpoints are type filters, not
+Lenses), Filter, Mode
+
+**Not framed**:
+A Concern that no Lens frames. It stays visible, so a gap in the Lenses is never silent.
+
+**View**:
+The World as it looks under one Lens: what lights up, plus the Arrangement.
+_Avoid_: Screen, Page
+
+**Arrangement**:
+How a Lens cuts the World into fields: by capability, by law, by source. The cut belongs to
+the Lens, not to the model; the model holds no "area".
+_Avoid_: Area as a property of an element, Cluster
+
+**Strip**:
+How you choose a Place: the World is cut into three vertical windows side by side, each
+colouring the same World with its Place's first Lens. More than three Places turn as a ring
+when you swipe. Same form on desktop and phone, in any orientation.
+_Avoid_: Band, Dropdown
+
+**Ownership** (data ownership):
+The data a Place is accountable for, as data owner in the sense of data governance — for
+example the CFO for costs, Compliance for duties. Ownership is not a write permission: anyone
+with write access may change anything, but a change in another Place's data stays a
+suggestion until that Place confirms it ("owner confirms"). For an empty Place the Architect
+confirms.
+_Avoid_: Permission, Lock, Business owner / technical owner (per-element fields)
+
+**Simulated reaction**:
+What a Place would probably say about a change, from Oracle or MiroFish. Always marked
+"simulated" and with the Concerns it spoke from. It lives in the "Reactions" section of the
+"Change" Lens, never next to the facts of the World.
+_Avoid_: Opinion, Vote, Feedback
+
 ## Requirements (ISO/IEC/IEEE 15288:2023, §6.4.2 / §6.4.3)
 
 The chain from a law to a measure. These terms come from the standard, not from us — so

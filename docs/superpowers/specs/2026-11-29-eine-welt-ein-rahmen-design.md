@@ -957,3 +957,99 @@ Jede Option nennt ihre Folge. Die Zielwirkung bezieht sich auf `docs/strategy/zi
 ### 17.7 Vokabular
 
 Neu: **Haarlinie** (ein Strich von einem Gerätepixel) und **Füllung** (das Zeichen für ein markiertes Element). „Glasblock“ ist eine Beschreibung und kein eigener Begriff: Gemeint ist das Element.
+
+## 18. Nachtrag: Plätze, Concerns und Linsen nach ISO/IEC/IEEE 42010 (05.12.)
+
+Dieser Abschnitt hält fest, was der PO am 05.12. in einem Grill entschieden hat. Anlass war die Probe mit einem echten Modell (Version 20 und 21, Protokoll in `docs/evals/2026-12-05-probe-echtes-modell.md`). Der PO stoppte dort mit der Norm ISO/IEC/IEEE 42010: Der Schnitt in Bereiche gehört zum Viewpoint, nicht zum Modell. Daraus folgte die Frage, wer oben rechts steht.
+
+Die 18 Punkte in 18.2 hat der PO entschieden. Was meine Setzung ist, steht ausdrücklich dabei. Der Abschnitt ersetzt die **Persona** aus N45, N46 und 16.7 durch den **Platz**. Er gilt für das Mockup. Jeder Punkt, der den Bestand des Produkts ändert, braucht vor dem Bau ein Entscheidungs-Ticket und einen Pre-Flight (18.6).
+
+### 18.1 Die Kette
+
+| ISO 42010 | Hier | Was es ist |
+|---|---|---|
+| Stakeholder | Stakeholder | Person oder Gruppe aus dem Projekt; kann einen Platz besetzen |
+| — | Platz | einer von sechs festen Blicken oben rechts |
+| Concern | Concern | Frage eines Platzes: Standard-Concern oder eigener Concern des Besetzers |
+| Architecture Viewpoint | Linse | rahmt Concerns; legt fest, was leuchtet und wie angeordnet wird |
+| Architecture View | View | die Welt unter einer Linse |
+| — | Anordnung | Schnitt der Welt in Felder; gehört zur Linse |
+
+### 18.2 Entscheidungen des PO
+
+| # | Entscheidung | Wortlaut des PO |
+|---|---|---|
+| 1 | Oben rechts steht ein Blick, den man einnimmt. Er sagt nicht, wer eingeloggt ist, und gibt kein Recht. Damit ist E20 für das Mockup beantwortet (Option A). | „Blick, den man einnimmt“ |
+| 2 | Dort stehen feste Rollen **und** die Stakeholder des Projekts. | „ich sage beides […] wenn man die Architektur beim CEO CTO CIO vorstellen möchte und dessen sichtweise nicht […] berücksichtigt hat dreht man wieder schleifen“ |
+| 3 | Eine feste Rolle ist ein Platz, den ein Stakeholder besetzt. Leere Plätze bleiben sichtbar; Stakeholder ohne Platz stehen darunter. | „Platz, der besetzt wird“ |
+| 4 | Sechs Plätze, in jedem Projekt dieselben: CEO, CFO, CTO, CIO, Architect, Compliance. | „diese fünf Plätze, fest für jedes Projekt“, dann „nimm den cfo mit dazu“ |
+| 5 | Jeder Platz trägt Standard-Concerns und dazu die Concerns seines Besetzers, je mit Herkunft gekennzeichnet. | „Ja, mit Kennzeichnung“ |
+| 6 | Die Standard-Concerns stehen in der Tabelle unten. | „passt so, nimm die Standard-Concerns“ |
+| 7 | Der CFO sieht angenommene und erfasste Kosten getrennt; jede Zahl nennt den Anteil der Annahmen. | „Ja, getrennt sichtbar“ |
+| 8 | Wer einen Platz besetzt, schlägt die KI vor, ein Mensch bestätigt. Nur interne Stakeholder besetzen Plätze. | „Ja, Vorschlag und Mensch bestätigt, nur intern“ |
+| 9 | Ob eine Person mehrere Plätze besetzt, wird einmal in einer eigenen Unterhaltung über Träger und Rolle entschieden und hier übernommen. Bis dahin vorläufig: Blick mehrfach, Stimme einmal je Person. | „einmal im Lean-Chat, hier übernehmen“ |
+| 10 | Die sechs Plätze ersetzen die fünf festen Personas von Oracle und MiroFish. | „das ist okay, da dies eh nur test szenarien waren“ |
+| 11 | Welche Linse einen Concern rahmt, schlägt die KI vor, ein Mensch bestätigt. Ein Concern ohne Linse bleibt sichtbar als „Not framed“. Damit ist E17 für das Mockup beantwortet (Richtung C). | „Vorschlag, Mensch bestätigt gehe ich mit“ |
+| 12 | FCA ist ein Prüfinstrument neben dem Vorschlag, nicht der Weg dorthin (18.6). | „Prüfinstrument mit Re-Trigger“ |
+| 13 | In der Oberfläche heißt es „Lens“, in den Dokumenten auch „Viewpoint“. | „Lens bleibt“ |
+| 14 | Simulierte Reaktionen bleiben der Abschnitt „Reactions“ der Linse „Change“. Jede Zeile trägt „simulated“ und nennt die Concerns, mit denen der Platz sprach. | „Abschnitt unter Change“ |
+| 15 | Die Zahl einer Linse und der Reiter der Executive Summary rechnen je Platz mit derselben Funktion. | „Eine Quelle je Platz“ |
+| 16 | Man wählt einen Platz über Streifen wie in Version 13 (N46): immer drei senkrechte Streifen nebeneinander, am Desktop und am Handy, hoch wie quer. Bei mehr als drei Plätzen dreht man sie durch Wischen als Ring. Das ersetzt die Bänder am Handy aus N46 und 16.3. | „genau so wie auf dem computer, 3 streifen immer längs egal wie man das handy hält“; „also genau so wie wir es hatten - außer dass bei mehr Rollen eben die rotation hinzukommt wann man wischt“ |
+| 17 | Ein Platz trägt eine Zuständigkeit (Datenhoheit), kein Schreibrecht. Wer Schreibrecht hat, darf weiter überall ändern; im Ressort eines anderen Platzes bleibt eine Änderung ein Vorschlag, bis dieser Platz bestätigt. Bei einem leeren Platz bestätigt der Architect. | „ist es nicht eher als eine funktion zu sehen? […] sollte nicht jeder für seine Rolle die sachen verändern können für die sein Resort die datenhoheit hat“, dann „Zuständigkeit, bestätigt“ |
+
+| 18 | Ein Platz, dessen Daten noch nicht im Modell sind, zeigt den Zustand „Preliminary“ (TOGAF: Vorbereitung). Das Bild bleibt, wie es ist: Der Streifen ist so dunkel wie seine Daten; eine Zeile sagt, warum. Gründe können sein: kein Anschluss, nichts geliefert, nicht vereinbart. | „Perfekt so. so wie die zwei angehängten bilder lassen“; „Phase - Vorbereitung, also Preliminary als Zustand am Platz zeigen“ |
+
+**Die Standard-Concerns (zu 6):**
+
+| Platz | Standard-Concern |
+|---|---|
+| CEO | Do our goals reach the work that carries them? |
+| CFO | What does it cost to run, and what does a change cost? |
+| CTO | What can fail, and what stands on it? |
+| CIO | Which applications carry which work, and what do they run on? |
+| Architect | Is the model sound and complete? |
+| Compliance | Which duties are open, and where does the law come from? |
+
+**Meine Setzungen, vom PO nicht ausdrücklich entschieden:**
+
+- **Ressorts (zu 17):** CEO verantwortet Ziele und Treiber, CFO Kosten, CTO die Technik-Ebene, CIO die Anwendungs-Ebene, Compliance Pflichten und ihre Bindungen, Architect die Beziehungen über die Ebenen und alles Übrige. Die Ebene „Business“ hat damit keinen eigenen Platz.
+- **Streifen (zu 16):** Beim Wischen bleibt die Welt stehen; die Plätze wandern durch die drei Fenster. Der aktuelle Platz steht in der Mitte. Der Ring läuft rund.
+- **Fuß eines Streifens (zu 3 und 17):** „<Name> · suggested · owns goals“ oder „empty · owns costs · the Architect confirms“ statt „reads the model“ und „changes the model“ aus Version 13. Ist auch der Platz des Architect leer, steht dort „nobody confirms“. Die alte Zeile nannte ein Recht und widersprach damit Punkt 1.
+- **Besetzung (zu 8):** In Version 22 schlägt eine Wortregel auf der Rolle den Besetzer vor (zum Beispiel „Gründer“ → CEO, „Datenschutz“ → Compliance), je Person ein Platz, nur Stakeholder, die nicht „external“ sind. Das Produkt kennt kein Merkmal „intern“; Stakeholder vom Typ „business_unit“ können auch Kunden sein.
+- **Wann ein Platz in Preliminary ist (zu 18):** wenn in seinem Ressort nichts im Modell steht. CEO: kein Element auf der Ebene Motivation. CFO: kein Element mit erfassten Kosten. CTO: keine Technik. CIO: keine Anwendung. Compliance: keine Pflicht, die ein Element bindet. Architect: keine Beziehung. Welcher der drei Gründe vorliegt, kann das Mockup nicht unterscheiden, weil das Produkt dafür kein Merkmal hat. Die Journey (`CONTEXT.md`) hat keine Station für Preliminary; „Vision“ (Phase A) ist die erste.
+- **Single Points of Failure (zu 15):** Sie wandern vom Reiter des CIO zum CTO, weil sie „What can fail?“ beantworten. Ob CTO, Architect und Compliance eigene Reiter bekommen, bleibt bis zum Bau offen.
+
+### 18.3 Was die Probe falsch hatte
+
+- **Die Streifen fehlten.** Version 20 hat die Wahl der Persona abgeschaltet, Version 21 zeigt eine Liste „Who looks?“. Eine Liste beantwortet „Was sehe ich hier?“ erst nach der Wahl. Der PO hat das gefunden, nicht ich.
+- **„Kein Element hat Kosten“ war für den CFO irreführend.** Das Produkt nimmt Kosten an (`server/src/services/smart-cost.service.ts`: Richtwert nach Name, nach Typ, nach Ebene, sonst KI), jede mit `confidence` und `source`. Daraus folgt Punkt 7.
+
+### 18.4 Was der Code heute hat
+
+Geprüft am 05.12. im Worktree dieses Entwurfs.
+
+- **Rechte hängen nur an der Benutzerrolle** (`packages/shared/src/constants/permissions.constants.ts`). Alle Architekten-Rollen dürfen jedes Element und jede Beziehung anlegen, ändern und löschen; Analyst und Viewer lesen. Es gibt kein Recht je Ebene, Feld oder Ressort.
+- **Zuständigkeit je Element pflegt niemand.** `businessOwner` und `technicalOwner` (`packages/shared/src/types/architecture.types.ts`) sind in den drei lokalen Modellen der Probe bei 0 von 1.115 Elementen gefüllt.
+- **Es gibt keine Schicht für vorgeschlagene Änderungen.** Importe und Konnektoren schreiben direkt.
+- **Executive Summary:** Reiter für CEO, CIO und CFO (`packages/shared/src/types/executive-summary.types.ts`, `packages/client/src/components/analyze/exec/`). Der TCO des CFO enthält die angenommenen Kosten und nennt ihren Anteil nicht.
+- **Oracle und MiroFish:** fünf feste Personas (CTO, Business Unit Lead, IT Operations Manager, Head of Data & Analytics, CISO). Das Oracle gewichtet nach Art (`STAKEHOLDER_WEIGHTS`, C-Level 0,30); CTO und CISO sind beide C-Level, C-Level zählt also doppelt. MiroFish-Runden koppeln zurück: Jeder Agent sieht die Zusammenfassung der Vorrunde.
+- **Stakeholder am Projekt** haben `name`, `role`, `stakeholderType` und `interests`. Eine Verbindung von Interesse zu Viewpoint gibt es nicht; der Typ `Viewpoint` mit `stakeholders` und `concerns` ist ungenutzt.
+
+### 18.5 Was aus 16.5 wird
+
+- **E17** ist für das Mockup beantwortet: Concerns kommen vom Platz und vom Besetzer, die Linse wird vorgeschlagen und bestätigt (Punkte 5 und 11). Für das Produkt bleibt die Annahme geglaubt, dass Kunden die Interessen ihrer Stakeholder pflegen (12 % der lokalen Projekte haben welche).
+- **E20** ist beantwortet: Option A. Der Platz ist ein Blick, kein Recht (Punkt 1). Die Zuständigkeit aus Punkt 17 ist ebenfalls kein Recht.
+
+### 18.6 Folgen für Schnitt und Messung
+
+- **Zwei Entscheidungs-Tickets vor jedem Bau im Produkt:**
+  1. Die Plätze ersetzen die Personas von Oracle und MiroFish, und Linse und Executive Summary rechnen aus einer Quelle (Punkte 10 und 15).
+  2. Zuständigkeit mit Bestätigung (Punkt 17). Sie braucht die fehlende Schicht für vorgeschlagene Änderungen und ist die größte Änderung aus diesem Grill.
+- **Mockup Version 22:** Streifen als Ring mit den sechs Plätzen auf dem echten Modell. Kill-Kriterium: Liegt die Zeit je Bild bei offener Wahl mit 762 Elementen über 16 ms, oder ist ein Streifen am Handy (etwa 130 Pixel breit) nicht lesbar, zeigen die Streifen ein Standbild statt der laufenden Welt. Erwartet ist etwa das Dreifache einer einzelnen Welt, weil nur drei Fenster gleichzeitig gezeichnet werden; das ist geschätzt, nicht gemessen.
+- **FCA (Punkt 12):** Gegenstände sind Concerns, Merkmale das, was ein Concern vom Modell braucht. Pflicht-Baseline „gleiche Zeilen gruppieren“; ein Befund zählt nur, wenn die Baseline ihn nicht findet (ADR-0007 E8, Präzedenz THE-780). Re-Trigger: mindestens drei Projekte mit je mindestens zehn bestätigten Zuordnungen von Concern zu Linse.
+- **Vor dem Zählen simulierter Reaktionen** wird geprüft, ob jeder Platz mit seinen Concerns spricht (Anregung aus arXiv 2608.04205; dort hielten sich 91,5 % der Personas an ihr Profil).
+- **THE-854 bleibt offen.** Der Mockup-Versuch muss nennen, ob er mit Personas (bis Version 19) oder Plätzen läuft.
+
+### 18.7 Vokabular
+
+Neu: **Platz**, **Standard-Concern** und **eigener Concern**, **Not framed**, **View**, **Zuständigkeit** mit **Eigentümer bestätigt**, **simulierte Reaktion**, **Ring** (an den Streifen). **Persona** entfällt; gemeint ist der Platz. Die Regel aus 16.7 („Viewpoint wird kein eigener Begriff“) gilt weiter für die Oberfläche; in den Dokumenten ist Viewpoint der Name der Norm für die Linse. Die Begriffe stehen seit dem 05.12. in `CONTEXT.md`.
