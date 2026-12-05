@@ -1,9 +1,9 @@
 # Stufe B0 — Ergebnis: Prävalenz von Pflichtkonflikten
 
-**Stand:** 2026-12-05 · **Status:** Teil 1 (mechanisch) abgeschlossen · Teil 2 (menschliches Urteil) **offen**
+**Stand:** 2026-12-05 · **Status:** Teil 1 (mechanisch) abgeschlossen · Teil 2 (menschliches Urteil) **vom PO am 05.12. abgelehnt** — damit gibt es **kein Urteil** zu Prävalenz und Polyeder (ADR-0012: ohne Gold-Ausgang keine Aussage). Der Maschinen-Schlüssel bleibt versiegelt und wird nicht als Ersatz-Gold ausgewertet.
 **Vorregistrierung:** `docs/evals/2026-12-05-stufe-b0-praevalenz-vorregistrierung.md`, SHA-256 `51727b0865c8e8676d9158e13ff87dfe00fa8055deb0be4473194f24dc69b76e`, eingefroren in Commit `b33c7aa` und gepusht, **bevor** `b0.py` den Pool gelesen hat.
 
-Ein Urteil (Prävalenz / Polyeder) gibt es erst, wenn alle 62 Paare menschlich beurteilt sind. Dieser Bericht hält fest, was bis dahin mechanisch feststeht.
+Ein Urteil (Prävalenz / Polyeder) gäbe es erst, wenn alle 62 Paare menschlich beurteilt wären. Dieser Bericht hält fest, was mechanisch feststeht. Der Bogen bleibt liegen; er ist wiederverwendbar, solange niemand den Maschinen-Schlüssel geöffnet hat.
 
 ## Teil 1 — Lauf und Kontrollen
 
@@ -26,7 +26,7 @@ Ein Urteil (Prävalenz / Polyeder) gibt es erst, wenn alle 62 Paare menschlich b
 2. **Aufbewahren × Löschen ist von einem Gesetzespaar geprägt:** 33 der 84 Kandidaten sind DSGVO × KI-VO, 12 DORA × DSGVO, 12 DSGVO × eIDAS. Das passt zum bekannten Fall aus THE-744.
 3. **Ein Viertel der Kandidaten hängt an neun übergroßen Einheiten** (291 von 1.063, in der Stichprobe 13 von 62): sechs Begriffsbestimmungs-Artikel (CRA Art. 3, Data Act Art. 2, DORA Art. 3, DSGVO Art. 4, KI-VO Art. 3, NIS2 Art. 6), deren Nummerierung „1. 2. …" der Absatz-Schnitt nicht trennt, und drei Schlussartikel (DORA Art. 64, KI-VO Art. 113, NIS2 Art. 46), deren `fullText` den Fußnotenblock des ganzen Rechtsakts mitträgt (17.900–20.000 Zeichen). Beides sind keine Pflichten; im Urteil sollten sie als **Np** enden. Für eine spätere Baseline heißt das: Wer die Provision-Typisierung (`provisionKind: definition`) als Filter nutzt, verliert ein Viertel der Fehlalarme ohne jede Geometrie. Der Fußnotenblock in Schlussartikeln ist ein Befund über die Eval-Golds selbst — ob der Live-Korpus ihn auch trägt, ist **nicht geprüft**.
 
-## Teil 2 — Menschliches Urteil (offen)
+## Teil 2 — Menschliches Urteil (abgelehnt, Material liegt bereit)
 
 - **Bogen:** Bewertungsseite (privat, nur der Eigentümer liest und schreibt die Antworten): https://claude.ai/artifact/1vyhnvAirmahBqKcntSKp9 — gleicher Inhalt wie `docs/evals/stufe-b0/bogen.md` (SHA-256 `9895690f…6732`), nur dass lange Absätze zuerst gekürzt erscheinen und sich aufklappen lassen. Antworten liegen in der Datenbank der Seite (`antworten/P01 … P62`); Rückfall: CSV kopieren nach `docs/evals/stufe-b0/antworten.csv`.
 - **Maschinen-Schlüssel:** `docs/evals/stufe-b0/maschinen-schluessel.VERSIEGELT.json`, blind erzeugt (siehe unten). Erst nach der letzten menschlichen Antwort öffnen.
