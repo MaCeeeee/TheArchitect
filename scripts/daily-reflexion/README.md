@@ -28,7 +28,7 @@ Die Seiten enthalten vollständige Werkzeugergebnisse und eingefügte Bilder, ei
 
 ## Was als Signal zählt
 
-Abbruch einer Antwort · abgelehnter Werkzeugaufruf · Korrektur am Satzanfang („Nein, …“) · Wiederholung/Vorwurf („hatte ich doch gesagt“, „schon wieder“) · wiederholte Bitte (≥ 80 % ähnlich) · Emoji wie 😤🙄🤦. Betonte Großschreibung (`NICHT`) und `!!` zählen nur zusammen mit einem weiteren Merkmal.
+Abbruch einer Antwort · abgelehnter Werkzeugaufruf · Korrektur am Satzanfang („Nein, …“) · Wiederholung/Vorwurf („hatte ich doch gesagt“, „schon wieder“) · wiederholte Bitte (≥ 80 % ähnlich) · Emoji wie 😤🙄🤦. Schwache Merkmale zählen nur zusammen mit einem weiteren: betonte Großschreibung (`NICHT`), `!!` und „nochmal“. „nochmal“ ist im Deutschen meist neutral.
 
 Die Regeln sind bewusst eng: lieber ein Signal zu wenig als Rauschen. Leise Frustration, etwa knappe Antworten ohne Schlüsselwörter, wird nicht erkannt.
 

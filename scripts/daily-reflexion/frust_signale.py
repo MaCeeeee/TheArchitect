@@ -47,7 +47,7 @@ KORREKTUR_ANFANG = re.compile(
     r"^\s*(nein|nee|stop+|halt|falsch|no|wrong|moment)\b", re.IGNORECASE
 )
 VORWURF = re.compile(
-    r"schon wieder|immer noch|noch ?mal|zum \w+ mal|wie (oft|gesagt)|"
+    r"schon wieder|immer noch|zum \w+ mal|wie (oft|gesagt)|"
     r"hab(e)? ich (doch|schon|bereits|dir)|hatte ich (doch|schon|bereits|dir)|"
     r"(doch|schon|bereits) (gesagt|geschrieben|erkl(ä|ae)rt)|"
     r"(warum|wieso|weshalb) hast du|das war nicht|habe? ich nicht (gesagt|gefragt|verlangt)|"
@@ -56,6 +56,8 @@ VORWURF = re.compile(
     r"\bagain\b|i (already|just) (said|told)|why did you|that'?s not what",
     re.IGNORECASE,
 )
+# Schwach: im Deutschen meist neutral ("pruef das nochmal") -- zaehlt nur zusammen mit einem anderen Merkmal.
+NOCHMAL = re.compile(r"\bnoch ?mal\b", re.IGNORECASE)
 BETONUNG_CAPS = re.compile(
     r"\b(NICHT|KEIN|KEINE|KEINEN|NIE|NIEMALS|IMMER|NUR|BITTE|STOP|STOPP|NEIN|"
     r"FALSCH|NOCHMAL|ALLE|SOFORT|NOT|NEVER|ONLY|STOP)\b"
@@ -233,6 +235,9 @@ def eigene_nachrichten(datei: Path, start: datetime, ende: datetime) -> list[Nac
     return out
 
 
+SCHWACH = {"Betonung", "Satzzeichen", "nochmal"}
+
+
 def regeln_fuer(n: Nachricht, vorher: list[Nachricht]) -> list[tuple[str, str]]:
     """Liefert (Signalart, ausloesende Stelle) -- die Stelle ist der Beleg im Daily."""
     if n.art == "unterbrechung":
@@ -245,6 +250,7 @@ def regeln_fuer(n: Nachricht, vorher: list[Nachricht]) -> list[tuple[str, str]]:
         ("Korrektur", KORREKTUR_ANFANG),
         ("Wiederholung/Vorwurf", VORWURF),
         ("Betonung", BETONUNG_CAPS),
+        ("nochmal", NOCHMAL),
         ("Satzzeichen", SATZZEICHEN),
         ("Emoji", EMOJI),
     ):
@@ -272,8 +278,8 @@ def auswerten(nachrichten: list[Nachricht], titel: dict[str, str] | None = None)
             if not r:
                 continue
             arten = [a for a, _ in r]
-            # "Betonung" oder "Satzzeichen" allein sind zu schwach -- nur zusammen mit etwas anderem.
-            if set(arten) <= {"Betonung", "Satzzeichen"} and len(arten) < 2:
+            # Schwache Merkmale allein reichen nicht -- nur zusammen mit etwas anderem.
+            if set(arten) <= SCHWACH and len(arten) < 2:
                 continue
             folgende = [m for m in liste[i + 1:] if m.art == "text"]
             naechste = folgende[0] if folgende else None
