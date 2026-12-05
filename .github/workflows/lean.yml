@@ -1,18 +1,18 @@
 # ══════════════════════════════════════════════════════════════════════════════
-#  ⚠️  DIESER WORKFLOW LÄUFT HEUTE NICHT — GitHub Actions ist für dieses Konto
-#  gesperrt (siehe Kopf von gate.yml). Er liegt hier für den Tag, an dem das
-#  Konto wieder frei ist.
+#  Lean-Beweis KI-VO 26(6) × DSGVO 17(1) — läuft bei Änderungen unter formal/.
+#  Von Hand: npm run lean:check  (Skript: formal/konflikt-lesarten/check.sh —
+#  lokal und hier identisch).
 #
-#  Bis dahin prüft das Docker-Build (siehe unten); von Hand:  npm run lean:check
-#  (Skript: formal/konflikt-lesarten/check.sh — lokal und hier identisch.)
-#
-#  Was geprüft wird: der Lean-Beweis KI-VO 26(6) × DSGVO 17(1) kompiliert ohne
-#  jede Ausgabe, kein Satz hängt an sorry oder native_decide, drei absichtlich
-#  falsche Aussagen scheitern, und pruefe.py rechnet jede Zahl nach.
+#  Was geprüft wird: der Beweis kompiliert ohne jede Ausgabe, kein Satz hängt an
+#  sorry oder native_decide, drei absichtlich falsche Aussagen scheitern, und
+#  pruefe.py rechnet jede Zahl nach.
 #
 #  Das WIRKSAME Tor sitzt im Docker-Build (Stufe 0 `lean-proof` im Dockerfile):
-#  ohne gruenen Beweis kein Image, kein Deploy. Dieser Workflow zieht die
-#  Pruefung nur nach vorn in den Pull Request.
+#  ohne grünen Beweis kein Image, kein Deploy. Dieser Workflow zieht die
+#  Prüfung nur nach vorn in den Pull Request.
+#
+#  Öffentliche Kopie zum Nachprüfen: github.com/MaCeeeee/konflikt-lesarten
+#  (siehe formal/konflikt-lesarten/README.md, Abschnitt „Öffentliche Kopie").
 # ══════════════════════════════════════════════════════════════════════════════
 name: Lean-Beweis
 

@@ -1,0 +1,26 @@
+# Bekannte Fehlalarme von gitleaks, je Fund ein Fingerabdruck (Commit:Datei:Regel:Zeile).
+# Geprüft am 05.12.2026: localStorage-Schlüssel, Cache-Hashes der Eval-Seeds und
+# PLACEHOLDER-Werte der alten deploy.yml. Keiner ist ein Geheimnis.
+# Neuen Fund nur hier eintragen, wenn er von Hand geprüft ist — sonst ist das Tor wertlos.
+775db6c0fd43afcfdbee3ea7b7615f000b9081f3:docs/evals/the654-addressee-adjudication.html:generic-api-key:1335
+775db6c0fd43afcfdbee3ea7b7615f000b9081f3:packages/server/src/scripts/the654-addressee-sample.ts:generic-api-key:447
+b08a5821b85ecc955eaff2f07bb16f7acf5f74ff:.github/workflows/deploy.yml:generic-api-key:83
+bbdb1c32540e2b17c43bac32b0e7207f6169baef:packages/server/src/evals/cache/consistency-v1-seed/dsgvo-art30-de-en--de.json:generic-api-key:2
+bbdb1c32540e2b17c43bac32b0e7207f6169baef:packages/server/src/evals/cache/consistency-v1-seed/dsgvo-art30-de-en--en.json:generic-api-key:2
+bbdb1c32540e2b17c43bac32b0e7207f6169baef:packages/server/src/evals/cache/consistency-v1-seed/dsgvo-art32-de-en--de.json:generic-api-key:2
+bbdb1c32540e2b17c43bac32b0e7207f6169baef:packages/server/src/evals/cache/consistency-v1-seed/dsgvo-art32-de-en--en.json:generic-api-key:2
+bbdb1c32540e2b17c43bac32b0e7207f6169baef:packages/server/src/evals/cache/consistency-v1-seed/dsgvo-art5-de-en--de.json:generic-api-key:2
+bbdb1c32540e2b17c43bac32b0e7207f6169baef:packages/server/src/evals/cache/consistency-v1-seed/dsgvo-art5-de-en--en.json:generic-api-key:2
+bbdb1c32540e2b17c43bac32b0e7207f6169baef:packages/server/src/evals/cache/consistency-v1-seed/nis2-art20-en-de--de.json:generic-api-key:2
+bbdb1c32540e2b17c43bac32b0e7207f6169baef:packages/server/src/evals/cache/consistency-v1-seed/nis2-art20-en-de--en.json:generic-api-key:2
+bbdb1c32540e2b17c43bac32b0e7207f6169baef:packages/server/src/evals/cache/consistency-v1-seed/nis2-art21-en-de--de.json:generic-api-key:2
+bbdb1c32540e2b17c43bac32b0e7207f6169baef:packages/server/src/evals/cache/consistency-v1-seed/nis2-art21-en-de--en.json:generic-api-key:2
+bbdb1c32540e2b17c43bac32b0e7207f6169baef:packages/server/src/evals/cache/shuffle-v1-seed/dsgvo-art30-vvt--original.json:generic-api-key:2
+bbdb1c32540e2b17c43bac32b0e7207f6169baef:packages/server/src/evals/cache/shuffle-v1-seed/dsgvo-art30-vvt--shuffled.json:generic-api-key:2
+bbdb1c32540e2b17c43bac32b0e7207f6169baef:packages/server/src/evals/cache/shuffle-v1-seed/dsgvo-art83-bussgeld-hardneg--original.json:generic-api-key:2
+bbdb1c32540e2b17c43bac32b0e7207f6169baef:packages/server/src/evals/cache/shuffle-v1-seed/dsgvo-art83-bussgeld-hardneg--shuffled.json:generic-api-key:2
+bbdb1c32540e2b17c43bac32b0e7207f6169baef:packages/server/src/evals/cache/shuffle-v1-seed/lksg-p6-praevention--original.json:generic-api-key:2
+bbdb1c32540e2b17c43bac32b0e7207f6169baef:packages/server/src/evals/cache/shuffle-v1-seed/lksg-p6-praevention--shuffled.json:generic-api-key:2
+bbdb1c32540e2b17c43bac32b0e7207f6169baef:packages/server/src/evals/cache/v1-seed/dsgvo-art30-vvt.json:generic-api-key:2
+bbdb1c32540e2b17c43bac32b0e7207f6169baef:packages/server/src/evals/cache/v1-seed/dsgvo-art83-bussgeld-hardneg.json:generic-api-key:2
+bbdb1c32540e2b17c43bac32b0e7207f6169baef:packages/server/src/evals/cache/v1-seed/lksg-p6-praevention.json:generic-api-key:2
