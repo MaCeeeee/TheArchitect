@@ -25,7 +25,9 @@ Mit leerem Cache dauert der Lauf rund 25 s (Download ca. 390 MB, entpackt 1,3 GB
 
 **Tor im Docker-Build:** Stufe 0 `lean-proof` im `Dockerfile` (Debian, weil Lean glibc braucht) fährt dieselbe Prüfung. Der Builder kopiert ihr Prüf-Log. Ist der Beweis rot, entsteht kein Image und es gibt keinen Deploy. Lean selbst kommt nicht ins Production-Image. Der Download liegt in einer eigenen Schicht und bleibt im Build-Cache, eine Änderung am Beweis fährt nur die Prüfschicht neu. `scripts/deploy-vps.sh` holt `formal/konflikt-lesarten` mit auf den VPS.
 
-**CI:** `.github/workflows/lean.yml` läuft bei Änderungen unter `formal/`. GitHub Actions ist für das Konto derzeit gesperrt (siehe `gate.yml`). Bis das Konto frei ist, ist das Docker-Build das wirksame Tor.
+**CI:** `.github/workflows/lean.yml` läuft bei Änderungen unter `formal/`. Seit 05.12.2026 laufen die Actions wieder; das Docker-Build bleibt trotzdem das wirksame Tor.
+
+**Öffentliche Kopie:** Das Haupt-Repo ist privat. Damit Außenstehende den Beweis nachprüfen können, liegt er unter [github.com/MaCeeeee/konflikt-lesarten](https://github.com/MaCeeeee/konflikt-lesarten), mit eigener CI und MIT-Lizenz. `KonfliktLesarten.lean`, `check.sh`, `pruefe.py`, `lean-toolchain` und `lean-release.sha256` sind dort **byte-gleich**; nur die README ist für Leser von außen geschrieben. Wer hier etwas am Beweis ändert, spiegelt danach mit `bash formal/konflikt-lesarten/spiegeln.sh <pfad-zur-kopie>`; das Skript kopiert die fünf Dateien und zeigt die SHA-256, die in beiden Repos gleich sein müssen.
 
 ## Das Modell
 

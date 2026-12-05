@@ -1,17 +1,15 @@
 # ══════════════════════════════════════════════════════════════════════════════
-#  ⚠️  DIESER WORKFLOW LÄUFT HEUTE NICHT.
+#  Freigabe-Tore — läuft bei jedem Pull Request und jedem Push auf master.
 #
-#  GitHub Actions ist für dieses Konto gesperrt — die letzten Läufe stammen vom
-#  2026-05-22 und sind beide fehlgeschlagen; seither startet nichts mehr.
+#  Das wirksame Tor sitzt weiter im Docker-Build (`Dockerfile`, Schicht
+#  `npm run gate`): ohne grünen Lauf entsteht kein Image, ohne Image kein
+#  Deploy — auch dann, wenn GitHub ausfällt. Dieser Workflow zieht die Prüfung
+#  nur nach vorn, damit ein roter Lauf schon im Pull Request auffällt.
 #
-#  **Verlass dich nicht auf diese Datei.** Das wirksame Tor sitzt im
-#  Docker-Build (`Dockerfile`, Schicht `npm run gate`): ohne grünen Lauf
-#  entsteht kein Image, und ohne Image gibt es kein Deploy. Das gilt heute und
-#  unabhängig von GitHub.
-#
-#  Diese Datei liegt hier für den Tag, an dem das Konto wieder frei ist. Sie
-#  ERSETZT das Build-Tor nicht — sie zieht es nur nach vorn, damit ein roter
-#  Lauf schon im Pull Request auffällt statt erst beim Deploy.
+#  Zweiter Job `secrets`: Den Push-Schutz für Geheimnisse gibt GitHub nur
+#  öffentlichen Repos kostenlos; dieses Repo ist privat. gitleaks prüft deshalb
+#  hier die ganze Historie; geprüfte Fehlalarme stehen mit Fingerabdruck in
+#  `.gitleaksignore`.
 #
 #  Was die Tore prüfen: docs/evals/reqtrace-release-gates.md
 # ══════════════════════════════════════════════════════════════════════════════
@@ -54,3 +52,31 @@ jobs:
       # die Qualitaet, wird es rot und sagt, was zu tun ist. THE-696 / THE-663.
       - name: Navigationsgraph gegen die Baseline
         run: npm run nav:check
+
+  # Ersatz für den Push-Schutz, den GitHub nur öffentlichen Repos kostenlos gibt.
+  # Prüft die GANZE Historie (~4 s), nicht nur den Diff: ein Geheimnis in einem
+  # alten Commit ist genauso abrufbar wie eins im neuesten. Achtung: Dieses Tor
+  # meldet, es verhindert nichts — was hier rot wird, liegt schon auf GitHub.
+  # Dann zuerst das Geheimnis drehen, danach die Historie bereinigen.
+  secrets:
+    name: Geheimnisse (gitleaks, ganze Historie)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    env:
+      GITLEAKS_VERSION: '8.30.1'
+      GITLEAKS_SHA256: '551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: gitleaks holen (Release-Archiv, Prüfsumme fest)
+        run: |
+          curl -sSfL -o gl.tgz "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  gl.tgz" | sha256sum -c -
+          tar -xzf gl.tgz gitleaks && rm gl.tgz
+
+      - name: Historie prüfen
+        run: ./gitleaks git --no-banner --redact --exit-code 1 .
