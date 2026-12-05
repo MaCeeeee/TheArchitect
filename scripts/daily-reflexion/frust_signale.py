@@ -63,6 +63,9 @@ BETONUNG_CAPS = re.compile(
 SATZZEICHEN = re.compile(r"!{2,}|\?{2,}|\?!|!\?")
 EMOJI = re.compile(r"[😤😡😠🙄😩😫🤦😑😒💢😞😕🤬]|:-?\(|>:\(")
 
+# Von Claude Code eingefuegte Zusammenfassung nach einer Kontext-Komprimierung -- nicht von mir.
+KOMPRIMIERUNG = re.compile(r"^\s*This session is being continued from a previous conversation")
+
 SYSTEM_BLOCK = re.compile(r"<system-reminder>.*?</system-reminder>", re.DOTALL)
 PFAD_ERWAEHNUNG = re.compile(r'@"[^"]+"|@\S+')
 
@@ -84,6 +87,7 @@ class Signal:
     projekt: str
     quelle: str
     arten: list[str]
+    ausloeser: list[str]
     zitat: str
     danach: str | None = None
     signale_in_naechsten_3: int = 0
@@ -127,7 +131,7 @@ def teile_lesen(inhalt, zeit: datetime, sitzung: str, projekt: str, *, mensch: b
         if text.startswith(UNTERBRECHUNG):
             out.append(Nachricht(zeit, "(Antwort abgebrochen)", sitzung, projekt, "unterbrechung", quelle))
             continue
-        if not mensch or text.lstrip().startswith(("<command-", "<local-command", "Caveat:")):
+        if not mensch or KOMPRIMIERUNG.match(text) or text.lstrip().startswith(("<command-", "<local-command", "Caveat:")):
             continue
         text = bereinigen(text)
         if text:
@@ -215,7 +219,7 @@ def eigene_nachrichten(datei: Path, start: datetime, ende: datetime) -> list[Nac
                 d = json.loads(zeile)
             except json.JSONDecodeError:
                 continue
-            if d.get("type") != "user" or d.get("isMeta") or d.get("isSidechain"):
+            if d.get("type") != "user" or d.get("isMeta") or d.get("isSidechain") or d.get("isCompactSummary"):
                 continue
             ts = d.get("timestamp")
             if not ts:
@@ -229,27 +233,28 @@ def eigene_nachrichten(datei: Path, start: datetime, ende: datetime) -> list[Nac
     return out
 
 
-def regeln_fuer(n: Nachricht, vorher: list[Nachricht]) -> list[str]:
+def regeln_fuer(n: Nachricht, vorher: list[Nachricht]) -> list[tuple[str, str]]:
+    """Liefert (Signalart, ausloesende Stelle) -- die Stelle ist der Beleg im Daily."""
     if n.art == "unterbrechung":
-        return ["Abbruch"]
+        return [("Abbruch", "")]
     if n.art == "ablehnung":
-        return ["Ablehnung"]
+        return [("Ablehnung", "")]
     t = n.text
-    treffer: list[str] = []
-    if KORREKTUR_ANFANG.search(t):
-        treffer.append("Korrektur")
-    if VORWURF.search(t):
-        treffer.append("Wiederholung/Vorwurf")
-    if BETONUNG_CAPS.search(t):
-        treffer.append("Betonung")
-    if SATZZEICHEN.search(t):
-        treffer.append("Satzzeichen")
-    if EMOJI.search(t):
-        treffer.append("Emoji")
+    treffer: list[tuple[str, str]] = []
+    for art, muster in (
+        ("Korrektur", KORREKTUR_ANFANG),
+        ("Wiederholung/Vorwurf", VORWURF),
+        ("Betonung", BETONUNG_CAPS),
+        ("Satzzeichen", SATZZEICHEN),
+        ("Emoji", EMOJI),
+    ):
+        m = muster.search(t)
+        if m:
+            treffer.append((art, m.group(0).strip()))
     if len(t) > 25:
         for alt in vorher[-6:]:
             if alt.art == "text" and difflib.SequenceMatcher(None, alt.text.lower(), t.lower()).ratio() >= 0.8:
-                treffer.append("Bitte wiederholt")
+                treffer.append(("Bitte wiederholt", "wie " + alt.zeit.astimezone(TZ).strftime("%H:%M")))
                 break
     return treffer
 
@@ -266,8 +271,9 @@ def auswerten(nachrichten: list[Nachricht], titel: dict[str, str] | None = None)
         for i, (n, r) in enumerate(zip(liste, regeln)):
             if not r:
                 continue
+            arten = [a for a, _ in r]
             # "Betonung" oder "Satzzeichen" allein sind zu schwach -- nur zusammen mit etwas anderem.
-            if set(r) <= {"Betonung", "Satzzeichen"} and len(r) < 2:
+            if set(arten) <= {"Betonung", "Satzzeichen"} and len(arten) < 2:
                 continue
             folgende = [m for m in liste[i + 1:] if m.art == "text"]
             naechste = folgende[0] if folgende else None
@@ -277,10 +283,15 @@ def auswerten(nachrichten: list[Nachricht], titel: dict[str, str] | None = None)
                     sitzung=f"{kuerzen(titel[sitzung])} ({kurz_id(sitzung)})" if titel.get(sitzung) else kurz_id(sitzung),
                     projekt=n.projekt,
                     quelle=n.quelle,
-                    arten=r,
+                    arten=arten,
+                    ausloeser=[f"{a}: {b}" if b else a for a, b in r],
                     zitat=zitat(n.text),
                     danach=zitat(naechste.text, 25) if naechste else None,
-                    signale_in_naechsten_3=sum(1 for rr in regeln[i + 1:i + 4] if rr),
+                    # Wirkung: Signale in meinen naechsten 3 Nachrichten, aber nur innerhalb von 30 Minuten.
+                    signale_in_naechsten_3=sum(
+                        1 for m, rr in zip(liste[i + 1:i + 4], regeln[i + 1:i + 4])
+                        if rr and (m.zeit - n.zeit).total_seconds() <= 1800
+                    ),
                     sitzung_weitergefuehrt=naechste is not None,
                 )
             )
@@ -290,7 +301,7 @@ def auswerten(nachrichten: list[Nachricht], titel: dict[str, str] | None = None)
 def als_markdown(signale: list[Signal], grundlage: str, luecken: list[str]) -> str:
     kopf = (
         f"_Grundlage: {grundlage}._" + (f" _Lücken: {' '.join(luecken)}_" if luecken else "") + "\n\n"
-        "| Zeit | Sitzung | Signal | Zitat | Meine nächste Nachricht | Danach |\n"
+        "| Zeit | Sitzung | Signal: ausgelöst durch | Zitat | Meine nächste Nachricht | Danach |\n"
         "|---|---|---|---|---|---|\n"
     )
     if not signale:
@@ -304,7 +315,7 @@ def als_markdown(signale: list[Signal], grundlage: str, luecken: list[str]) -> s
         else:
             danach = "ruhig"
         zeilen.append(
-            f"| {s.zeit} | {s.sitzung}{' ☁︎' if s.quelle == 'cloud' else ''} | {', '.join(s.arten)} | „{s.zitat}“ | "
+            f"| {s.zeit} | {s.sitzung}{' ☁︎' if s.quelle == 'cloud' else ''} | {'; '.join(s.ausloeser)} | „{s.zitat}“ | "
             f"{('„' + s.danach + '“') if s.danach else '–'} | {danach} |"
         )
     return kopf + "\n".join(zeilen) + "\n"
