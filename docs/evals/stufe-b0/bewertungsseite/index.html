@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pflichtkonflikte beurteilen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ruhiges Prüfpult, sachlich wie ein Gutachterbogen
+   IDEA: zwei Gesetzesabsätze nebeneinander wie Synopse auf dem Lesepult
+   PICTURE: die Synopse selbst, darunter die Urteilsleiste
+   COLOUR and TYPE: Zeitungsgrafik-Karte — rosa Grund, Tinte, Petrol, Bordeaux; Libre Franklin
+   LAYOUT: Titel + Fortschritt, Paar-Chips, Synopse A|B, Urteil, Legende */
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--paper:light-dark(#fffaf8,#261d19);--ink:light-dark(#1a1817,#f3e9e4);--mut:light-dark(#5b524e,#b9aba4);--line:light-dark(#e9c9bf,#4a3a33);--teal:light-dark(#0d7680,#4fb3bb);--claret:light-dark(#990f3d,#e46b93)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3vw,40px) max(4vw,16px);max-width:1320px;margin:0 auto}
+h1{font-weight:800;font-size:clamp(28px,4vw,44px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--mut);margin:0 0 14px;max-width:70ch}
+.prog{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.bar{flex:1 1 220px;height:10px;background:var(--line);border-radius:5px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--teal);width:0;transition:width .3s}
+.store{font-size:13px;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 0}
+.chips button{font:600 13px/1 inherit;padding:9px 0;width:48px;min-height:36px;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:6px;cursor:pointer}
+.chips button.done{background:var(--teal);border-color:var(--teal);color:#fff}
+.chips button.k{background:var(--claret);border-color:var(--claret);color:#fff}
+.chips button.cur{outline:3px solid var(--ink);outline-offset:1px}
+.syn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:18px}
+.side{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.side h2{font-size:17px;margin:0 0 2px;font-weight:800}
+.side .id{font-size:13px;color:var(--mut);margin-bottom:10px}
+.side p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px}
+.more{margin-top:10px;font:600 14px inherit;color:var(--teal);background:none;border:0;padding:8px 0;cursor:pointer;min-height:44px}
+.judge{margin-top:16px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.codes{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.codes button{display:flex;gap:10px;align-items:baseline;text-align:left;font:15px/1.3 inherit;padding:10px 12px;min-height:48px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;cursor:pointer}
+.codes button b{font-weight:800;min-width:2.1em}
+.codes button kbd{margin-left:auto;font:12px/1 inherit;color:var(--mut);border:1px solid var(--line);border-radius:4px;padding:3px 5px}
+.codes button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.codes button.on kbd{color:var(--bg);border-color:var(--bg)}
+.fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:12px}
+label{font-size:13px;color:var(--mut);display:block}
+input[type=text]{width:100%;font:16px inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.nav{display:flex;gap:10px;justify-content:space-between;align-items:center;margin-top:14px;flex-wrap:wrap}
+.nav button,.tools button{font:600 15px inherit;padding:10px 18px;min-height:44px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+.nav button.sec,.tools button{background:transparent;color:var(--ink)}
+.msg{font-size:14px;color:var(--mut)}
+details{margin-top:18px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 18px}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+table{border-collapse:collapse;width:100%;font-size:15px}td{border-top:1px solid var(--line);padding:8px 10px 8px 0;vertical-align:top}td:first-child{font-weight:800;white-space:nowrap}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+textarea{width:100%;min-height:120px;font:13px/1.4 ui-monospace,monospace;margin-top:10px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px}
+.foot{font-size:13px;color:var(--mut);margin-top:14px}
+@media(min-width:761px){.side p{max-height:46vh;overflow:auto;padding-right:6px}}
+@media(max-width:760px){.syn,.fields{grid-template-columns:minmax(0,1fr)}.chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px}.chips button{flex:none}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div class="band">
+  <h1>Kollidieren diese Pflichten?</h1>
+  <p class="sub">Stufe B0: 62 Absatzpaare aus verschiedenen Rechtsakten. Je Paar ein Urteil: Muss dasselbe Unternehmen in derselben Lage am selben Objekt Unvereinbares tun?</p>
+  <div class="prog"><div class="bar"><i id="bar"></i></div><strong id="count">0 von 62</strong><span class="store" id="store">Speicher wird verbunden …</span></div>
+  <div class="chips" id="chips" aria-label="Paare"></div>
+
+  <div class="syn">
+    <section class="side"><h2>A</h2><div class="id" id="ida"></div><p id="ta">Lade die Paare …</p><button class="more" id="ma" hidden></button></section>
+    <section class="side"><h2>B</h2><div class="id" id="idb"></div><p id="tb"></p><button class="more" id="mb" hidden></button></section>
+  </div>
+
+  <section class="judge" aria-label="Urteil">
+    <div class="codes" id="codes"></div>
+    <div class="fields">
+      <div><label for="mk">Merkmale, die es entscheiden (freiwillig)</label><input type="text" id="mk" autocomplete="off" placeholder="z. B. Hochrisiko-KI, Löschantrag liegt vor"></div>
+      <div><label for="nz">Notiz</label><input type="text" id="nz" autocomplete="off"></div>
+    </div>
+    <div class="nav"><button class="sec" id="prev">← Zurück</button><span class="msg" id="msg"></span><button id="next">Weiter →</button></div>
+  </section>
+
+  <details>
+    <summary>Was die Kategorien bedeuten</summary>
+    <table id="legend"></table>
+    <p class="foot">Lange Absätze sind zuerst gekürzt; „ganzen Absatz zeigen" öffnet den vollständigen Text. Einige Schlussartikel enthalten mitgeschnittene Fußnoten.</p>
+  </details>
+
+  <details>
+    <summary>Antworten exportieren</summary>
+    <div class="tools"><button id="copy">Als CSV kopieren</button><span class="msg" id="cmsg"></span></div>
+    <textarea id="csv" readonly aria-label="CSV"></textarea>
+  </details>
+  <p class="foot">Antworten werden in der Datenbank dieser Seite gespeichert; nur du als Eigentümer kannst sie lesen und schreiben. Den versiegelten Maschinen-Schlüssel bitte erst nach der letzten Antwort öffnen.</p>
+</div>
+<script>
+{
+const CODES=[
+ ["K1","Echter Konflikt","Derselbe Adressat muss in derselben Lage am selben Objekt Unvereinbares tun, und kein Text löst das auf."],
+ ["K2","Konflikt, im Text aufgelöst","Eine der Normen tritt ausdrücklich zurück („sofern … nichts anderes bestimmt“, „unbeschadet“, Ausnahme mit Verweis)."],
+ ["Na","Bedingungen schließen sich aus","Beide Lagen können nicht zugleich eintreten."],
+ ["No","Verschiedene Objekte","Z. B. Protokolle ≠ Kundendaten, obwohl dasselbe Stichwort vorkommt."],
+ ["Nd","Verschiedene Adressaten","Die Verpflichteten sind nie dieselbe Stelle."],
+ ["Np","Keine Pflicht","Mindestens ein Absatz enthält keine Pflicht des Unternehmens (Definition, Befugnis einer Behörde, Verfahrensregel …)."],
+ ["Nh","Handlungen vereinbar","Die Handlungen sind gar nicht unvereinbar; das Stichwort täuscht."],
+ ["Ns","Sonstiges","Kein Konflikt aus anderem Grund — bitte in der Notiz sagen, welcher."],
+ ["U","Unklar","Ich kann es nicht entscheiden."]];
+const LIMIT=1400, KEY="b0-antworten";
+const $=id=>document.getElementById(id);
+let pairs=[],ans={},cur=0,db=null,open={a:false,b:false};
+try{ans=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){ans={}}
+
+const NAMES={dsgvo:"DSGVO","ki-vo":"KI-VO",nis2:"NIS2",dora:"DORA",cra:"CRA","data-act":"Data Act",eidas:"eIDAS",lksg:"LkSG",psd2:"PSD2",mdr:"MDR",eprivacy:"ePrivacy"};
+function label(id){const [f,a,b]=id.split(":");const n=NAMES[f]||f.toUpperCase();const art="Art. "+a.replace("art-","");const abs=b==="abs-0"?"":" Abs. "+b.replace("abs-","");return n+" "+art+abs}
+
+$("legend").innerHTML=CODES.map(c=>`<tr><td>${c[0]}</td><td><strong>${c[1]}.</strong> ${c[2]}</td></tr>`).join("");
+$("codes").innerHTML=CODES.map((c,i)=>`<button type="button" data-c="${c[0]}" title="${c[2]}"><b>${c[0]}</b><span>${c[1]}</span><kbd>${i+1}</kbd></button>`).join("");
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify(ans))}catch(e){}}
+function done(){return pairs.filter(p=>ans[p.nr]&&ans[p.nr].urteil).length}
+function renderChips(){
+  $("chips").innerHTML=pairs.map((p,i)=>{const a=ans[p.nr];const cls=[a&&a.urteil?(a.urteil[0]==="K"?"k":"done"):"",i===cur?"cur":""].join(" ");return `<button type="button" class="${cls}" data-i="${i}" aria-label="${p.nr}${a&&a.urteil?", "+a.urteil:""}">${p.nr.slice(1)}</button>`}).join("");
+  const d=done();$("count").textContent=d+" von "+pairs.length;$("bar").style.width=(pairs.length?100*d/pairs.length:0)+"%";
+  csv();
+}
+function setText(side,text){
+  const full=open[side]||text.length<=LIMIT;
+  $("t"+side).textContent=full?text:text.slice(0,LIMIT).replace(/\s\S*$/,"")+" …";
+  const m=$("m"+side);m.hidden=text.length<=LIMIT;m.textContent=open[side]?"kürzen":"ganzen Absatz zeigen ("+Math.round(text.length/100)/10+" Tsd. Zeichen)";
+}
+function render(){
+  const p=pairs[cur];if(!p)return;
+  $("ida").textContent=p.nr+" · "+label(p.a);$("idb").textContent=label(p.b);
+  setText("a",p.ta);setText("b",p.tb);
+  const a=ans[p.nr]||{};
+  for(const b of $("codes").children)b.classList.toggle("on",b.dataset.c===a.urteil);
+  $("mk").value=a.merkmale||"";$("nz").value=a.notiz||"";
+  $("prev").disabled=cur===0;$("next").textContent=cur===pairs.length-1?"Fertig":"Weiter →";
+  $("msg").textContent=a.urteil?"Gespeichert: "+a.urteil:"";
+  renderChips();
+}
+let pending=Promise.resolve();
+function persist(nr){
+  save();
+  const body={...ans[nr]};
+  if(!db)return;
+  pending=pending.then(()=>db.doc("antworten/"+nr).set(body)).then(()=>{$("store").textContent="In der Seiten-Datenbank gespeichert"}).catch(e=>{$("store").textContent="Nur lokal gespeichert ("+(e&&e.code||"Fehler")+") — bitte am Ende als CSV kopieren"});
+}
+function setField(k,v){const p=pairs[cur];if(!p)return;ans[p.nr]={...(ans[p.nr]||{}),[k]:v,at:new Date().toLocaleString("de-DE")};persist(p.nr)}
+function go(i){if(i<0||i>=pairs.length)return;cur=i;open={a:false,b:false};render();window.scrollTo({top:0,behavior:"auto"})}
+
+$("codes").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;setField("urteil",b.dataset.c);render()});
+$("chips").addEventListener("click",e=>{const b=e.target.closest("button");if(b)go(+b.dataset.i)});
+$("prev").onclick=()=>go(cur-1);
+$("next").onclick=()=>{if(cur<pairs.length-1)go(cur+1);else{const open1=pairs.findIndex(p=>!(ans[p.nr]&&ans[p.nr].urteil));if(open1>=0)go(open1);else $("msg").textContent="Alle Paare beurteilt — danke."}};
+$("ma").onclick=()=>{open.a=!open.a;setText("a",pairs[cur].ta)};
+$("mb").onclick=()=>{open.b=!open.b;setText("b",pairs[cur].tb)};
+let t1,t2;
+$("mk").addEventListener("input",e=>{clearTimeout(t1);const v=e.target.value;t1=setTimeout(()=>setField("merkmale",v),700)});
+$("nz").addEventListener("input",e=>{clearTimeout(t2);const v=e.target.value;t2=setTimeout(()=>setField("notiz",v),700)});
+document.addEventListener("keydown",e=>{
+  if(e.target.closest("input,textarea")||e.metaKey||e.ctrlKey||e.altKey)return;
+  const n=+e.key;if(n>=1&&n<=CODES.length){setField("urteil",CODES[n-1][0]);render();return}
+  if(e.key==="ArrowRight")go(cur+1);if(e.key==="ArrowLeft")go(cur-1);
+});
+function csv(){
+  const q=s=>'"'+String(s||"").replace(/"/g,'""')+'"';
+  $("csv").value="nr,urteil,merkmale,notiz\n"+pairs.map(p=>{const a=ans[p.nr]||{};return [p.nr,a.urteil||"",q(a.merkmale),q(a.notiz)].join(",")}).join("\n");
+}
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText($("csv").value);$("cmsg").textContent="Kopiert."}catch(e){$("csv").select();$("cmsg").textContent="Bitte manuell kopieren (Text ist markiert)."}};
+
+fetch("pairs.json").then(r=>r.json()).then(d=>{pairs=d;const first=pairs.findIndex(p=>!(ans[p.nr]&&ans[p.nr].urteil));cur=first<0?0:first;render()}).catch(()=>{$("ta").textContent="Die Paare konnten nicht geladen werden."});
+
+const timer=setTimeout(()=>{if(!db)$("store").textContent="Datenbank nicht erreichbar — Antworten bleiben lokal; am Ende als CSV kopieren"},10000);
+(async()=>{
+  try{
+    const c=window.claude&&await window.claude.use("db");
+    if(!c){clearTimeout(timer);$("store").textContent="Ohne Datenbank — Antworten bleiben lokal; am Ende als CSV kopieren";return}
+    db=c;
+    const snap=await db.collection("antworten").get();
+    clearTimeout(timer);
+    for(const d of snap.docs){const v=d.data()||{};if(typeof v.urteil==="string")ans[d.id]={urteil:v.urteil,merkmale:String(v.merkmale||""),notiz:String(v.notiz||""),at:String(v.at||"")}}
+    // lokale Antworten, die noch nicht in der Datenbank sind, nachtragen
+    const have=new Set(snap.docs.map(d=>d.id));
+    for(const nr of Object.keys(ans))if(!have.has(nr)&&ans[nr].urteil)persist(nr);
+    save();$("store").textContent="In der Seiten-Datenbank gespeichert";
+    if(pairs.length)render();
+  }catch(e){clearTimeout(timer);$("store").textContent="Datenbank-Fehler — Antworten bleiben lokal; am Ende als CSV kopieren"}
+})();
+}
+</script>
+</body>
+</html>

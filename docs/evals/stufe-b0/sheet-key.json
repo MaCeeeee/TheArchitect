@@ -1,0 +1,626 @@
+[
+ {
+  "pair_id": "AUFBEWAHRENxLOESCHEN|ki-vo:art-59:abs-1|dsgvo:art-4:abs-0",
+  "stratum": "AUFBEWAHRENxLOESCHEN",
+  "a": "ki-vo:art-59:abs-1",
+  "b": "dsgvo:art-4:abs-0",
+  "shared_objects": [
+   "PERS"
+  ],
+  "nr": "P01"
+ },
+ {
+  "pair_id": "OFFENLEGENxVERTRAULICH|data-act:art-32:abs-2|nis2:art-46:abs-0",
+  "stratum": "OFFENLEGENxVERTRAULICH",
+  "a": "data-act:art-32:abs-2",
+  "b": "nis2:art-46:abs-0",
+  "shared_objects": [
+   "PERS"
+  ],
+  "nr": "P02"
+ },
+ {
+  "pair_id": "AUFBEWAHRENxLOESCHEN|ki-vo:art-59:abs-1|dsgvo:art-15:abs-1",
+  "stratum": "AUFBEWAHRENxLOESCHEN",
+  "a": "ki-vo:art-59:abs-1",
+  "b": "dsgvo:art-15:abs-1",
+  "shared_objects": [
+   "PERS"
+  ],
+  "nr": "P03"
+ },
+ {
+  "pair_id": "OFFENLEGENxVERTRAULICH|dsgvo:art-47:abs-2|data-act:art-2:abs-0",
+  "stratum": "OFFENLEGENxVERTRAULICH",
+  "a": "dsgvo:art-47:abs-2",
+  "b": "data-act:art-2:abs-0",
+  "shared_objects": [
+   "PERS"
+  ],
+  "nr": "P04"
+ },
+ {
+  "pair_id": "AUFBEWAHRENxLOESCHEN|dsgvo:art-11:abs-1|ki-vo:art-59:abs-1",
+  "stratum": "AUFBEWAHRENxLOESCHEN",
+  "a": "dsgvo:art-11:abs-1",
+  "b": "ki-vo:art-59:abs-1",
+  "shared_objects": [
+   "PERS"
+  ],
+  "nr": "P05"
+ },
+ {
+  "pair_id": "AUFBEWAHRENxLOESCHEN|dora:art-56:abs-2|ki-vo:art-26:abs-10",
+  "stratum": "AUFBEWAHRENxLOESCHEN",
+  "a": "dora:art-56:abs-2",
+  "b": "ki-vo:art-26:abs-10",
+  "shared_objects": [
+   "PERS"
+  ],
+  "nr": "P06"
+ },
+ {
+  "pair_id": "OFFENLEGENxVERTRAULICH|dsgvo:art-20:abs-2|ki-vo:art-100:abs-5",
+  "stratum": "OFFENLEGENxVERTRAULICH",
+  "a": "dsgvo:art-20:abs-2",
+  "b": "ki-vo:art-100:abs-5",
+  "shared_objects": [
+   "PERS"
+  ],
+  "nr": "P07"
+ },
+ {
+  "pair_id": "AUFBEWAHRENxLOESCHEN|data-act:art-4:abs-5|ki-vo:art-59:abs-1",
+  "stratum": "AUFBEWAHRENxLOESCHEN",
+  "a": "data-act:art-4:abs-5",
+  "b": "ki-vo:art-59:abs-1",
+  "shared_objects": [
+   "LOG"
+  ],
+  "nr": "P08"
+ },
+ {
+  "pair_id": "OFFENLEGENxVERTRAULICH|ki-vo:art-57:abs-16|nis2:art-23:abs-6",
+  "stratum": "OFFENLEGENxVERTRAULICH",
+  "a": "ki-vo:art-57:abs-16",
+  "b": "nis2:art-23:abs-6",
+  "shared_objects": [
+   "VORF"
+  ],
+  "nr": "P09"
+ },
+ {
+  "pair_id": "OFFENLEGENxVERTRAULICH|nis2:art-46:abs-0|data-act:art-32:abs-3",
+  "stratum": "OFFENLEGENxVERTRAULICH",
+  "a": "nis2:art-46:abs-0",
+  "b": "data-act:art-32:abs-3",
+  "shared_objects": [
+   "PERS"
+  ],
+  "nr": "P10"
+ },
+ {
+  "pair_id": "OFFENLEGENxVERTRAULICH|dsgvo:art-46:abs-1|dora:art-64:abs-0",
+  "stratum": "OFFENLEGENxVERTRAULICH",
+  "a": "dsgvo:art-46:abs-1",
+  "b": "dora:art-64:abs-0",
+  "shared_objects": [
+   "PERS"
+  ],
+  "nr": "P11"
+ },
+ {
+  "pair_id": "OFFENLEGENxVERTRAULICH|dsgvo:art-57:abs-1|dora:art-64:abs-0",
+  "stratum": "OFFENLEGENxVERTRAULICH",
+  "a": "dsgvo:art-57:abs-1",
+  "b": "dora:art-64:abs-0",
+  "shared_objects": [
+   "PERS"
+  ],
+  "nr": "P12"
+ },
+ {
+  "pair_id": "OFFENLEGENxVERTRAULICH|dsgvo:art-86:abs-0|dora:art-28:abs-7",
+  "stratum": "OFFENLEGENxVERTRAULICH",
+  "a": "dsgvo:art-86:abs-0",
+  "b": "dora:art-28:abs-7",
+  "shared_objects": [
+   "PERS"
+  ],
+  "nr": "P13"
+ },
+ {
+  "pair_id": "AUFBEWAHRENxLOESCHEN|data-act:art-4:abs-5|ki-vo:art-10:abs-5",
+  "stratum": "AUFBEWAHRENxLOESCHEN",
+  "a": "data-act:art-4:abs-5",
+  "b": "ki-vo:art-10:abs-5",
+  "shared_objects": [
+   "LOG"
+  ],
+  "nr": "P14"
+ },
+ {
+  "pair_id": "KONTROLLE|dsgvo:art-32:abs-1|nis2:art-21:abs-1",
+  "stratum": "KONTROLLE",
+  "a": "dsgvo:art-32:abs-1",
+  "b": "nis2:art-21:abs-1",
+  "control": "negativ",
+  "present_in_units": true,
+  "is_candidate": false,
+  "nr": "P15"
+ },
+ {
+  "pair_id": "AUFBEWAHRENxLOESCHEN|ki-vo:art-26:abs-6|dsgvo:art-15:abs-1",
+  "stratum": "AUFBEWAHRENxLOESCHEN",
+  "a": "ki-vo:art-26:abs-6",
+  "b": "dsgvo:art-15:abs-1",
+  "shared_objects": [
+   "PERS"
+  ],
+  "nr": "P16"
+ },
+ {
+  "pair_id": "OFFENLEGENxVERTRAULICH|dsgvo:art-47:abs-2|data-act:art-4:abs-8",
+  "stratum": "OFFENLEGENxVERTRAULICH",
+  "a": "dsgvo:art-47:abs-2",
+  "b": "data-act:art-4:abs-8",
+  "shared_objects": [
+   "DOK"
+  ],
+  "nr": "P17"
+ },
+ {
+  "pair_id": "OFFENLEGENxVERTRAULICH|dsgvo:art-14:abs-3|ki-vo:art-2:abs-7",
+  "stratum": "OFFENLEGENxVERTRAULICH",
+  "a": "dsgvo:art-14:abs-3",
+  "b": "ki-vo:art-2:abs-7",
+  "shared_objects": [
+   "PERS"
+  ],
+  "nr": "P18"
+ },
+ {
+  "pair_id": "OFFENLEGENxVERTRAULICH|dsgvo:art-47:abs-2|ki-vo:art-78:abs-3",
+  "stratum": "OFFENLEGENxVERTRAULICH",
+  "a": "dsgvo:art-47:abs-2",
+  "b": "ki-vo:art-78:abs-3",
+  "shared_objects": [
+   "DOK"
+  ],
+  "nr": "P19"
+ },
+ {
+  "pair_id": "AUFBEWAHRENxLOESCHEN|data-act:art-36:abs-1|ki-vo:art-59:abs-1",
+  "stratum": "AUFBEWAHRENxLOESCHEN",
+  "a": "data-act:art-36:abs-1",
+  "b": "ki-vo:art-59:abs-1",
+  "shared_objects": [
+   "LOG"
+  ],
+  "nr": "P20"
+ },
+ {
+  "pair_id": "AUFBEWAHRENxLOESCHEN|ki-vo:art-26:abs-6|dsgvo:art-28:abs-3",
+  "stratum": "AUFBEWAHRENxLOESCHEN",
+  "a": "ki-vo:art-26:abs-6",
+  "b": "dsgvo:art-28:abs-3",
+  "shared_objects": [
+   "DOK",
+   "PERS"
+  ],
+  "nr": "P21"
+ },
+ {
+  "pair_id": "OFFENLEGENxVERTRAULICH|mdr:art-32:abs-1|data-act:art-5:abs-11",
+  "stratum": "OFFENLEGENxVERTRAULICH",
+  "a": "mdr:art-32:abs-1",
+  "b": "data-act:art-5:abs-11",
+  "shared_objects": [
+   "DOK"
+  ],
+  "nr": "P22"
+ },
+ {
+  "pair_id": "OFFENLEGENxVERTRAULICH|dsgvo:art-49:abs-5|data-act:art-37:abs-16",
+  "stratum": "OFFENLEGENxVERTRAULICH",
+  "a": "dsgvo:art-49:abs-5",
+  "b": "data-act:art-37:abs-16",
+  "shared_objects": [
+   "PERS"
+  ],
+  "nr": "P23"
+ },
+ {
+  "pair_id": "AUFBEWAHRENxLOESCHEN|dsgvo:art-11:abs-1|ki-vo:art-10:abs-5",
+  "stratum": "AUFBEWAHRENxLOESCHEN",
+  "a": "dsgvo:art-11:abs-1",
+  "b": "ki-vo:art-10:abs-5",
+  "shared_objects": [
+   "PERS"
+  ],
+  "nr": "P24"
+ },
+ {
+  "pair_id": "OFFENLEGENxVERTRAULICH|eidas:art-24:abs-2|dora:art-64:abs-0",
+  "stratum": "OFFENLEGENxVERTRAULICH",
+  "a": "eidas:art-24:abs-2",
+  "b": "dora:art-64:abs-0",
+  "shared_objects": [
+   "PERS"
+  ],
+  "nr": "P25"
+ },
+ {
+  "pair_id": "AUFBEWAHRENxLOESCHEN|dora:art-56:abs-2|dsgvo:art-30:abs-0",
+  "stratum": "AUFBEWAHRENxLOESCHEN",
+  "a": "dora:art-56:abs-2",
+  "b": "dsgvo:art-30:abs-0",
+  "shared_objects": [
+   "PERS"
+  ],
+  "nr": "P26"
+ },
+ {
+  "pair_id": "OFFENLEGENxVERTRAULICH|ki-vo:art-59:abs-1|dora:art-64:abs-0",
+  "stratum": "OFFENLEGENxVERTRAULICH",
+  "a": "ki-vo:art-59:abs-1",
+  "b": "dora:art-64:abs-0",
+  "shared_objects": [
+   "PERS"
+  ],
+  "nr": "P27"
+ },
+ {
+  "pair_id": "AUFBEWAHRENxLOESCHEN|ki-vo:art-26:abs-6|dsgvo:art-30:abs-0",
+  "stratum": "AUFBEWAHRENxLOESCHEN",
+  "a": "ki-vo:art-26:abs-6",
+  "b": "dsgvo:art-30:abs-0",
+  "shared_objects": [
+   "DOK",
+   "PERS"
+  ],
+  "nr": "P28"
+ },
+ {
+  "pair_id": "OFFENLEGENxVERTRAULICH|dsgvo:art-57:abs-1|data-act:art-4:abs-8",
+  "stratum": "OFFENLEGENxVERTRAULICH",
+  "a": "dsgvo:art-57:abs-1",
+  "b": "data-act:art-4:abs-8",
+  "shared_objects": [
+   "DOK"
+  ],
+  "nr": "P29"
+ },
+ {
+  "pair_id": "AUFBEWAHRENxLOESCHEN|ki-vo:art-59:abs-1|dsgvo:art-58:abs-2",
+  "stratum": "AUFBEWAHRENxLOESCHEN",
+  "a": "ki-vo:art-59:abs-1",
+  "b": "dsgvo:art-58:abs-2",
+  "shared_objects": [
+   "PERS"
+  ],
+  "nr": "P30"
+ },
+ {
+  "pair_id": "AUFBEWAHRENxLOESCHEN|ki-vo:art-26:abs-6|dsgvo:art-17:abs-2",
+  "stratum": "AUFBEWAHRENxLOESCHEN",
+  "a": "ki-vo:art-26:abs-6",
+  "b": "dsgvo:art-17:abs-2",
+  "shared_objects": [
+   "PERS"
+  ],
+  "nr": "P31"
+ },
+ {
+  "pair_id": "OFFENLEGENxVERTRAULICH|dsgvo:art-70:abs-1|nis2:art-23:abs-6",
+  "stratum": "OFFENLEGENxVERTRAULICH",
+  "a": "dsgvo:art-70:abs-1",
+  "b": "nis2:art-23:abs-6",
+  "shared_objects": [
+   "VORF"
+  ],
+  "nr": "P32"
+ },
+ {
+  "pair_id": "OFFENLEGENxVERTRAULICH|dsgvo:art-86:abs-0|data-act:art-2:abs-0",
+  "stratum": "OFFENLEGENxVERTRAULICH",
+  "a": "dsgvo:art-86:abs-0",
+  "b": "data-act:art-2:abs-0",
+  "shared_objects": [
+   "PERS"
+  ],
+  "nr": "P33"
+ },
+ {
+  "pair_id": "OFFENLEGENxVERTRAULICH|data-act:art-11:abs-2|nis2:art-19:abs-6",
+  "stratum": "OFFENLEGENxVERTRAULICH",
+  "a": "data-act:art-11:abs-2",
+  "b": "nis2:art-19:abs-6",
+  "shared_objects": [
+   "GEH"
+  ],
+  "nr": "P34"
+ },
+ {
+  "pair_id": "OFFENLEGENxVERTRAULICH|dora:art-55:abs-1|ki-vo:art-53:abs-1",
+  "stratum": "OFFENLEGENxVERTRAULICH",
+  "a": "dora:art-55:abs-1",
+  "b": "ki-vo:art-53:abs-1",
+  "shared_objects": [
+   "GEH"
+  ],
+  "nr": "P35"
+ },
+ {
+  "pair_id": "OFFENLEGENxVERTRAULICH|ki-vo:art-10:abs-5|data-act:art-37:abs-16",
+  "stratum": "OFFENLEGENxVERTRAULICH",
+  "a": "ki-vo:art-10:abs-5",
+  "b": "data-act:art-37:abs-16",
+  "shared_objects": [
+   "PERS"
+  ],
+  "nr": "P36"
+ },
+ {
+  "pair_id": "AUFBEWAHRENxLOESCHEN|lksg:art-24:abs-1|dsgvo:art-70:abs-1",
+  "stratum": "AUFBEWAHRENxLOESCHEN",
+  "a": "lksg:art-24:abs-1",
+  "b": "dsgvo:art-70:abs-1",
+  "shared_objects": [
+   "DOK"
+  ],
+  "nr": "P37"
+ },
+ {
+  "pair_id": "AUFBEWAHRENxLOESCHEN|ki-vo:art-26:abs-6|dsgvo:art-14:abs-2",
+  "stratum": "AUFBEWAHRENxLOESCHEN",
+  "a": "ki-vo:art-26:abs-6",
+  "b": "dsgvo:art-14:abs-2",
+  "shared_objects": [
+   "PERS"
+  ],
+  "nr": "P38"
+ },
+ {
+  "pair_id": "AUFBEWAHRENxLOESCHEN|ki-vo:art-16:abs-0|dsgvo:art-70:abs-1",
+  "stratum": "AUFBEWAHRENxLOESCHEN",
+  "a": "ki-vo:art-16:abs-0",
+  "b": "dsgvo:art-70:abs-1",
+  "shared_objects": [
+   "DOK"
+  ],
+  "nr": "P39"
+ },
+ {
+  "pair_id": "AUFBEWAHRENxLOESCHEN|lksg:art-24:abs-1|dsgvo:art-30:abs-0",
+  "stratum": "AUFBEWAHRENxLOESCHEN",
+  "a": "lksg:art-24:abs-1",
+  "b": "dsgvo:art-30:abs-0",
+  "shared_objects": [
+   "DOK"
+  ],
+  "nr": "P40"
+ },
+ {
+  "pair_id": "AUFBEWAHRENxLOESCHEN|ki-vo:art-26:abs-6|dsgvo:art-17:abs-1",
+  "stratum": "AUFBEWAHRENxLOESCHEN",
+  "a": "ki-vo:art-26:abs-6",
+  "b": "dsgvo:art-17:abs-1",
+  "shared_objects": [
+   "PERS"
+  ],
+  "nr": "P41"
+ },
+ {
+  "pair_id": "OFFENLEGENxVERTRAULICH|dsgvo:art-44:abs-0|dora:art-64:abs-0",
+  "stratum": "OFFENLEGENxVERTRAULICH",
+  "a": "dsgvo:art-44:abs-0",
+  "b": "dora:art-64:abs-0",
+  "shared_objects": [
+   "PERS"
+  ],
+  "nr": "P42"
+ },
+ {
+  "pair_id": "OFFENLEGENxVERTRAULICH|dsgvo:art-45:abs-2|ki-vo:art-113:abs-0",
+  "stratum": "OFFENLEGENxVERTRAULICH",
+  "a": "dsgvo:art-45:abs-2",
+  "b": "ki-vo:art-113:abs-0",
+  "shared_objects": [
+   "PERS"
+  ],
+  "nr": "P43"
+ },
+ {
+  "pair_id": "AUFBEWAHRENxLOESCHEN|lksg:art-24:abs-1|dsgvo:art-28:abs-3",
+  "stratum": "AUFBEWAHRENxLOESCHEN",
+  "a": "lksg:art-24:abs-1",
+  "b": "dsgvo:art-28:abs-3",
+  "shared_objects": [
+   "DOK"
+  ],
+  "nr": "P44"
+ },
+ {
+  "pair_id": "OFFENLEGENxVERTRAULICH|ki-vo:art-10:abs-5|dora:art-28:abs-7",
+  "stratum": "OFFENLEGENxVERTRAULICH",
+  "a": "ki-vo:art-10:abs-5",
+  "b": "dora:art-28:abs-7",
+  "shared_objects": [
+   "DOK",
+   "PERS"
+  ],
+  "nr": "P45"
+ },
+ {
+  "pair_id": "AUFBEWAHRENxLOESCHEN|eidas:art-24:abs-2|ki-vo:art-10:abs-5",
+  "stratum": "AUFBEWAHRENxLOESCHEN",
+  "a": "eidas:art-24:abs-2",
+  "b": "ki-vo:art-10:abs-5",
+  "shared_objects": [
+   "LOG",
+   "PERS"
+  ],
+  "nr": "P46"
+ },
+ {
+  "pair_id": "AUFBEWAHRENxLOESCHEN|ki-vo:art-59:abs-1|dsgvo:art-18:abs-1",
+  "stratum": "AUFBEWAHRENxLOESCHEN",
+  "a": "ki-vo:art-59:abs-1",
+  "b": "dsgvo:art-18:abs-1",
+  "shared_objects": [
+   "PERS"
+  ],
+  "nr": "P47"
+ },
+ {
+  "pair_id": "OFFENLEGENxVERTRAULICH|dsgvo:art-32:abs-2|dora:art-28:abs-7",
+  "stratum": "OFFENLEGENxVERTRAULICH",
+  "a": "dsgvo:art-32:abs-2",
+  "b": "dora:art-28:abs-7",
+  "shared_objects": [
+   "PERS"
+  ],
+  "nr": "P48"
+ },
+ {
+  "pair_id": "OFFENLEGENxVERTRAULICH|dsgvo:art-49:abs-2|ki-vo:art-100:abs-5",
+  "stratum": "OFFENLEGENxVERTRAULICH",
+  "a": "dsgvo:art-49:abs-2",
+  "b": "ki-vo:art-100:abs-5",
+  "shared_objects": [
+   "PERS"
+  ],
+  "nr": "P49"
+ },
+ {
+  "pair_id": "AUFBEWAHRENxLOESCHEN|dora:art-56:abs-2|dsgvo:art-32:abs-2",
+  "stratum": "AUFBEWAHRENxLOESCHEN",
+  "a": "dora:art-56:abs-2",
+  "b": "dsgvo:art-32:abs-2",
+  "shared_objects": [
+   "PERS"
+  ],
+  "nr": "P50"
+ },
+ {
+  "pair_id": "OFFENLEGENxVERTRAULICH|dsgvo:art-83:abs-5|ki-vo:art-2:abs-7",
+  "stratum": "OFFENLEGENxVERTRAULICH",
+  "a": "dsgvo:art-83:abs-5",
+  "b": "ki-vo:art-2:abs-7",
+  "shared_objects": [
+   "PERS"
+  ],
+  "nr": "P51"
+ },
+ {
+  "pair_id": "OFFENLEGENxVERTRAULICH|dsgvo:art-57:abs-1|ki-vo:art-78:abs-3",
+  "stratum": "OFFENLEGENxVERTRAULICH",
+  "a": "dsgvo:art-57:abs-1",
+  "b": "ki-vo:art-78:abs-3",
+  "shared_objects": [
+   "DOK"
+  ],
+  "nr": "P52"
+ },
+ {
+  "pair_id": "OFFENLEGENxVERTRAULICH|data-act:art-5:abs-8|ki-vo:art-113:abs-0",
+  "stratum": "OFFENLEGENxVERTRAULICH",
+  "a": "data-act:art-5:abs-8",
+  "b": "ki-vo:art-113:abs-0",
+  "shared_objects": [
+   "PERS"
+  ],
+  "nr": "P53"
+ },
+ {
+  "pair_id": "AUFBEWAHRENxLOESCHEN|dora:art-56:abs-2|dsgvo:art-4:abs-0",
+  "stratum": "AUFBEWAHRENxLOESCHEN",
+  "a": "dora:art-56:abs-2",
+  "b": "dsgvo:art-4:abs-0",
+  "shared_objects": [
+   "PERS"
+  ],
+  "nr": "P54"
+ },
+ {
+  "pair_id": "AUFBEWAHRENxLOESCHEN|dora:art-56:abs-2|ki-vo:art-10:abs-5",
+  "stratum": "AUFBEWAHRENxLOESCHEN",
+  "a": "dora:art-56:abs-2",
+  "b": "ki-vo:art-10:abs-5",
+  "shared_objects": [
+   "PERS"
+  ],
+  "nr": "P55"
+ },
+ {
+  "pair_id": "AUFBEWAHRENxLOESCHEN|eidas:art-24:abs-2|dsgvo:art-17:abs-1",
+  "stratum": "AUFBEWAHRENxLOESCHEN",
+  "a": "eidas:art-24:abs-2",
+  "b": "dsgvo:art-17:abs-1",
+  "shared_objects": [
+   "PERS"
+  ],
+  "nr": "P56"
+ },
+ {
+  "pair_id": "KONTROLLE|ki-vo:art-26:abs-6|dsgvo:art-17:abs-1",
+  "stratum": "KONTROLLE",
+  "a": "ki-vo:art-26:abs-6",
+  "b": "dsgvo:art-17:abs-1",
+  "control": "positiv",
+  "present_in_units": true,
+  "is_candidate": true,
+  "nr": "P57"
+ },
+ {
+  "pair_id": "AUFBEWAHRENxLOESCHEN|lksg:art-10:abs-1|ki-vo:art-59:abs-1",
+  "stratum": "AUFBEWAHRENxLOESCHEN",
+  "a": "lksg:art-10:abs-1",
+  "b": "ki-vo:art-59:abs-1",
+  "shared_objects": [
+   "DOK"
+  ],
+  "nr": "P58"
+ },
+ {
+  "pair_id": "OFFENLEGENxVERTRAULICH|data-act:art-32:abs-2|ki-vo:art-59:abs-1",
+  "stratum": "OFFENLEGENxVERTRAULICH",
+  "a": "data-act:art-32:abs-2",
+  "b": "ki-vo:art-59:abs-1",
+  "shared_objects": [
+   "PERS"
+  ],
+  "nr": "P59"
+ },
+ {
+  "pair_id": "AUFBEWAHRENxLOESCHEN|ki-vo:art-59:abs-1|dsgvo:art-17:abs-1",
+  "stratum": "AUFBEWAHRENxLOESCHEN",
+  "a": "ki-vo:art-59:abs-1",
+  "b": "dsgvo:art-17:abs-1",
+  "shared_objects": [
+   "PERS"
+  ],
+  "nr": "P60"
+ },
+ {
+  "pair_id": "AUFBEWAHRENxLOESCHEN|dora:art-56:abs-2|dsgvo:art-14:abs-2",
+  "stratum": "AUFBEWAHRENxLOESCHEN",
+  "a": "dora:art-56:abs-2",
+  "b": "dsgvo:art-14:abs-2",
+  "shared_objects": [
+   "PERS"
+  ],
+  "nr": "P61"
+ },
+ {
+  "pair_id": "AUFBEWAHRENxLOESCHEN|dora:art-56:abs-2|dsgvo:art-17:abs-2",
+  "stratum": "AUFBEWAHRENxLOESCHEN",
+  "a": "dora:art-56:abs-2",
+  "b": "dsgvo:art-17:abs-2",
+  "shared_objects": [
+   "PERS"
+  ],
+  "nr": "P62"
+ }
+]

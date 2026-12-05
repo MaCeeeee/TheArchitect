@@ -1,3 +1,31 @@
+# Stage 0: Lean-Beweis (formal/konflikt-lesarten) — TOR, landet nicht im Image
+#
+# Eigene Stufe, weil Lean nur gegen glibc gelinkt ist und im Alpine-Builder
+# (musl) nicht startet. Geprueft wird dasselbe wie mit `npm run lean:check`:
+# stilles Kompilieren, nur Standardaxiome (kein sorry, kein native_decide),
+# drei falsche Aussagen muessen scheitern, pruefe.py rechnet jede Zahl nach.
+#
+# Zwei Schichten mit Absicht: Der Download (~390 MB, Pruefsumme gegen
+# lean-release.sha256) haengt nur an Version und Pruefsumme und bleibt im
+# Build-Cache; eine Aenderung am Beweis faehrt nur die zweite Schicht neu.
+# Kosten: erster Build ~25 s und ~1,3 GB Build-Cache auf dem Bauhost, danach
+# rund 2 s. Braucht beim ersten Build Netz zu github.com.
+#
+# Der Builder unten kopiert das Pruef-Log aus dieser Stufe. Erst dadurch ist
+# sie ein Tor: BuildKit baut nur Stufen, von denen das Ziel abhaengt.
+FROM debian:bookworm-slim AS lean-proof
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends bash ca-certificates curl python3 \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /proof
+ENV LEAN_CACHE=/opt/lean
+COPY formal/konflikt-lesarten/lean-toolchain formal/konflikt-lesarten/lean-release.sha256 formal/konflikt-lesarten/check.sh ./
+RUN bash check.sh --nur-laden
+COPY formal/konflikt-lesarten/ ./
+# Kein `| tee`: /bin/sh kennt kein pipefail, ein roter Beweis wuerde vom gruenen
+# tee verdeckt. Erst schreiben, dann zeigen, dann mit dem echten Status enden.
+RUN bash check.sh > lean-check.log 2>&1; status=$?; cat lean-check.log; exit $status
+
 # Stage 1: Build
 FROM node:22-alpine AS builder
 WORKDIR /app
@@ -75,6 +103,13 @@ RUN cd /app/packages/server && npm run gate
 # Baseline committen, Begruendung in die Commit-Nachricht. Das Skript sagt es
 # im Fehlerfall selbst.
 RUN node scripts/nav-graph.mjs --baseline docs/strategy/nav-graph-baseline.json
+
+# ── TOR: LEAN-BEWEIS (formal/konflikt-lesarten) ──────────────────────────────
+#
+# Geprueft wird in Stufe 0. Diese Zeile macht den Builder von ihr abhaengig:
+# Ist der Beweis rot, gibt es das Log nicht, der Build bricht, kein Image.
+# Das Log bleibt im Builder und kommt nicht ins Production-Image.
+COPY --from=lean-proof /proof/lean-check.log /tmp/lean-check.log
 
 # Stage 2: Production
 FROM node:22-alpine AS production
