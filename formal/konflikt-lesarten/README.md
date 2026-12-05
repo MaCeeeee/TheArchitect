@@ -2,7 +2,11 @@
 
 Ein vollständig formalisierter Fall in Lean 4 (nur Kern, kein Mathlib). Er beweist, was im Daily vom 07.11. und in THE-744 ein Z3-Lauf im Scratchpad gezeigt hat, und ergänzt zwei Maße: **Einfluss** und **Banzhaf**. Sie sagen, welche Auslegungsfrage die Rechtsfolge tatsächlich kippt.
 
-> **Status: nicht kompiliert.** In der Session vom 05.12. wurde das Ausführen einer heruntergeladenen Lean-Toolchain blockiert. Jede Zahl und jede Aussage ist mit `pruefe.py` unabhängig nachgerechnet (32/32). Das ist eine Gegenrechnung, kein Beweis. Der Beweis gilt erst, wenn `lean KonfliktLesarten.lean` ohne Fehler durchläuft.
+> **Status: kompiliert und geprüft am 05.12.2026** mit Lean 4.12.0 (offizielles Release, `lean-4.12.0-linux.zip`, SHA-256 `3dbc390c…831e`): keine Fehler, keine Warnungen, kein `sorry`, Laufzeit rund 1 s.
+>
+> - **Axiome:** Die Kernsätze (`einziges_robustes_design`, `keine_eindeutige_folge`, `pseudonym_robust_gdw_J`, `inf_pseudo_J`, `kovarianz_null`) hängen von **keinem** Axiom ab. Nur `alle_vollstaendig` nutzt `propext`, ein Standardaxiom. Kein `native_decide`, also kein Vertrauen in kompilierten Code.
+> - **Gegenprobe:** Zwei absichtlich falsche Aussagen (Einfluss von J auf die Rechtsfolge = 1/16; „Löschen ist robust") werden von Lean abgelehnt.
+> - **Gegenrechnung:** `pruefe.py` rechnet jede Zahl unabhängig nach (32/32).
 
 ## Prüfen
 
